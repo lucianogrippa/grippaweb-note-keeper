@@ -18,6 +18,7 @@ class NotesAdapter extends TypeAdapter<Notes> {
   @override
   Notes read(BinaryReader reader) {
     Notes note = Notes();
+
     note.id = reader.readString();
     note.groupsId = reader.readString();
     note.title = reader.readString();
@@ -25,7 +26,11 @@ class NotesAdapter extends TypeAdapter<Notes> {
     note.isEncrypted = reader.readBool();
     note.createdAt = DateTime.parse(reader.readString());
     note.updatedAt = DateTime.parse(reader.readString());
-    note.description = reader.readString();
+    if (reader.availableBytes > 0) {
+      note.description = reader.readString();
+    } else {
+      note.description = '';
+    }
     return note;
   }
 

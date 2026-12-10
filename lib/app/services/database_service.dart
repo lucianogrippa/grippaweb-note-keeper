@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:hive_ce_flutter/adapters.dart';
+import 'package:note_keeper/app/domain/global_containts.dart';
 import 'package:note_keeper/app/services/security_service.dart';
 import 'package:note_keeper/app/services/storage_service.dart';
 import 'package:path/path.dart' as path show join;
@@ -31,6 +32,8 @@ class DatabaseService extends IDatabaseService {
   final IStorageService _storageService;
 
   DatabaseService({required this._storageService});
+
+  static String? get $appNoteKeeperFolderName => appNoteKeeperFolderName;
 
   @override
   Future<void> deleteDatabase() async {
@@ -164,7 +167,7 @@ class DatabaseService extends IDatabaseService {
   static Future<void> init() async {
     var userDataPath = await getApplicationDocumentsDirectory();
 
-    var basePath = path.join(userDataPath.path,"note-keeper",".${SecurityService.sha256Hex("note_keeper_db")}");
+    var basePath = path.join(userDataPath.path,$appNoteKeeperFolderName,".${SecurityService.sha256Hex("note_keeper_db")}");
 
     // create folders if not exist
     await Directory(basePath).create(recursive: true);

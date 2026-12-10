@@ -1,0 +1,1 @@
+final appNoteKeeperFolderName = "note-keeper";
