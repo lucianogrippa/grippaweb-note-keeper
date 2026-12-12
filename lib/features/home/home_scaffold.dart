@@ -27,6 +27,12 @@ class HomeScaffold extends StatelessWidget {
         title: title,
         actions: [
           ...actions,
+          // settings button
+          IconButton(onPressed: () {
+              context.go('/settings');
+          }, icon: const Icon(Icons.settings)),
+          
+          // theme selector
           const ThemeModeSelector(),
           IconButton(
             onPressed: () async {

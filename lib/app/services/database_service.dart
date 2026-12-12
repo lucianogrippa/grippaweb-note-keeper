@@ -11,7 +11,6 @@ import 'package:path/path.dart' as path show join;
 import 'package:path_provider/path_provider.dart';
 
 abstract class IDatabaseService {
-
   Future<bool> isDbExistsInSystem();
 
   Future<Box<T>> open<T>({
@@ -26,12 +25,13 @@ abstract class IDatabaseService {
 }
 
 class DatabaseService extends IDatabaseService {
-
   static String _dbPath = "";
 
   final IStorageService _storageService;
 
   DatabaseService({required this._storageService});
+
+  static String get databasePath => _dbPath;
 
   static String? get $appNoteKeeperFolderName => appNoteKeeperFolderName;
 
@@ -78,11 +78,9 @@ class DatabaseService extends IDatabaseService {
 
       if (!Hive.isAdapterRegistered(adapter.typeId)) {
         Hive.registerAdapter(adapter);
-      } else {
-        debugPrint("Adapter for ${adapter.runtimeType} is already registered");
       }
 
-       return await Hive.openBox<T>(table, encryptionCipher: cipher);
+      return await Hive.openBox<T>(table, encryptionCipher: cipher);
       // onCreate: (db, version) async {
       //
       //   /// create user profile
@@ -167,7 +165,11 @@ class DatabaseService extends IDatabaseService {
   static Future<void> init() async {
     var userDataPath = await getApplicationDocumentsDirectory();
 
-    var basePath = path.join(userDataPath.path,$appNoteKeeperFolderName,".${SecurityService.sha256Hex("note_keeper_db")}");
+    var basePath = path.join(
+      userDataPath.path,
+      $appNoteKeeperFolderName,
+      ".${SecurityService.sha256Hex("note_keeper_db")}",
+    );
 
     // create folders if not exist
     await Directory(basePath).create(recursive: true);

@@ -1,68 +1,54 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:flutter/cupertino.dart';
-import 'package:note_keeper/app/domain/global_containts.dart';
+import 'package:flutter/foundation.dart';
 import 'package:note_keeper/app/domain/settings.dart';
-import 'package:path/path.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 abstract class ISettingsService {
   Future<Settings> load();
   Settings getSettings();
   Future<void> saveSettings(Settings settings);
-
 }
 
-class SettingsService extends ChangeNotifier implements ISettingsService{
+class SettingsService extends ChangeNotifier implements ISettingsService {
+  static const _sessionDurationKey = 'settings_max_duration_session_hours';
+  static const _backupDaysKey = 'settings_max_backup_days';
+  static const _automaticBackupKey = 'settings_automatic_backup';
+  static const _backupLocationKey = 'settings_backup_location';
 
-  late Settings _settings;
-
-  final settingsFile = "/$appNoteKeeperFolderName/settings.json";
-
-  SettingsService(){}
-
+  Settings _settings = Settings.defaults();
+  SharedPreferences? _preferences;
 
   @override
   Settings getSettings() {
-    return this._settings;
+    return _settings;
   }
 
-  ///
-  /// get settings if not exits store defaults and then get it
   @override
   Future<Settings> load() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final localSettingsFile = "${dir.path}$settingsFile";
-
-    var file = File(localSettingsFile);
-
-    if(!file.existsSync()){
-      var defaultSettings = Settings(1,30,false);
-      await saveSettings(defaultSettings);
-    }
-
-    var jsonString = await file.readAsString();
-    this._settings = Settings.fromJson(json.decode(jsonString));
+    _preferences ??= await SharedPreferences.getInstance();
+    _settings = Settings(
+      _preferences!.getInt(_sessionDurationKey) ?? 1,
+      _preferences!.getInt(_backupDaysKey) ?? 30,
+      _preferences!.getBool(_automaticBackupKey) ?? false,
+      _preferences!.getString(_backupLocationKey) ?? '',
+    );
     notifyListeners();
-    return this._settings;
+    return _settings;
   }
 
   @override
   Future<void> saveSettings(Settings settings) async {
-    final dir = await getApplicationDocumentsDirectory();
-    final localSettingsFile = "${dir.path}$settingsFile";
-
-    var jsonSettings = const JsonEncoder.withIndent(' ').convert(settings.toJson());
-
-    // creates folders if not exists
-    await Directory(dirname(localSettingsFile)).create(recursive: true);
-
-    var file = File(localSettingsFile);
-
-    await file.writeAsString(jsonSettings);
-    this._settings = settings;
+    _preferences ??= await SharedPreferences.getInstance();
+    await _preferences!.setInt(
+      _sessionDurationKey,
+      settings.maxDurationSessionInHH,
+    );
+    await _preferences!.setInt(_backupDaysKey, settings.maxBackupDays);
+    await _preferences!.setBool(
+      _automaticBackupKey,
+      settings.automaticBackupEnabled,
+    );
+    await _preferences!.setString(_backupLocationKey, settings.backupLocation);
+    _settings = settings;
     notifyListeners();
   }
-
 }

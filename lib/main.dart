@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/app/providers/router_provider.dart';
 import 'package:note_keeper/app/services/database_service.dart';
+import 'package:note_keeper/app/services/backup_service.dart';
 import 'package:note_keeper/app/services/settings_service.dart';
 import 'package:note_keeper/features/common/loading_overlay.dart';
 import 'package:note_keeper/app/theme/app_theme.dart';
@@ -61,11 +62,9 @@ Future<void> _init() async {
   await locator.allReady();
 
   await locator<ISettingsService>().load();
+  await locator<IBackupService>().initialize();
 
   locator.registerSingleton(
     ThemeController(await SharedPreferences.getInstance()),
   );
-
-
-
 }

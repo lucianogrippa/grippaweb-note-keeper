@@ -7,6 +7,7 @@ import 'package:note_keeper/app/notifiers/auth_notifier.dart';
 import 'package:note_keeper/app/notifiers/loading_notifier.dart';
 import 'package:note_keeper/app/notifiers/note_category_notifier.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
+import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
 import 'package:note_keeper/features/home/note_search.dart';
 import 'package:note_keeper/features/widgets/category_card.dart';
@@ -23,6 +24,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final authNotifier = locator<AuthNotifier>();
   final loadNotifier = locator<LoadingNotifier>();
+  final groupsRepository = locator<INoteGroupRepository>();
 
   final noteCategoryNotifier = locator<NoteCategoryNotifier>();
   ValueNotifier<String> outputMessage = ValueNotifier('');
@@ -92,57 +94,60 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-
   void _showEditDialog(BuildContext context, NoteCategory category) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return NoteCategoryDialog(
+          title: 'Edit Category',
+          category: category,
+          onSubmit: (NoteCategory categoryItem) {
+            loadNotifier.show();
 
-    showDialog(context: context, builder: (context) {
-      return NoteCategoryDialog(
-        title: 'Edit Category',
-        category: category,
-        onSubmit: (NoteCategory categoryItem) {
-          loadNotifier.show();
+            Future.delayed(Duration(milliseconds: 300), () async {
+              if (!context.mounted) return;
 
-          Future.delayed(Duration(milliseconds: 300), () async {
-            if(!context.mounted) return;
-            
-            await _confirmEditCategory(context, categoryItem);
-            loadNotifier.hide();
-            Navigator.of(context).pop(true);
-          });
-
-        },
-      );
-    });
+              await _confirmEditCategory(context, categoryItem);
+              loadNotifier.hide();
+              Navigator.of(context).pop(true);
+            });
+          },
+        );
+      },
+    );
   }
 
-  void _showDeleteDialog(BuildContext context, NoteCategory category){
-
-    // before delete show confirm dialog
-
-   showDialog(
+  Future<void> _showDeleteDialog(
+    BuildContext context,
+    NoteCategory category,
+  ) async {
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Text('Delete Category'),
-          content: Text('Are you sure you want to delete this category?'),
+          title: const Text('Delete Category'),
+          content: const Text(
+            'Are you sure you want to delete this category? Categories containing groups cannot be deleted.',
+          ),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop(false);
               },
-              child: Text('Cancel'),
+              child: const Text('Cancel'),
             ),
             ElevatedButton(
               onPressed: () {
-                _confirmDelete(category);
+                Navigator.of(context).pop(true);
               },
-              child: Text('Delete'),
+              child: const Text('Delete'),
             ),
           ],
         );
       },
     );
-
+    if (confirmed != true || !context.mounted) return;
+    await _confirmDelete(category);
   }
 
   void _onGoToGroupView(BuildContext context, NoteCategory category) {
@@ -159,12 +164,14 @@ class _HomePageState extends State<HomePage> {
             loadNotifier.show();
 
             Future.delayed(Duration(milliseconds: 300), () async {
-              if(!context.mounted) return;
-              await _confirmAddCategory(context, categoryItem.name, categoryItem.description);
+              if (!context.mounted) return;
+              await _confirmAddCategory(
+                context,
+                categoryItem.name,
+                categoryItem.description,
+              );
               loadNotifier.hide();
-            
             });
-
           },
         );
       },
@@ -219,8 +226,22 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _confirmDelete(NoteCategory category) async {
+    final groups = await groupsRepository.getAllGroups(category.id);
+    if (groups.isNotEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Cannot delete a category containing groups.'),
+        ),
+      );
+      return;
+    }
+
     await noteCategoryNotifier.deleteCategory(category);
   }
 
-  Future<void> _confirmEditCategory(BuildContext context, NoteCategory categoryItem) async {}
+  Future<void> _confirmEditCategory(
+    BuildContext context,
+    NoteCategory categoryItem,
+  ) async {}
 }

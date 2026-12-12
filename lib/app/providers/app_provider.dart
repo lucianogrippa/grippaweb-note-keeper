@@ -7,6 +7,7 @@ import 'package:note_keeper/app/repositories/account_repository.dart';
 import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
+import 'package:note_keeper/app/services/backup_service.dart';
 import 'package:note_keeper/app/services/database_service.dart';
 import 'package:note_keeper/app/services/registration_service.dart';
 import 'package:note_keeper/app/services/settings_service.dart';
@@ -18,7 +19,6 @@ import '../repositories/category_repository.dart';
 final locator = GetIt.instance;
 
 void configureLocators() {
-
   locator.registerSingleton<ISettingsService>(SettingsService());
 
   locator.registerSingletonAsync<IStorageService>(() async {
@@ -27,6 +27,13 @@ void configureLocators() {
     return storage;
   });
 
+  locator.registerSingletonWithDependencies<IBackupService>(
+    () => BackupService(
+      storageService: locator<IStorageService>(),
+      settingsService: locator<ISettingsService>(),
+    ),
+    dependsOn: [IStorageService],
+  );
   ////////////////// REPOSITORIES ///////////////////////////
   registerRepositories();
 

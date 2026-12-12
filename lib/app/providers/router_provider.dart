@@ -11,6 +11,7 @@ import 'package:note_keeper/features/home/home_page.dart';
 import 'package:note_keeper/features/home/notes_page.dart';
 import 'package:note_keeper/features/login/login_page.dart';
 import 'package:note_keeper/features/registration/registration_page.dart';
+import 'package:note_keeper/features/settings/settings_page.dart';
 
 
 final Map<String, bool> routesAuthList = {
@@ -93,6 +94,7 @@ GoRouter routerProvider() {
               noteId: state.uri.queryParameters['note'],
             );
           }),
+          GoRoute(path: '/settings', builder: (_, _) => SettingsPage()),
           GoRoute(
             path: '/login',
             builder: (_, _) =>  LoginPage(),
