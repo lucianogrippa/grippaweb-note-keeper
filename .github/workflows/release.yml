@@ -1,7 +1,7 @@
 name: Release
 
-# Builds the desktop packages and attaches them to a draft release, to be
-# checked and published by hand.
+# Builds the Linux, Windows and Android packages and attaches them to a draft
+# release, to be checked and published by hand.
 on:
   push:
     tags: ['v*']
@@ -49,8 +49,11 @@ jobs:
       matrix:
         include:
           # Fixed version: it decides the oldest Linux systems supported
-          - { target: linux, os: ubuntu-24.04 }
-          - { target: windows, os: windows-latest }
+          - { target: linux, os: ubuntu-24.04, artifact: package-linux }
+          - { target: windows, os: windows-latest, artifact: package-windows }
+          # Signed by a separate job: the build runs code from many libraries
+          # and must not have access to the key
+          - { target: apk, os: ubuntu-latest, artifact: unsigned-apk }
     defaults:
       run:
         shell: bash
@@ -58,6 +61,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: matrix.target == 'apk'
+        with:
+          distribution: temurin
+          java-version: 17
       - name: Install Linux build dependencies
         if: matrix.target == 'linux'
         run: |
@@ -87,15 +95,66 @@ jobs:
             test -f "$name/$library"
           done
           7z a "dist/$name.zip" "$name"
+      - name: Collect the unsigned Android package
+        if: matrix.target == 'apk'
+        run: |
+          mkdir dist
+          cp build/app/outputs/flutter-apk/app-release.apk dist/unsigned.apk
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: ${{ matrix.target }}
+          name: ${{ matrix.artifact }}
+          path: dist/*
+          if-no-files-found: error
+
+  sign:
+    name: Sign the Android package
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Holds the key: only for tags v*, after an approval by hand
+    environment: release
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: unsigned-apk
+      - name: Sign and check the certificate
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          # Public fingerprint of the certificate used since v1.0.0: with
+          # another key the installed apps could not be updated
+          EXPECTED_CERTIFICATE: b54c06ca8a7b499f5ffb931fe4df5dff306ad2e402284a831c7bb7078c860dd1
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::The signing secrets are missing in the 'release' environment"
+            exit 1
+          fi
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -n 1)
+          keystore="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$keystore"' EXIT
+          (umask 077 && printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore")
+
+          mkdir dist
+          apk="dist/note-keeper-$GITHUB_REF_NAME-android.apk"
+          "$tools/zipalign" -P 16 4 unsigned.apk aligned.apk
+          "$tools/apksigner" sign --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD \
+            --v4-signing-enabled false --out "$apk" aligned.apk
+
+          certificate=$("$tools/apksigner" verify --print-certs "$apk" |
+            grep -oE 'certificate SHA-256 digest: [0-9a-f]{64}' | awk '{print $NF}' | sort -u)
+          if [ "$certificate" != "$EXPECTED_CERTIFICATE" ]; then
+            echo "::error::The package is not signed with the key of the previous versions"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: package-android
           path: dist/*
           if-no-files-found: error
 
   draft:
     name: Create the draft release
-    needs: build
+    needs: [build, sign]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -104,6 +163,8 @@ jobs:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           path: dist
+          # Not the unsigned Android package
+          pattern: package-*
           merge-multiple: true
       - name: Attach the packages and their checksums
         working-directory: dist
