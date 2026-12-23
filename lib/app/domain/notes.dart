@@ -5,6 +5,7 @@ class Notes {
   late String groupsId;
   late String title;
   late String content;
+  String? description = '';
   late bool isEncrypted;
   late DateTime createdAt;
   late DateTime updatedAt;
@@ -17,6 +18,7 @@ class NotesAdapter extends TypeAdapter<Notes> {
   @override
   Notes read(BinaryReader reader) {
     Notes note = Notes();
+
     note.id = reader.readString();
     note.groupsId = reader.readString();
     note.title = reader.readString();
@@ -24,6 +26,11 @@ class NotesAdapter extends TypeAdapter<Notes> {
     note.isEncrypted = reader.readBool();
     note.createdAt = DateTime.parse(reader.readString());
     note.updatedAt = DateTime.parse(reader.readString());
+    if (reader.availableBytes > 0) {
+      note.description = reader.readString();
+    } else {
+      note.description = '';
+    }
     return note;
   }
 
@@ -36,5 +43,6 @@ class NotesAdapter extends TypeAdapter<Notes> {
     writer.writeBool(obj.isEncrypted);
     writer.writeString(obj.createdAt.toIso8601String());
     writer.writeString(obj.updatedAt.toIso8601String());
+    writer.writeString(obj.description ?? '');
   }
 }

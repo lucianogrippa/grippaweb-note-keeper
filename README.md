@@ -1,10 +1,12 @@
+# Note Keeper
 
-# note_keeper
-Note Keeper is an offline app for organizing notes and securely storing sensitive information, such as passwords. Your data stays on your device and is not sent to a server or cloud service. The local database is encrypted, and a master key is generated on first launch and stored using the platform's secure storage.
+Note Keeper is an offline app for organizing notes and securely storing sensitive information, such as passwords. Your data stays on your device and is not sent to a server or cloud service. The local database is encrypted, with a key derived from the master password you choose during registration. The key is stored using the platform's secure storage.
 
 Organize your notes into categories and groups, and protect access to the app with a local account.
 
-Note Keeper is an offline app for organizing notes and securely storing sensitive information, such as passwords. Your data stays on your device and is not sent to a server or cloud service. The local database is encrypted, and a master key is generated on first launch and stored using the platform's secure storage.
+Read the [user and developer guides](https://lucianogrippa.github.io/grippaweb-note-keeper/) (in Italian), or the [functional specification](docs/README.md).
+
+## Getting started
 
 ### Supported platforms
 
@@ -27,5 +29,7 @@ flutter build linux
 flutter build macos
 flutter build windows
 ```
+
+The Android package is signed only if `android/key.properties` exists: see the [release guide](docs/RELEASE.md) (in Italian). Without it, use a debug build to try the app on a device.
 
 If a prebuilt release is available, download it from the project's [Releases](https://github.com/lucianogrippa/grippaweb-note-keeper/releases) page.

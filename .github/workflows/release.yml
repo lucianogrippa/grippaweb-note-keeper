@@ -1,0 +1,116 @@
+name: Release
+
+# Builds the desktop packages and attaches them to a draft release, to be
+# checked and published by hand.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.47.5
+
+jobs:
+  test:
+    name: Check version and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that the tag matches the version in pubspec.yaml
+        run: |
+          version=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' pubspec.yaml)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version"
+            exit 1
+          fi
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze
+      - run: flutter test
+
+  build:
+    name: Package ${{ matrix.target }}
+    needs: test
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        include:
+          # Fixed version: it decides the oldest Linux systems supported
+          - { target: linux, os: ubuntu-24.04 }
+          - { target: windows, os: windows-latest }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Linux build dependencies
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsecret-1-dev
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build ${{ matrix.target }} --release
+      - name: Create the Linux package
+        if: matrix.target == 'linux'
+        run: |
+          name="note-keeper-$GITHUB_REF_NAME-linux-x64"
+          mkdir dist
+          cp -r build/linux/x64/release/bundle "$name"
+          tar -czf "dist/$name.tar.gz" "$name"
+      - name: Create the Windows package
+        if: matrix.target == 'windows'
+        run: |
+          name="note-keeper-$GITHUB_REF_NAME-windows-x64"
+          mkdir dist
+          cp -r build/windows/x64/runner/Release "$name"
+          # Without these files the app does not start on a clean Windows
+          for library in msvcp140.dll vcruntime140.dll vcruntime140_1.dll; do
+            test -f "$name/$library"
+          done
+          7z a "dist/$name.zip" "$name"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  draft:
+    name: Create the draft release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Attach the packages and their checksums
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum note-keeper-* > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes \
+            --title "Note Keeper $GITHUB_REF_NAME" ./*

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guida sviluppatore - Note Keeper</title>
+  <meta name="description" content="Architettura, sicurezza, test e pubblicazione di Note Keeper.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234355b9'/%3E%3Cpath d='M9 14h14v10H9zM12 14v-3a4 4 0 0 1 8 0v3' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <nav aria-label="Principale">
+      <a class="brand" href="index.html">Note Keeper</a>
+      <a href="guida-utente.html">Guida utente</a>
+      <a href="guida-sviluppatore.html" aria-current="page">Guida sviluppatore</a>
+      <a href="https://github.com/lucianogrippa/grippaweb-note-keeper">GitHub</a>
+    </nav>
+  </header>
+  <main class="wrap guide">
+    <aside>
+      <nav aria-label="Indice">
+        <ul>
+        <li><a href="#avvio">Avviare il progetto</a></li>
+        <li><a href="#struttura">Struttura del codice</a></li>
+        <li><a href="#dipendenze">Avvio e dipendenze</a></li>
+        <li><a href="#navigazione">Navigazione</a></li>
+        <li><a href="#dati">Dati e database</a></li>
+        <li><a href="#sicurezza">Modello di sicurezza</a></li>
+        <li><a href="#backup">Backup</a></li>
+        <li><a href="#trasferimento">Trasferimento tra dispositivi</a></li>
+        <li><a href="#interfaccia">Interfaccia e testi</a></li>
+        <li><a href="#test">Test</a></li>
+        <li><a href="#contribuire">Contribuire e pubblicare</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <article>
+      <h1>Guida sviluppatore</h1>
+      <p class="lead">Come è fatto Note Keeper e quali regole seguire per modificarlo.</p>
+
+      <h2 id="avvio">Avviare il progetto</h2>
+      <p>Serve il <a href="https://docs.flutter.dev/get-started/install">Flutter SDK</a>. La CI usa la versione 3.47.5.</p>
+<pre><code>git clone https://github.com/lucianogrippa/grippaweb-note-keeper.git
+cd grippaweb-note-keeper
+flutter pub get
+flutter run -d linux</code></pre>
+      <p>Al posto di <code>linux</code> si può usare un altro dispositivo mostrato da <code>flutter devices</code>. Il web non è supportato, anche se la cartella <code>web</code> esiste.</p>
+      <p>Controlli da eseguire prima di ogni modifica condivisa:</p>
+<pre><code>flutter analyze
+flutter test</code></pre>
+
+      <h2 id="struttura">Struttura del codice</h2>
+      <ul class="layers">
+        <li><strong>Pagine e widget</strong> - <code>lib/features</code></li>
+        <li><strong>Notifier e servizi</strong> - <code>lib/app/notifiers</code>, <code>lib/app/services</code></li>
+        <li><strong>Repository</strong> - <code>lib/app/repositories</code></li>
+        <li><strong>Dominio e database Hive</strong> - <code>lib/app/domain</code></li>
+      </ul>
+      <p>Lo schema mostra il percorso principale. La pagina delle note e la ricerca usano direttamente i repository, senza passare da un notifier.</p>
+      <div class="table"><table>
+        <tr><th>Cartella</th><th>Contenuto</th></tr>
+        <tr><td><code>lib/app/providers</code></td><td>Dipendenze (GetIt) e router</td></tr>
+        <tr><td><code>lib/app/theme</code></td><td>Colori, font e scelta del tema</td></tr>
+        <tr><td><code>lib/app/localization</code></td><td>Scelta della lingua</td></tr>
+        <tr><td><code>lib/l10n</code></td><td>Testi in italiano e inglese</td></tr>
+        <tr><td><code>lib/features/widgets</code></td><td>Widget comuni a più pagine</td></tr>
+        <tr><td><code>test</code></td><td>Test di servizi, repository e widget</td></tr>
+        <tr><td><code>tool</code></td><td>Schermate e preparazione di questo sito</td></tr>
+        <tr><td><code>site</code></td><td>Pagine di questo sito</td></tr>
+      </table></div>
+
+      <h2 id="dipendenze">Avvio e dipendenze</h2>
+      <p>Le dipendenze sono registrate nel <code>locator</code> globale di GetIt, in <code>app_provider.dart</code>. Servizi e repository hanno una classe astratta <code>I*</code> e la sua implementazione nello stesso file.</p>
+      <p>Molte registrazioni sono asincrone. Una nuova registrazione deve elencare in <code>dependsOn</code> ciò che le serve. L'ordine di avvio, in <code>main.dart</code>, è importante:</p>
+      <ol>
+        <li><code>DatabaseService.init()</code></li>
+        <li><code>configureLocators()</code> e attesa di <code>allReady()</code></li>
+        <li>lettura delle impostazioni e fine delle sessioni temporanee</li>
+        <li>avvio dei backup</li>
+        <li>registrazione di <code>ThemeController</code> e <code>LocaleController</code></li>
+      </ol>
+      <p>Lo stato usa semplici <code>ChangeNotifier</code> presi dal <code>locator</code>. Il pacchetto <code>provider</code> è presente ma non viene usato.</p>
+
+      <h2 id="navigazione">Navigazione</h2>
+      <p><code>router_provider.dart</code> controlla ogni cambio di pagina:</p>
+      <ul>
+        <li>senza master password o senza account porta a <code>/registration</code>;</li>
+        <li>una pagina protetta senza una sessione valida porta a <code>/login</code>.</li>
+      </ul>
+      <div class="note"><p>Una pagina è protetta solo se il suo percorso è presente in <code>routesAuthList</code>. Quando si aggiunge una pagina riservata, va aggiunta anche lì.</p></div>
+
+      <h2 id="dati">Dati e database</h2>
+      <p>Le entità sono <code>UserProfile</code>, <code>NoteCategory</code>, <code>NoteGroups</code> e <code>Notes</code>, collegate tramite id. Ognuna ha il suo box Hive e un adapter scritto a mano, accanto alla classe.</p>
+      <p>Gli adapter leggono e scrivono i campi in ordine. Per non rompere i database esistenti:</p>
+      <ul>
+        <li>aggiungere i campi nuovi alla fine;</li>
+        <li>leggerli solo se <code>reader.availableBytes &gt; 0</code>, come fa <code>NotesAdapter</code> con <code>description</code>;</li>
+        <li>non riusare i <code>typeId</code> da 0 a 3.</li>
+      </ul>
+      <p>I repository segnalano un dato non valido, ad esempio un nome duplicato, restituendo <code>null</code> o <code>false</code>, senza eccezioni.</p>
+
+      <h2 id="sicurezza">Modello di sicurezza</h2>
+      <div class="table"><table>
+        <tr><th>Dato</th><th>Protezione</th></tr>
+        <tr><td>Master password</td><td>Non viene salvata. La chiave derivata con Argon2id sta nel secure storage della piattaforma</td></tr>
+        <tr><td>Database</td><td>Box Hive criptati con AES. La chiave AES è lo SHA-256 della chiave derivata</td></tr>
+        <tr><td>Password dell'account</td><td>Nel profilo c'è solo Argon2id(SHA-256(password))</td></tr>
+        <tr><td>Note criptate</td><td>Secondo livello AES-GCM, nel formato <code>v1:&lt;iv&gt;:&lt;contenuto&gt;</code></td></tr>
+        <tr><td>Sessione</td><td>JWT firmato con un segreto che include l'hash della password</td></tr>
+      </table></div>
+      <p>Due regole evitano gli errori più gravi:</p>
+      <ul>
+        <li><strong>Token:</strong> usare sempre <code>AccountService.fromToken</code>, che controlla firma e scadenza. Un token solo decodificato non è affidabile.</li>
+        <li><strong>Note criptate:</strong> <code>NoteRepository</code> restituisce <code>***</code> al posto del contenuto. Il testo in chiaro arriva solo da <code>revealContent(id)</code>. Se si modifica una nota senza mostrarla, passare <code>preserveEncryptedContent: true</code>, altrimenti viene salvata la maschera.</li>
+      </ul>
+      <p>Le vulnerabilità non vanno segnalate con una issue pubblica: seguire <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+
+      <h2 id="backup">Backup</h2>
+      <p><code>BackupService</code> copia la cartella Hive, il salt (in <code>manifest.json</code>) e la chiave del database, criptata con l'hash Argon2 della password dell'account. Per questo un backup si può ripristinare anche su un altro dispositivo.</p>
+      <p>Backup e ripristino chiudono i box e li riaprono sempre con <code>openRepositories</code>. Non possono essere eseguiti insieme. Il backup automatico viene controllato all'avvio e ogni ora.</p>
+
+      <h2 id="trasferimento">Trasferimento tra dispositivi</h2>
+      <div class="table"><table>
+        <tr><th>Classe</th><th>Compito</th></tr>
+        <tr><td><code>TransferService</code></td><td>Prepara i dati da inviare e applica l'importazione</td></tr>
+        <tr><td><code>TransferCodec</code></td><td>Gestisce formato e criptazione, con una chiave Argon2id derivata dal codice</td></tr>
+        <tr><td><code>ImportPlanner</code></td><td>Decide cosa aggiungere, sostituire, unire o rinominare, senza salvare</td></tr>
+        <tr><td><code>NetworkTransferService</code></td><td>Invia e riceve il contenuto già criptato nella rete locale</td></tr>
+      </table></div>
+      <p>La connessione è HTTP semplice: può passare solo il contenuto prodotto da <code>TransferService.encryptItems</code>. Se il formato cambia in modo non compatibile, va aumentata la versione in <code>TransferCodec</code>.</p>
+
+      <h2 id="interfaccia">Interfaccia e testi</h2>
+      <p>Colori, forme e font sono tutti in <code>app_theme.dart</code>. Il font Roboto è incluso in <code>assets/fonts</code>, così l'aspetto è uguale su ogni piattaforma e anche offline. Nelle pagine usare i colori del tema, non valori fissi.</p>
+      <p>I widget comuni sono in <code>lib/features/widgets</code>:</p>
+      <div class="table"><table>
+        <tr><th>Widget</th><th>Uso</th></tr>
+        <tr><td><code>ItemCard</code></td><td>Scheda di categorie, gruppi e note</td></tr>
+        <tr><td><code>SectionCard</code></td><td>Sezione con icona e titolo</td></tr>
+        <tr><td><code>AuthScaffold</code></td><td>Struttura di login e registrazione</td></tr>
+        <tr><td><code>AddButton</code></td><td>Pulsante flottante per aggiungere</td></tr>
+        <tr><td><code>EmptyState</code></td><td>Messaggio quando non c'è nulla da mostrare</td></tr>
+        <tr><td><code>confirmDelete</code></td><td>Conferma prima di eliminare</td></tr>
+      </table></div>
+      <p>Ogni testo mostrato all'utente arriva da <code>context.l10n</code> e deve essere presente in <code>app_en.arb</code> e <code>app_it.arb</code>. <code>flutter pub get</code> genera il codice: i file <code>app_localizations*.dart</code> non si modificano a mano. Servizi e repository lanciano eccezioni tipizzate, che la pagina traduce.</p>
+
+      <h2 id="test">Test</h2>
+<pre><code>flutter test
+flutter test test/notes_page_test.dart
+flutter test test/notes_page_test.dart --plain-name 'group opens notes'</code></pre>
+      <p>I test usano oggetti finti scritti a mano, senza librerie di mock. I test dei widget li registrano nel <code>locator</code> e alla fine devono chiamare <code>locator.reset()</code>. Ogni <code>MaterialApp</code> ha bisogno di <code>localizationsDelegates</code> e <code>supportedLocales</code>.</p>
+
+      <h2 id="contribuire">Contribuire e pubblicare</h2>
+      <ul>
+        <li>Mantenere l'architettura esistente.</li>
+        <li>Aggiungere o aggiornare i test.</li>
+        <li>Aggiornare la documentazione dopo ogni modifica.</li>
+        <li>Scrivere i messaggi di commit in inglese, nel formato Conventional Commits.</li>
+      </ul>
+      <p>GitHub Actions esegue analisi e test a ogni push su <code>develop</code> e <code>main</code> e a ogni pull request. Su <code>main</code> prova anche le build delle quattro piattaforme.</p>
+      <p>Firma e rilascio sono descritti in <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/docs/RELEASE.md">RELEASE.md</a>, le funzioni dell'app nella <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/docs/README.md">specifica</a>.</p>
+      <h3>Aggiornare questo sito</h3>
+      <p>Le pagine sono file HTML in <code>site</code>. Il primo comando ricrea le schermate con dati inventati, il secondo prepara il sito in <code>build/site</code>:</p>
+<pre><code>flutter test tool/screenshots_test.dart
+./tool/build_site.sh</code></pre>
+      <p>La pubblicazione avviene a ogni push su <code>main</code> che modifica il sito.</p>
+    </article>
+  </main>
+  <footer>Le schermate contengono solo dati di esempio.</footer>
+</body>
+</html>

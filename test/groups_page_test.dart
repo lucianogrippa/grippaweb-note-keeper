@@ -11,6 +11,7 @@ import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/features/home/groups_page.dart';
+import 'package:note_keeper/l10n/l10n.dart';
 
 class FakeCategories implements INoteCategoryRepository {
   final category = NoteCategory()
@@ -112,7 +113,11 @@ void main() {
         ..name = 'A group',
     );
     await tester.pumpWidget(
-      const MaterialApp(home: GroupsPage(categoryId: 'category')),
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: GroupsPage(categoryId: 'category'),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -124,7 +129,11 @@ void main() {
 
   testWidgets('creates, edits and deletes groups', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(home: GroupsPage(categoryId: 'category')),
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: GroupsPage(categoryId: 'category'),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Work (0)'), findsOneWidget);
@@ -174,22 +183,14 @@ void main() {
   ) async {
     account.userId = 'other';
     await tester.pumpWidget(
-      const MaterialApp(home: GroupsPage(categoryId: 'category')),
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: GroupsPage(categoryId: 'category'),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Category not found.'), findsOneWidget);
-    expect(
-      tester
-          .widget<IconButton>(
-            find
-                .ancestor(
-                  of: find.byTooltip('Add group'),
-                  matching: find.byType(IconButton),
-                )
-                .first,
-          )
-          .onPressed,
-      isNull,
-    );
+    expect(find.byTooltip('Add group'), findsNothing);
   });
 }

@@ -13,6 +13,9 @@ abstract class INoteGroupRepository {
   Future<NoteGroups?> updateGroup(NoteGroups group);
   Future<bool> deleteGroup(String id);
 
+  /// Stores imported groups as they are, with their ids and dates
+  Future<void> saveAll(Iterable<NoteGroups> groups);
+
   Future<void> open();
 
   factory INoteGroupRepository.create(IDatabaseService databaseService) =>
@@ -83,6 +86,10 @@ class NoteGroupRepository extends BaseRepository<NoteGroups> implements INoteGro
     await db.delete(id);
     return true;
   }
+
+  @override
+  Future<void> saveAll(Iterable<NoteGroups> groups) =>
+      db.putAll({for (final group in groups) group.id: group});
 
   @override
   Future<void> open() async {

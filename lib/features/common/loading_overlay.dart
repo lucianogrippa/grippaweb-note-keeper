@@ -23,7 +23,9 @@ class LoadingOverlay extends StatelessWidget {
                 children: [
                   ModalBarrier(
                     dismissible: false,
-                    color: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.32),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.scrim.withValues(alpha: 0.32),
                   ),
                   const Center(child: CircularProgressIndicator()),
                 ],

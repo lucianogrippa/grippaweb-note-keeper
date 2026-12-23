@@ -1,0 +1,477 @@
+{
+  "@@locale": "en",
+  "languageName": "English",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "close": "Close",
+  "confirm": "Confirm",
+  "name": "Name",
+  "description": "Description",
+  "content": "Content",
+  "title": "Title",
+  "settings": "Settings",
+  "logout": "Logout",
+  "modifiedOn": "Modified: {date}",
+  "@modifiedOn": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "theme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSaveFailed": "Could not save theme: {error}",
+  "@themeSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "loginTitle": "Login into account",
+  "login": "Login",
+  "emailHint": "Enter your email",
+  "passwordHint": "Enter your password",
+  "emailRequired": "Please enter your email",
+  "emailInvalid": "Please enter a valid email address",
+  "passwordRequired": "Please enter your password",
+  "invalidCredentials": "Invalid username or password",
+  "registrationTitle": "Registration Page",
+  "profileInformation": "Profile Information",
+  "firstNameHint": "Enter your first name",
+  "lastNameHint": "Enter your last name",
+  "firstNameRequired": "Please enter your first name",
+  "lastNameRequired": "Please enter your last name",
+  "confirmPasswordHint": "Confirm your password",
+  "masterPassword": "Master Password",
+  "masterPasswordInfo": "It encrypts the database on this device and must differ from your account password.",
+  "masterPasswordHint": "Create your master password",
+  "confirmMasterPasswordHint": "Confirm your master password",
+  "register": "Register",
+  "clear": "Clear",
+  "forbiddenCharacters": "The characters {characters} are not allowed",
+  "@forbiddenCharacters": {
+    "placeholders": {
+      "characters": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordCriteria": "The password does not meet the criteria. 8 characters, 1 uppercase, 1 lowercase, 1 number, 1 special character.",
+  "confirmPasswordRequired": "Please confirm your password",
+  "passwordsMismatch": "Passwords do not match",
+  "masterPasswordRequired": "Please enter your master password",
+  "masterPasswordMustDiffer": "The master password must differ from your password",
+  "confirmMasterPasswordRequired": "Please confirm your master password",
+  "masterPasswordsMismatch": "Master passwords do not match",
+  "formHasErrors": "Please correct the errors in the form",
+  "processingData": "Processing Data",
+  "accountCreated": "Account successfully created",
+  "accountCreationFailed": "Failed to create account",
+  "genericError": "Error: {error}",
+  "@genericError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "sessionExpired": "Session expired. Please sign in again.",
+  "emptyCategories": "Use add button to add categories.",
+  "newCategory": "New Category",
+  "addCategory": "Add category",
+  "editCategoryTitle": "Edit Category",
+  "editCategory": "Edit category",
+  "deleteCategoryTitle": "Delete Category",
+  "deleteCategory": "Delete category",
+  "deleteCategoryMessage": "Are you sure you want to delete this category? Categories containing groups cannot be deleted.",
+  "categoryHasGroups": "Cannot delete a category containing groups.",
+  "categoryNotSaved": "Could not save category: the name may already exist",
+  "categorySaveFailed": "Failed to save category: {error}",
+  "@categorySaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "categoryNameRequired": "Category name cannot be empty",
+  "categoryNameTooLong": "Category name cannot exceed {max} characters",
+  "@categoryNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryDescriptionRequired": "Category description cannot be empty",
+  "categoryDescriptionTooLong": "Category description cannot exceed {max} characters",
+  "@categoryDescriptionTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryNotFound": "Category not found.",
+  "groups": "Groups",
+  "emptyGroups": "Use add button to add groups.",
+  "newGroup": "New Group",
+  "addGroup": "Add group",
+  "editGroupTitle": "Edit Group",
+  "editGroup": "Edit group",
+  "deleteGroupTitle": "Delete Group",
+  "deleteGroup": "Delete group",
+  "deleteGroupMessage": "Are you sure you want to delete this group? Groups containing notes cannot be deleted.",
+  "groupHasNotes": "Cannot delete a group containing notes.",
+  "groupNameRequired": "Group name cannot be empty",
+  "groupNotSaved": "Failed to save group.",
+  "groupSaveFailed": "Failed to save group: {error}",
+  "@groupSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "groupNotDeleted": "Failed to delete group.",
+  "groupDeleteFailed": "Failed to delete group: {error}",
+  "@groupDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "groupsLoadFailed": "Failed to load groups: {error}",
+  "@groupsLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "groupNotFound": "Group not found.",
+  "groupClosed": "The group is no longer open.",
+  "notes": "Notes",
+  "emptyNotes": "Use add button to add notes.",
+  "newNote": "New Note",
+  "addNote": "Add note",
+  "editNoteTitle": "Edit Note",
+  "editNote": "Edit note",
+  "deleteNoteTitle": "Delete Note",
+  "deleteNote": "Delete note",
+  "deleteNoteMessage": "Are you sure you want to delete this note?",
+  "noteNotDeleted": "Could not delete note.",
+  "noteDeleteFailed": "Could not delete note: {error}",
+  "@noteDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "noteNotFound": "Note not found.",
+  "noteUnavailable": "Note is no longer available.",
+  "notesLoadFailed": "Failed to load notes: {error}",
+  "@notesLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "noteSavedReloadFailed": "Note saved, but could not reload notes: {error}",
+  "@noteSavedReloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "noteSaveFailed": "Could not save note: {error}",
+  "@noteSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "noteRejected": "Check the title and encryption settings.",
+  "noteNotDecrypted": "Unable to decrypt note.",
+  "noteDecryptFailed": "Unable to decrypt note: {error}",
+  "@noteDecryptFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "showContent": "Show content",
+  "hideContent": "Hide content",
+  "copyNote": "Copy note",
+  "copyTitle": "Copy title",
+  "copyContent": "Copy content",
+  "titleCopied": "Title copied to clipboard.",
+  "contentCopied": "Content copied to clipboard.",
+  "copyFailed": "Could not copy to clipboard: {error}",
+  "@copyFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "clipboardUnavailable": "Clipboard is not available.",
+  "titleRequired": "Title is required",
+  "encryptNote": "Encrypt note",
+  "searchNotes": "Search notes",
+  "searchFieldLabel": "Search titles, descriptions and content",
+  "clearSearch": "Clear search",
+  "closeSearch": "Close search",
+  "searchPrompt": "Enter a title, description or content to search.",
+  "searchFailed": "Failed to search notes: {error}",
+  "@searchFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "searchNoResults": "No notes match your search.",
+  "language": "Language",
+  "languageLabel": "Application language",
+  "languageDevice": "Device language",
+  "languageSaveFailed": "Could not save the language",
+  "session": "Session",
+  "sessionDuration": "Maximum session duration",
+  "sessionDurationHelp": "Applies from the next login",
+  "loginAtEveryStart": "Login at every start",
+  "hours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@hours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "days": "{count, plural, =1{1 day} other{{count} days}}",
+  "@days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSaved": "Settings saved",
+  "settingsSaveFailed": "Could not save the settings",
+  "backup": "Backup",
+  "backupRetention": "Days to keep backups in the history",
+  "neverDeleted": "Never deleted",
+  "automaticBackup": "Automatic backup",
+  "automaticBackupHelp": "When on, a backup is created every day",
+  "backupLocation": "Backup location on disk",
+  "backupLocationUnavailable": "The backup folder is not accessible. Choose another one.",
+  "defaultFolder": "Default folder",
+  "change": "Change",
+  "select": "Select",
+  "useDefaultLocation": "Use default location",
+  "createBackup": "Create backup",
+  "createBackupMessage": "Enter your current password to create the backup.",
+  "backupCreated": "Backup created",
+  "backupCreationFailed": "Could not create the backup",
+  "backupInProgress": "Another backup operation is in progress",
+  "currentPassword": "Current password",
+  "backupPassword": "Backup password",
+  "invalidPassword": "Invalid password",
+  "restore": "Restore",
+  "restoreBackup": "Restore backup",
+  "restoreBackupMessage": "Restore the backup of {date}.\nEnter the password of the profile stored in the backup.",
+  "@restoreBackupMessage": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestored": "Backup restored",
+  "backupRestoreFailed": "Could not restore the backup",
+  "deleteBackup": "Delete backup",
+  "deleteBackupMessage": "Permanently delete {name}?",
+  "@deleteBackupMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "backupDeleteFailed": "Could not delete the backup",
+  "history": "History",
+  "backupHistory": "Backup history",
+  "noBackups": "No backups available",
+  "backupDate": "{date} {time}",
+  "@backupDate": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      },
+      "time": {
+        "type": "DateTime",
+        "format": "Hm"
+      }
+    }
+  },
+  "backupDateLabel": "Date: {date}",
+  "@backupDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupArchive": "Archive: {name}",
+  "@backupArchive": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "backupAutomatic": "Automatic",
+  "backupManual": "Manual",
+  "transfer": "Transfer between devices",
+  "transferHelp": "Send categories, groups and notes to another device with an encrypted file or via Wi-Fi.",
+  "transferOpen": "Export or import",
+  "transferLoadFailed": "Could not load the items to export",
+  "exportItems": "Export",
+  "exportHelp": "Choose what to send, then save it to an encrypted file or send it via Wi-Fi.",
+  "exportPasswordMessage": "Enter your current password to export the selected items.",
+  "exportSelected": "{count, plural, =0{Nothing selected} =1{1 item selected} other{{count} items selected}}",
+  "@exportSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAll": "Select all",
+  "exportCompleted": "Export completed",
+  "exportFile": "File: {path}",
+  "@exportFile": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "exportCodeHelp": "To open the file you need this code. Write it down now: it is not shown again. Do not send it together with the file.",
+  "exportDeleteHelp": "Delete the file after importing it.",
+  "copyCode": "Copy code",
+  "codeCopied": "Code copied to clipboard.",
+  "exportFailed": "Could not export the items",
+  "exportLocationUnavailable": "The folder is not accessible. Choose another one.",
+  "exportNoteUnreadable": "Nothing was exported: the note \"{title}\" cannot be decrypted",
+  "@exportNoteUnreadable": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "importItems": "Import",
+  "importHelp": "Choose a file created on another device, or receive the data via Wi-Fi. You can check the changes before saving them.",
+  "importChooseFile": "Choose file",
+  "importCodeMessage": "Enter the code shown when the file was created.",
+  "importCode": "Code",
+  "importContinue": "Continue",
+  "importPreview": "Import preview",
+  "importExportedOn": "File created on {date}",
+  "@importExportedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "importNewItems": "New: {categories, plural, =1{1 category} other{{categories} categories}}, {groups, plural, =1{1 group} other{{groups} groups}}, {notes, plural, =1{1 note} other{{notes} notes}}",
+  "@importNewItems": {
+    "placeholders": {
+      "categories": {
+        "type": "int"
+      },
+      "groups": {
+        "type": "int"
+      },
+      "notes": {
+        "type": "int"
+      }
+    }
+  },
+  "importUnchanged": "Already up to date: {count}",
+  "@importUnchanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importReplaced": "Replaced on this device by a more recent version ({count})",
+  "@importReplaced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importKept": "Not imported: this device has a more recent version ({count})",
+  "@importKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importMerged": "Merged with the one with the same name ({count})",
+  "@importMerged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importRenamed": "Renamed, because the title is already used ({count})",
+  "@importRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importNoChanges": "There is nothing to import: this device is up to date.",
+  "importCompleted": "Import completed",
+  "importFailed": "Could not import the file",
+  "importIncomplete": "The import stopped before the end. Import the file again to complete it.",
+  "importFileInvalid": "The file is not a valid export",
+  "importFileUnsupported": "The file was created by a more recent version. Update the application.",
+  "importCodeInvalid": "The code is wrong or the data is damaged",
+  "exportToFile": "Save to file",
+  "networkSend": "Send via Wi-Fi",
+  "networkReceive": "Receive via Wi-Fi",
+  "networkSendHelp": "On the other device, connected to the same network, open this page and choose \"Receive via Wi-Fi\". Then enter these values. Keep this window open.",
+  "networkReceiveHelp": "Enter the address and the code shown on the other device.",
+  "networkAddress": "Address",
+  "networkManyAddresses": "If the first address does not work, try the next one.",
+  "networkFieldRequired": "This field is required",
+  "networkWaiting": "Waiting for the other device...",
+  "networkDelivered": "Data sent. Complete the import on the other device, then close this window.",
+  "networkExpired": "Time is up: close this window and send the data again.",
+  "networkUnavailable": "No local network found. Connect the device to the Wi-Fi and try again.",
+  "networkAddressInvalid": "The address is not valid. Copy it exactly as shown on the other device.",
+  "networkUnreachable": "The other device does not answer. Check that both are on the same network, that the window on the other device is open and that no firewall blocks the connection."
+}

@@ -22,6 +22,10 @@ abstract class INoteRepository {
     bool preserveEncryptedContent = false,
   });
   Future<bool> deleteNote(String id);
+
+  /// Stores imported notes with their ids and dates. Contents are in plain
+  /// text: the ones of encrypted notes are encrypted here.
+  Future<void> saveAll(Iterable<Notes> notes);
   Future<void> open();
 
   factory INoteRepository.create(
@@ -47,6 +51,7 @@ class NoteRepository extends BaseRepository<Notes> implements INoteRepository {
     ..id = note.id
     ..groupsId = note.groupsId
     ..title = note.title
+    ..description = note.description ?? ''
     ..content = content ?? note.content
     ..isEncrypted = note.isEncrypted
     ..createdAt = note.createdAt
@@ -81,7 +86,10 @@ class NoteRepository extends BaseRepository<Notes> implements INoteRepository {
         .where((note) {
           if (note.groupsId != groupId) return false;
           return (titleQuery.isNotEmpty &&
-                  note.title.toLowerCase().contains(titleQuery)) ||
+                  (note.title.toLowerCase().contains(titleQuery) ||
+                      (note.description ?? '').toLowerCase().contains(
+                        titleQuery,
+                      ))) ||
               (contentQuery.isNotEmpty &&
                   !note.isEncrypted &&
                   note.content.toLowerCase().contains(contentQuery)) ||
@@ -120,6 +128,7 @@ class NoteRepository extends BaseRepository<Notes> implements INoteRepository {
       ..groupsId = note.groupsId
       ..title = note.title
       ..content = content
+      ..description = note.description ?? ''
       ..isEncrypted = note.isEncrypted
       ..createdAt = now
       ..updatedAt = now;
@@ -160,6 +169,7 @@ class NoteRepository extends BaseRepository<Notes> implements INoteRepository {
       ..groupsId = existing.groupsId
       ..title = note.title
       ..content = content
+      ..description = note.description ?? ''
       ..isEncrypted = note.isEncrypted
       ..createdAt = existing.createdAt
       ..updatedAt = DateTime.now();
@@ -172,6 +182,19 @@ class NoteRepository extends BaseRepository<Notes> implements INoteRepository {
     if (id.isEmpty || db.get(id) == null) return false;
     await db.delete(id);
     return true;
+  }
+
+  @override
+  Future<void> saveAll(Iterable<Notes> notes) async {
+    final entries = <String, Notes>{};
+    for (final note in notes) {
+      final content = note.isEncrypted
+          ? await encryptContent(note.content)
+          : note.content;
+      if (content == null) throw StateError('Master password not configured');
+      entries[note.id] = _copy(note, content: content);
+    }
+    await db.putAll(entries);
   }
 
   @override

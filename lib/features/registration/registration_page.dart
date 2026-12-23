@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/app/services/registration_service.dart';
-import 'package:note_keeper/app/services/storage_service.dart';
-import 'package:note_keeper/features/widgets/theme_mode_selector.dart';
+import 'package:note_keeper/features/widgets/auth_scaffold.dart';
+import 'package:note_keeper/features/widgets/section_card.dart';
+import 'package:note_keeper/l10n/l10n.dart';
 
 import '../../app/domain/registration_data.dart';
 
@@ -19,6 +20,8 @@ class RegistrationPageState extends State<RegistrationPage> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>(
     debugLabel: 'registrationForm',
   );
+  static final _forbiddenCharacters = RegExp(r'[<>{}]');
+
   final ValueNotifier<bool> _isFormValid = ValueNotifier<bool>(false);
 
   RegistrationData registrationData = RegistrationData.empty();
@@ -26,12 +29,16 @@ class RegistrationPageState extends State<RegistrationPage> {
   bool _btnCancelEnabled = true;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+  bool _obscureMasterPassword = true;
+  bool _obscureConfirmMasterPassword = true;
 
   final _nameController = TextEditingController();
   final _lastNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  final _masterPasswordController = TextEditingController();
+  final _confirmMasterPasswordController = TextEditingController();
 
   @override
   void initState() {
@@ -40,6 +47,8 @@ class RegistrationPageState extends State<RegistrationPage> {
     _btnCancelEnabled = true;
     _obscurePassword = true;
     _obscureConfirmPassword = true;
+    _obscureMasterPassword = true;
+    _obscureConfirmMasterPassword = true;
   }
 
   ScaffoldMessengerState? _scaffoldMessenger;
@@ -51,190 +60,151 @@ class RegistrationPageState extends State<RegistrationPage> {
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _masterPasswordController.dispose();
+    _confirmMasterPasswordController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     _scaffoldMessenger = ScaffoldMessenger.of(context);
-    return Scaffold(
-      appBar: AppBar(actions: const [ThemeModeSelector()]),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Form(
-              key: _formKey,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-
-              child: Center(child: ConstrainedBox(
-                // Constrain the width, but let the height adapt dynamically to the children
-                constraints: const BoxConstraints(maxWidth: 600),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Text(
-                        "Registration Page",
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-
-                    // First Card: Profile Info
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          children: [
-                            /// title
-                            const Padding(
-                              padding: EdgeInsets.all(8.0),
-                              child: Text(
-                                "Profile Information",
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-
-                            // name controller
-                            TextFormField(
-                              decoration: const InputDecoration(
-                                hintText: 'Enter your first name',
-                              ),
-                              controller: _nameController,
-                              validator: _validateName,
-                              onChanged:(_)=> _validateForm(),
-                            ),
-
-                            const SizedBox(height: 16),
-
-                            // last name controller
-                            TextFormField(
-                              decoration: const InputDecoration(
-                                hintText: 'Enter your last name',
-                              ),
-                              controller: _lastNameController,
-                              validator: _validateLastName,
-                              onChanged:(_)=> _validateForm(),
-                            ),
-
-                            const SizedBox(height: 16),
-
-                            // email
-                            TextFormField(
-                              decoration: const InputDecoration(
-                                hintText: 'Enter your email',
-                              ),
-                              controller: _emailController,
-                              keyboardType: TextInputType.emailAddress,
-                              validator: _validateEmail,
-                              onChanged:(_)=> _validateForm(),
-                            ),
-
-                            const SizedBox(height: 16),
-
-                            // password
-                            TextFormField(
-                              decoration: InputDecoration(
-                                suffixIcon: IconButton(
-                                  icon: Icon(
-                                    _obscurePassword
-                                        ? Icons.visibility_off
-                                        : Icons.visibility,
-                                  ),
-                                  onPressed: () {
-                                    setState(() {
-                                      _obscurePassword = !_obscurePassword;
-                                    });
-                                  },
-                                ),
-                                hintText: 'Enter your password',
-                              ),
-                              controller: _passwordController,
-                              obscureText: _obscurePassword,
-                              validator: _validatePassword,
-                              onChanged:(_)=> _validateForm(),
-                            ),
-
-                            const SizedBox(height: 16),
-
-                            // confirm password
-                            TextFormField(
-                              decoration: InputDecoration(
-                                suffixIcon: IconButton(
-                                  icon: Icon(
-                                    _obscureConfirmPassword
-                                        ? Icons.visibility_off
-                                        : Icons.visibility,
-                                  ),
-                                  onPressed: () {
-                                    setState(() {
-                                      _obscureConfirmPassword =
-                                          !_obscureConfirmPassword;
-                                    });
-                                  },
-                                ),
-                                hintText: 'Confirm your password',
-                              ),
-                              controller: _confirmPasswordController,
-                              obscureText: _obscureConfirmPassword,
-                              validator: _confirmPassword,
-                              onChanged:(_)=> _validateForm(),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    // Third Card: Action Buttons
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 16,
-                          runSpacing: 8,
-                          children: [
-
-                            // register button
-                            ValueListenableBuilder<bool>(
-                              valueListenable: _isFormValid,
-                              builder: (context, value, child) {
-                                return ElevatedButton(
-                                  onPressed: value  ? ()=>_submitRegistration(context) : null,
-                                  child: const Text('Register'),
-                                );
-                              }
-                            ),
-                            ElevatedButton(
-                              onPressed: _btnCancelEnabled
-                                  ? () => _formKey.currentState!.reset()
-                                  : null,
-                              child: const Text('Clear'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+    return AuthScaffold(
+      title: context.l10n.registrationTitle,
+      maxWidth: 600,
+      child: Form(
+        key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 16,
+          children: [
+            SectionCard(
+              icon: Icons.person_outline,
+              title: context.l10n.profileInformation,
+              children: [
+                _buildTextField(
+                  label: context.l10n.firstNameHint,
+                  icon: Icons.badge_outlined,
+                  controller: _nameController,
+                  validator: _validateName,
                 ),
-              ),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  label: context.l10n.lastNameHint,
+                  icon: Icons.badge_outlined,
+                  controller: _lastNameController,
+                  validator: _validateLastName,
+                ),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  label: context.l10n.emailHint,
+                  icon: Icons.mail_outline,
+                  controller: _emailController,
+                  validator: _validateEmail,
+                  keyboardType: TextInputType.emailAddress,
+                ),
+                const SizedBox(height: 16),
+                _buildPasswordField(
+                  label: context.l10n.passwordHint,
+                  controller: _passwordController,
+                  obscureText: _obscurePassword,
+                  onToggleVisibility: () =>
+                      _obscurePassword = !_obscurePassword,
+                  validator: _validatePassword,
+                ),
+                const SizedBox(height: 16),
+                _buildPasswordField(
+                  label: context.l10n.confirmPasswordHint,
+                  controller: _confirmPasswordController,
+                  obscureText: _obscureConfirmPassword,
+                  onToggleVisibility: () =>
+                      _obscureConfirmPassword = !_obscureConfirmPassword,
+                  validator: _confirmPassword,
+                ),
+              ],
+            ),
+            SectionCard(
+              icon: Icons.key_outlined,
+              title: context.l10n.masterPassword,
+              children: [
+                Text(context.l10n.masterPasswordInfo),
+                const SizedBox(height: 16),
+                _buildPasswordField(
+                  label: context.l10n.masterPasswordHint,
+                  controller: _masterPasswordController,
+                  obscureText: _obscureMasterPassword,
+                  onToggleVisibility: () =>
+                      _obscureMasterPassword = !_obscureMasterPassword,
+                  validator: _validateMasterPassword,
+                ),
+                const SizedBox(height: 16),
+                _buildPasswordField(
+                  label: context.l10n.confirmMasterPasswordHint,
+                  controller: _confirmMasterPasswordController,
+                  obscureText: _obscureConfirmMasterPassword,
+                  onToggleVisibility: () => _obscureConfirmMasterPassword =
+                      !_obscureConfirmMasterPassword,
+                  validator: _confirmMasterPassword,
+                ),
+              ],
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: _isFormValid,
+              builder: (context, valid, _) => ElevatedButton(
+                onPressed: valid ? () => _submitRegistration(context) : null,
+                child: Text(context.l10n.register),
               ),
             ),
-          ),
+            OutlinedButton(
+              onPressed: _btnCancelEnabled
+                  ? () => _formKey.currentState!.reset()
+                  : null,
+              child: Text(context.l10n.clear),
+            ),
+          ],
         ),
       ),
     );
   }
+
+  Widget _buildTextField({
+    required String label,
+    required IconData icon,
+    required TextEditingController controller,
+    required FormFieldValidator<String> validator,
+    TextInputType? keyboardType,
+  }) => TextFormField(
+    decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon)),
+    controller: controller,
+    keyboardType: keyboardType,
+    validator: validator,
+    onChanged: (_) => _validateForm(),
+  );
+
+  Widget _buildPasswordField({
+    required String label,
+    required TextEditingController controller,
+    required bool obscureText,
+    required VoidCallback onToggleVisibility,
+    required FormFieldValidator<String> validator,
+  }) => TextFormField(
+    decoration: InputDecoration(
+      labelText: label,
+      prefixIcon: const Icon(Icons.lock_outline),
+      suffixIcon: IconButton(
+        icon: Icon(
+          obscureText
+              ? Icons.visibility_off_outlined
+              : Icons.visibility_outlined,
+        ),
+        onPressed: () => setState(onToggleVisibility),
+      ),
+    ),
+    controller: controller,
+    obscureText: obscureText,
+    validator: validator,
+    onChanged: (_) => _validateForm(),
+  );
 
   void _validateForm() {
     _isFormValid.value = _formKey.currentState?.validate() ?? false;
@@ -243,39 +213,37 @@ class RegistrationPageState extends State<RegistrationPage> {
   void _submitRegistration(BuildContext context) async {
     var result = await _registerAccount();
     if (result) {
-      if(context.mounted) {
+      if (context.mounted) {
         context.go('/login');
       }
     }
   }
 
-  String? _validateLastName(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Please enter your last name';
+  String? _validateLastName(String? value) =>
+      _validateText(value, emptyMessage: context.l10n.lastNameRequired);
+
+  String? _validateName(String? value) =>
+      _validateText(value, emptyMessage: context.l10n.firstNameRequired);
+
+  String? _validateText(String? value, {required String emptyMessage}) {
+    if (value == null || value.trim().isEmpty) {
+      return emptyMessage;
+    }
+    if (_forbiddenCharacters.hasMatch(value)) {
+      return context.l10n.forbiddenCharacters('< > { }');
     }
     return null;
   }
-
-  String? _validateName(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Please enter your first name';
-    }
-
-    //setState(() => registrationData.name = value.trim());
-    //checkForEnableRegisterButton();
-    return null;
-  }
-
-
 
   String? _validateEmail(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter your email';
+      return context.l10n.emailRequired;
     }
 
     // validate email
-    if (!EmailValidator.validate(value)) {
-      return 'Please enter a valid email address';
+    if (!EmailValidator.validate(value) ||
+        _forbiddenCharacters.hasMatch(value)) {
+      return context.l10n.emailInvalid;
     }
 
     //setState(() => registrationData.email = value.trim());
@@ -288,7 +256,7 @@ class RegistrationPageState extends State<RegistrationPage> {
   ///
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter your password';
+      return context.l10n.passwordRequired;
     }
 
     var isPasswordMeetCriteria = RegExp(
@@ -296,7 +264,7 @@ class RegistrationPageState extends State<RegistrationPage> {
     ).hasMatch(value);
 
     if (!isPasswordMeetCriteria) {
-      return "The password does not meet the criteria. 8 characters, 1 uppercase, 1 lowercase, 1 number, 1 special character.";
+      return context.l10n.passwordCriteria;
     }
 
     //checkForEnableRegisterButton();
@@ -311,26 +279,50 @@ class RegistrationPageState extends State<RegistrationPage> {
     var chosePassword = _passwordController.text.trim();
 
     if (value == null || value.isEmpty) {
-      return 'Please confirm your password';
+      return context.l10n.confirmPasswordRequired;
     }
 
     if (value != chosePassword) {
-      return 'Passwords do not match';
+      return context.l10n.passwordsMismatch;
     }
 
     //checkForEnableRegisterButton();
     return null;
   }
 
+  /// The master password follows the same criteria as the user password, but
+  /// must be different: both are derived with the same algorithm and salt.
+  String? _validateMasterPassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return context.l10n.masterPasswordRequired;
+    }
+
+    if (value == _passwordController.text.trim()) {
+      return context.l10n.masterPasswordMustDiffer;
+    }
+
+    return _validatePassword(value);
+  }
+
+  String? _confirmMasterPassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return context.l10n.confirmMasterPasswordRequired;
+    }
+
+    if (value != _masterPasswordController.text.trim()) {
+      return context.l10n.masterPasswordsMismatch;
+    }
+
+    return null;
+  }
 
   Future<bool> _registerAccount() async {
+    final l10n = context.l10n;
     try {
       if (!_formKey.currentState!.validate()) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Please correct the errors in the form'),
-          ),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.formHasErrors)));
         return false;
       }
 
@@ -340,23 +332,28 @@ class RegistrationPageState extends State<RegistrationPage> {
       });
 
       _scaffoldMessenger?.showSnackBar(
-        const SnackBar(content: Text('Processing Data')),
+        SnackBar(content: Text(l10n.processingData)),
       );
 
       registrationData.name = _nameController.text.trim();
       registrationData.lastname = _lastNameController.text.trim();
       registrationData.email = _emailController.text.trim();
       registrationData.password = _passwordController.text.trim();
-      registrationData.passwordConfirmed = _confirmPasswordController.text.trim() == registrationData.password;
+      registrationData.passwordConfirmed =
+          _confirmPasswordController.text.trim() == registrationData.password;
+      registrationData.masterPassword = _masterPasswordController.text.trim();
+      registrationData.masterPasswordConfirmed =
+          _confirmMasterPasswordController.text.trim() ==
+          registrationData.masterPassword;
 
       if (!registrationData.passwordConfirmed) {
         _scaffoldMessenger?.showSnackBar(
-          const SnackBar(content: Text('Passwords do not match')),
+          SnackBar(content: Text(l10n.passwordsMismatch)),
         );
         return false;
       }
       // create account
-      var accountService =  locator<IRegistrationService>();
+      var accountService = locator<IRegistrationService>();
 
       var isAccountCreated = await accountService.registerAccount(
         registrationData,
@@ -364,19 +361,18 @@ class RegistrationPageState extends State<RegistrationPage> {
 
       if (isAccountCreated) {
         _scaffoldMessenger?.showSnackBar(
-          const SnackBar(content: Text('Account successfully created')),
+          SnackBar(content: Text(l10n.accountCreated)),
         );
         _formKey.currentState!.reset();
         return true;
       }
 
       _scaffoldMessenger?.showSnackBar(
-        const SnackBar(content: Text('Failed to create account')),
+        SnackBar(content: Text(l10n.accountCreationFailed)),
       );
     } catch (e) {
-     await _cleanUpFailedRegistration();
       _scaffoldMessenger?.showSnackBar(
-        SnackBar(content: Text('Error: ${e.toString()}')),
+        SnackBar(content: Text(l10n.genericError(e))),
       );
     } finally {
       setState(() {
@@ -386,31 +382,5 @@ class RegistrationPageState extends State<RegistrationPage> {
     }
 
     return false;
-  }
-
-  Future<void> _cleanUpFailedRegistration() async {
-    // Remove the master password from secure storage if registration fails
-    try {
-      var storageService = locator<IStorageService>();
-
-      var masterPassword = await storageService.loadMasterPassword();
-
-      if (masterPassword.isNotEmpty) {
-        var accountService = locator<IRegistrationService>();
-
-        var dbExists = await accountService.dbCreated();
-
-        if (dbExists) {
-          // delete db
-          await accountService.deleteDatabase();
-        }
-      }
-    } on Exception catch (e, stackTrace) {
-      debugPrintStack(
-        stackTrace: stackTrace,
-        label: "cleanUpFailedRegistration",
-        maxFrames: 100,
-      );
-    }
   }
 }

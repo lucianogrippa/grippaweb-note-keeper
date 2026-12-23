@@ -11,6 +11,7 @@ import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/app/theme/app_theme.dart';
 import 'package:note_keeper/features/home/notes_page.dart';
 import 'package:note_keeper/features/widgets/category_dialog.dart';
+import 'package:note_keeper/l10n/l10n.dart';
 
 import 'groups_page_test.dart' show FakeAccountService;
 import 'note_search_test.dart' show SearchCategories, SearchGroups;
@@ -26,6 +27,8 @@ void main() {
         ..description = 'Siti web';
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.create(brightness),
           home: Scaffold(
             body: Builder(
@@ -79,6 +82,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.create(Brightness.light),
         home: NotesPage(groupId: group!.id),
       ),

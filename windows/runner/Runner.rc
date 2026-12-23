@@ -90,11 +90,13 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.grippaweb" "\0"
-            VALUE "FileDescription", "note_keeper" "\0"
+            VALUE "FileDescription", "Note Keeper" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "note_keeper" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.grippaweb. All rights reserved." "\0"
             VALUE "OriginalFilename", "note_keeper.exe" "\0"
+            // Do not change CompanyName and ProductName: they are the folder where
+            // the plugins keep the database key and the settings.
             VALUE "ProductName", "note_keeper" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END

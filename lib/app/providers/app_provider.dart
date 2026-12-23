@@ -7,9 +7,13 @@ import 'package:note_keeper/app/repositories/account_repository.dart';
 import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
+import 'package:note_keeper/app/services/backup_service.dart';
 import 'package:note_keeper/app/services/database_service.dart';
+import 'package:note_keeper/app/services/network_transfer_service.dart';
 import 'package:note_keeper/app/services/registration_service.dart';
+import 'package:note_keeper/app/services/settings_service.dart';
 import 'package:note_keeper/app/services/storage_service.dart';
+import 'package:note_keeper/app/services/transfer_service.dart';
 
 import '../repositories/category_repository.dart';
 
@@ -17,6 +21,8 @@ import '../repositories/category_repository.dart';
 final locator = GetIt.instance;
 
 void configureLocators() {
+  locator.registerSingleton<ISettingsService>(SettingsService());
+
   locator.registerSingletonAsync<IStorageService>(() async {
     var storage = StorageService();
     await storage.build();
@@ -55,6 +61,14 @@ void registerNotifier() {
   );
 }
 
+/// On first launch there is no master password yet: the boxes are opened by
+/// [IRegistrationService] once the user has chosen it.
+Future<void> _openIfMasterPasswordExists(Future<void> Function() open) async {
+  if (await locator<IStorageService>().isMasterPasswordExists()) {
+    await open();
+  }
+}
+
 void registerRepositories() {
   locator.registerSingletonWithDependencies<IDatabaseService>(
     () => DatabaseService(storageService: locator<IStorageService>()),
@@ -63,7 +77,7 @@ void registerRepositories() {
 
   locator.registerSingletonAsync<IAccountRepository>(() async {
     var repository = IAccountRepository.create(locator<IDatabaseService>());
-    await repository.open();
+    await _openIfMasterPasswordExists(repository.open);
     return repository;
   }, dependsOn: [IDatabaseService]);
 
@@ -71,13 +85,13 @@ void registerRepositories() {
     var repository = INoteCategoryRepository.create(
       locator<IDatabaseService>(),
     );
-    await repository.open();
+    await _openIfMasterPasswordExists(repository.open);
     return repository;
   }, dependsOn: [IDatabaseService]);
 
   locator.registerSingletonAsync<INoteGroupRepository>(() async {
     var repository = INoteGroupRepository.create(locator<IDatabaseService>());
-    await repository.open();
+    await _openIfMasterPasswordExists(repository.open);
     return repository;
   }, dependsOn: [IDatabaseService]);
 
@@ -86,12 +100,47 @@ void registerRepositories() {
       locator<IDatabaseService>(),
       locator<IStorageService>(),
     );
-    await repository.open();
+    await _openIfMasterPasswordExists(repository.open);
     return repository;
   }, dependsOn: [IDatabaseService, IStorageService]);
 }
 
+/// Opens every box again, for example after a backup has closed them.
+Future<void> openRepositories() async {
+  await locator<IAccountRepository>().open();
+  await locator<INoteCategoryRepository>().open();
+  await locator<INoteGroupRepository>().open();
+  await locator<INoteRepository>().open();
+}
+
 void registerServices() {
+  locator.registerSingleton<INetworkTransferService>(NetworkTransferService());
+
+  locator.registerSingletonWithDependencies<IBackupService>(
+    () => BackupService(
+      storageService: locator<IStorageService>(),
+      settingsService: locator<ISettingsService>(),
+      accountRepository: locator<IAccountRepository>(),
+      openDatabase: openRepositories,
+    ),
+    dependsOn: [
+      IStorageService,
+      IAccountRepository,
+      INoteCategoryRepository,
+      INoteGroupRepository,
+      INoteRepository,
+    ],
+  );
+
+  locator.registerSingletonWithDependencies<ITransferService>(
+    () => TransferService(
+      categoryRepository: locator<INoteCategoryRepository>(),
+      groupRepository: locator<INoteGroupRepository>(),
+      noteRepository: locator<INoteRepository>(),
+    ),
+    dependsOn: [INoteCategoryRepository, INoteGroupRepository, INoteRepository],
+  );
+
   locator.registerSingletonWithDependencies<IAccountService>(
     () => IAccountService.init(
       storageService: locator<IStorageService>(),
@@ -103,8 +152,19 @@ void registerServices() {
   locator.registerSingletonWithDependencies<IRegistrationService>(
     () => RegistrationService(
       databaseService: locator<IDatabaseService>(),
+      storageService: locator<IStorageService>(),
       accountRepository: locator<IAccountRepository>(),
+      categoryRepository: locator<INoteCategoryRepository>(),
+      groupRepository: locator<INoteGroupRepository>(),
+      noteRepository: locator<INoteRepository>(),
     ),
-    dependsOn: [IDatabaseService, IAccountRepository],
+    dependsOn: [
+      IDatabaseService,
+      IStorageService,
+      IAccountRepository,
+      INoteCategoryRepository,
+      INoteGroupRepository,
+      INoteRepository,
+    ],
   );
 }

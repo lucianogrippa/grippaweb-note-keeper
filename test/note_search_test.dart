@@ -19,6 +19,7 @@ import 'package:note_keeper/features/home/note_search.dart';
 import 'package:note_keeper/features/home/notes_page.dart';
 import 'package:note_keeper/features/home/home_page.dart';
 import 'package:note_keeper/features/home/groups_page.dart';
+import 'package:note_keeper/l10n/l10n.dart';
 
 import 'groups_page_test.dart' show FakeAccountService, FakeGroups;
 import 'notes_repository_test.dart'
@@ -97,12 +98,13 @@ void main() {
           ..name = name,
       );
     }
-    for (final (group, title, content, encrypted) in [
-      ('0', 'Alpha match', 'first', true),
-      ('1', 'Beta match', 'second', false),
-      ('2', 'Gamma match', 'third', false),
-      ('3', 'Other match', 'private', false),
-      ('0', 'Different', 'match', false),
+    for (final (group, title, content, encrypted, description) in [
+      ('0', 'Alpha match', 'first', true, ''),
+      ('1', 'Beta match', 'second', false, ''),
+      ('2', 'Gamma match', 'third', false, ''),
+      ('3', 'Other match', 'private', false, ''),
+      ('0', 'Different', 'match', false, ''),
+      ('0', 'Descriptive note', 'unrelated', false, 'Searchable detail'),
     ]) {
       await notes.createNote(
         Notes()
@@ -110,6 +112,7 @@ void main() {
           ..groupsId = group
           ..title = title
           ..content = content
+          ..description = description
           ..isEncrypted = encrypted,
       );
     }
@@ -169,7 +172,13 @@ void main() {
   testWidgets('searches titles in the current scope and opens a masked note', (
     tester,
   ) async {
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(
+      MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Search notes'));
     await tester.pumpAndSettle();
@@ -179,8 +188,13 @@ void main() {
     expect(find.text('Beta match'), findsOneWidget);
     expect(find.text('Gamma match'), findsOneWidget);
     expect(find.text('Other match'), findsNothing);
-    expect(find.text('Different'), findsNothing);
-    expect(find.text('Work / First'), findsOneWidget);
+    expect(find.text('Different'), findsOneWidget);
+    expect(find.text('Work / First'), findsNWidgets(2));
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.enterText(find.byType(TextField), 'searchable DETAIL');
+    await tester.pumpAndSettle();
+    expect(find.text('Descriptive note'), findsOneWidget);
+    expect(find.text('Alpha match'), findsNothing);
     await tester.tap(find.byTooltip('Close search'));
     await tester.pumpAndSettle();
 
@@ -217,20 +231,32 @@ void main() {
     );
   });
 
-  testWidgets('ignores content and displays empty search state', (
+  testWidgets('ignores encrypted content and displays empty search state', (
     tester,
   ) async {
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(
+      MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Search notes'));
     await tester.pumpAndSettle();
-    expect(find.text('Enter a note title to search.'), findsOneWidget);
+    expect(
+      find.text('Enter a title, description or content to search.'),
+      findsOneWidget,
+    );
     await tester.enterText(find.byType(TextField), 'first');
     await tester.pumpAndSettle();
     expect(find.text('No notes match your search.'), findsOneWidget);
     await tester.tap(find.byTooltip('Clear search'));
     await tester.pumpAndSettle();
-    expect(find.text('Enter a note title to search.'), findsOneWidget);
+    expect(
+      find.text('Enter a title, description or content to search.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('real pages use their own scope and reopen a result', (
@@ -240,7 +266,13 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(
+      MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
     router.go('/home');
     await tester.pumpAndSettle(const Duration(milliseconds: 400));
     await tester.tap(find.byTooltip('Search notes'));

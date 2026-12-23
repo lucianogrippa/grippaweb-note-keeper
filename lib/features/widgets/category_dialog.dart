@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:note_keeper/app/domain/categories.dart';
+import 'package:note_keeper/l10n/l10n.dart';
 
 class NoteCategoryDialog extends StatelessWidget {
   final String title;
@@ -30,12 +31,14 @@ class NoteCategoryDialog extends StatelessWidget {
             children: [
               TextField(
                 controller: nameController,
-                decoration: const InputDecoration(labelText: 'Name'),
+                decoration: InputDecoration(labelText: context.l10n.name),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: descriptionController,
-                decoration: const InputDecoration(labelText: 'Description'),
+                decoration: InputDecoration(
+                  labelText: context.l10n.description,
+                ),
               ),
             ],
           ),
@@ -44,7 +47,7 @@ class NoteCategoryDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         ElevatedButton(
           onPressed: () {
@@ -53,9 +56,8 @@ class NoteCategoryDialog extends StatelessWidget {
               ..name = nameController.text.trim()
               ..description = descriptionController.text.trim();
             onSubmit(newCategory);
-            Navigator.of(context).pop();
           },
-          child: const Text('Save'),
+          child: Text(context.l10n.save),
         ),
       ],
     );

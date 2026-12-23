@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:note_keeper/app/domain/categories.dart';
 import 'package:note_keeper/features/widgets/category_card.dart';
+import 'package:note_keeper/l10n/l10n.dart';
 
 void main() {
   testWidgets('description fills the card width and is clickable', (
@@ -10,11 +11,14 @@ void main() {
     final category = NoteCategory()
       ..name = 'Category'
       ..description = 'Short description'
-      ..createdAt = DateTime(2026, 1, 1);
+      ..createdAt = DateTime(2026, 1, 1)
+      ..updatedAt = DateTime(2026, 2, 3);
     NoteCategory? selectedCategory;
 
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: Center(
             child: SizedBox(
@@ -31,6 +35,8 @@ void main() {
         ),
       ),
     );
+
+    expect(find.text('Modified: Feb 3, 2026'), findsOneWidget);
 
     final cardContent = tester.getRect(
       find

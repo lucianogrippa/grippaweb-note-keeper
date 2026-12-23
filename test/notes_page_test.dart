@@ -12,6 +12,7 @@ import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/features/home/groups_page.dart';
 import 'package:note_keeper/features/home/notes_page.dart';
+import 'package:note_keeper/l10n/l10n.dart';
 
 import 'groups_page_test.dart'
     show FakeAccountService, FakeCategories, FakeGroups;
@@ -78,7 +79,13 @@ void main() {
   testWidgets(
     'group opens notes; encrypted content is revealed only on demand',
     (tester) async {
-      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpWidget(
+        MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Group'));
       await tester.pumpAndSettle();
@@ -90,6 +97,16 @@ void main() {
         find.widgetWithText(TextFormField, 'Title'),
         'Secret',
       );
+      final descriptionField = find.widgetWithText(
+        TextFormField,
+        'Description',
+      );
+      await tester.enterText(descriptionField, 'x' * 256);
+      expect(
+        tester.widget<TextFormField>(descriptionField).controller!.text.length,
+        255,
+      );
+      await tester.enterText(descriptionField, 'A private note');
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Content'),
         'private value',
@@ -98,12 +115,20 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(find.text('Secret'), findsOneWidget);
+      expect(find.text('A private note'), findsOneWidget);
       expect(find.text('private value'), findsNothing);
       expect(box.entries.values.single.content, isNot('private value'));
       final ciphertext = box.entries.values.single.content;
 
       await tester.tap(find.text('Secret'));
       await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('A private note'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('private value'), findsNothing);
       await tester.tap(
         find.descendant(
@@ -132,10 +157,15 @@ void main() {
         find.widgetWithText(TextFormField, 'Title'),
         'Renamed',
       );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Description'),
+        'Updated description',
+      );
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(box.entries.values.single.content, ciphertext);
       expect(find.text('Renamed'), findsOneWidget);
+      expect(find.text('Updated description'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Edit note'));
       await tester.pumpAndSettle();
@@ -180,7 +210,13 @@ void main() {
         ..isEncrypted = true),
     ))!;
     storage.available = false;
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(
+      MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Group'));
     await tester.pumpAndSettle();
@@ -193,13 +229,16 @@ void main() {
 
   testWidgets('other users cannot open a group', (tester) async {
     account.userId = 'other';
-    await tester.pumpWidget(const MaterialApp(home: NotesPage(groupId: '0')));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: NotesPage(groupId: '0'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Group not found.'), findsOneWidget);
-    final add = tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, Icons.add),
-    );
-    expect(add.onPressed, isNull);
+    expect(find.byTooltip('Add note'), findsNothing);
   });
 
   testWidgets('copies titles and only visible encrypted content', (
@@ -228,7 +267,13 @@ void main() {
         ..content = 'Secret content'
         ..isEncrypted = true,
     );
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(
+      MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Group'));
     await tester.pumpAndSettle();
@@ -325,7 +370,13 @@ void main() {
         ..content = 'Full plain content'
         ..isEncrypted = false,
     );
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(
+      MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Group'));
     await tester.pumpAndSettle();
@@ -348,7 +399,13 @@ void main() {
         ..content = 'First'
         ..isEncrypted = false,
     );
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(
+      MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Group'));
     await tester.pumpAndSettle();

@@ -11,7 +11,12 @@ import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
 import 'package:note_keeper/features/home/note_search.dart';
+import 'package:note_keeper/features/widgets/add_button.dart';
+import 'package:note_keeper/features/widgets/delete_dialog.dart';
+import 'package:note_keeper/features/widgets/empty_state.dart';
+import 'package:note_keeper/features/widgets/item_card.dart';
 import 'package:note_keeper/features/widgets/responsive_grid.dart';
+import 'package:note_keeper/l10n/l10n.dart';
 
 class NotesPage extends StatefulWidget {
   const NotesPage({super.key, required this.groupId, this.noteId});
@@ -68,16 +73,17 @@ class _NotesPageState extends State<NotesPage> {
   }
 
   Future<String?> _reveal(Notes note) async {
+    final l10n = context.l10n;
     final session = await _account.checkSessionFromStoredToken();
     if (session.status != AuthStatus.authenticated) {
-      throw StateError('Session expired. Please sign in again.');
+      throw LocalizedException(l10n.sessionExpired);
     }
     final group = await _groups.getGroupById(note.groupsId);
     final category = group == null
         ? null
         : await _categories.findById(group.categoriesId);
     if (category == null || category.userId != session.account.id) {
-      throw StateError('Note is no longer available.');
+      throw LocalizedException(l10n.noteUnavailable);
     }
     return _notes.revealContent(note.id);
   }
@@ -92,12 +98,12 @@ class _NotesPageState extends State<NotesPage> {
       final content = await _reveal(note);
       if (!mounted || widget.groupId != note.groupsId) return;
       if (content == null) {
-        _error('Unable to decrypt note.');
+        _error(context.l10n.noteNotDecrypted);
       } else {
         setState(() => _revealed[note.id] = content);
       }
     } catch (error) {
-      if (mounted) _error('Unable to decrypt note: $error');
+      if (mounted) _error(context.l10n.noteDecryptFailed(error));
     } finally {
       if (mounted) setState(() => _revealing.remove(note.id));
     }
@@ -128,6 +134,7 @@ class _NotesPageState extends State<NotesPage> {
 
   Future<void> _edit([Notes? note]) async {
     final groupId = widget.groupId;
+    final l10n = context.l10n;
     final saved = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -136,12 +143,13 @@ class _NotesPageState extends State<NotesPage> {
         reveal: _reveal,
         save: (result) async {
           if (!mounted || widget.groupId != groupId) {
-            throw StateError('The group is no longer open.');
+            throw LocalizedException(l10n.groupClosed);
           }
           final draft = Notes()
             ..id = note?.id ?? ''
             ..groupsId = groupId
             ..title = result.title
+            ..description = result.description
             ..content = result.content
             ..isEncrypted = result.encrypted;
           final saved = note == null
@@ -151,7 +159,7 @@ class _NotesPageState extends State<NotesPage> {
                   preserveEncryptedContent: result.preserveEncryptedContent,
                 );
           if (saved == null) {
-            throw StateError('Check the title and encryption settings.');
+            throw LocalizedException(l10n.noteRejected);
           }
         },
       ),
@@ -161,42 +169,30 @@ class _NotesPageState extends State<NotesPage> {
     try {
       await _refresh();
     } catch (error) {
-      if (mounted) _error('Note saved, but could not reload notes: $error');
+      if (mounted) _error(context.l10n.noteSavedReloadFailed(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _delete(Notes note) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete Note'),
-        content: const Text('Are you sure you want to delete this note?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
+    final confirmed = await confirmDelete(
+      context,
+      title: context.l10n.deleteNoteTitle,
+      message: context.l10n.deleteNoteMessage,
     );
-    if (confirmed != true || !mounted || widget.groupId != note.groupsId) {
+    if (!confirmed || !mounted || widget.groupId != note.groupsId) {
       return;
     }
     setState(() => _busy = true);
     try {
       if (!await _notes.deleteNote(note.id)) {
-        if (mounted) _error('Could not delete note.');
+        if (mounted) _error(context.l10n.noteNotDeleted);
       } else {
         await _refresh();
       }
     } catch (error) {
-      if (mounted) _error('Could not delete note: $error');
+      if (mounted) _error(context.l10n.noteDeleteFailed(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -218,7 +214,7 @@ class _NotesPageState extends State<NotesPage> {
           if (!mounted || widget.noteId != noteId) return;
           final matches = _items.where((note) => note.id == noteId);
           if (matches.isEmpty) {
-            _error('Note not found.');
+            _error(context.l10n.noteNotFound);
           } else {
             _view(matches.first);
           }
@@ -227,7 +223,9 @@ class _NotesPageState extends State<NotesPage> {
 
       return HomeScaffold(
         title: Text(
-          group == null ? 'Notes' : '${group.name} (${_items.length})',
+          group == null
+              ? context.l10n.notes
+              : '${group.name} (${_items.length})',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -241,100 +239,101 @@ class _NotesPageState extends State<NotesPage> {
             enabled: ready,
             onSelected: _view,
           ),
-          IconButton(
-            tooltip: 'Add note',
-            onPressed: !ready || _busy ? null : () => _edit(),
-            icon: const Icon(Icons.add),
-          ),
         ],
+        floatingActionButton: ready
+            ? AddButton(
+                label: context.l10n.addNote,
+                onPressed: _busy ? null : () => _edit(),
+              )
+            : null,
         body: snapshot.connectionState != ConnectionState.done
             ? const Center(child: CircularProgressIndicator())
             : snapshot.hasError
-            ? Center(child: Text('Failed to load notes: ${snapshot.error}'))
+            ? Center(child: Text(context.l10n.notesLoadFailed(snapshot.error!)))
             : group == null
-            ? const Center(child: Text('Group not found.'))
+            ? EmptyState(
+                icon: Icons.error_outline,
+                message: context.l10n.groupNotFound,
+              )
             : _items.isEmpty
-            ? Center(child: Text('Use add button to add notes.'))
+            ? EmptyState(icon: Icons.notes, message: context.l10n.emptyNotes)
             : ResponsiveGrid(
-                itemHeight: 220,
+                itemHeight: 244,
+                scaledTextLines: 5,
                 itemCount: _items.length,
                 itemBuilder: (context, index) {
                   final note = _items[index];
                   final revealed = _revealed[note.id];
-                  return Card(
-                    margin: const EdgeInsets.all(8),
-                    child: InkWell(
-                      onTap: () => _view(note),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ListTile(
-                            title: Text(
-                              note.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            trailing: note.isEncrypted
-                                ? const Icon(Icons.lock_outline)
-                                : null,
-                          ),
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              child: Text(
-                                note.isEncrypted
-                                    ? (revealed ?? '••••••••')
-                                    : note.content,
-                                maxLines: 4,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              _CopyNoteMenu(
-                                title: note.title,
-                                content: note.isEncrypted
-                                    ? revealed
-                                    : note.content,
-                              ),
-                              if (note.isEncrypted)
-                                IconButton(
-                                  tooltip: revealed == null
-                                      ? 'Show content'
-                                      : 'Hide content',
-                                  onPressed: _revealing.contains(note.id)
-                                      ? null
-                                      : () => _toggleReveal(note),
-                                  icon: Icon(
-                                    revealed == null
-                                        ? Icons.visibility
-                                        : Icons.visibility_off,
-                                  ),
-                                ),
-                              IconButton(
-                                tooltip: 'Edit note',
-                                onPressed: _busy ? null : () => _edit(note),
-                                icon: const Icon(Icons.edit),
-                              ),
-                              IconButton(
-                                tooltip: 'Delete note',
-                                onPressed: _busy ? null : () => _delete(note),
-                                icon: const Icon(Icons.delete),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                  return ItemCard(
+                    icon: note.isEncrypted ? Icons.lock_outline : Icons.notes,
+                    title: note.title,
+                    subtitle: note.description,
+                    updatedAt: note.updatedAt,
+                    onTap: () => _view(note),
+                    body: _NoteContentBox(
+                      note.isEncrypted ? (revealed ?? _mask) : note.content,
+                      maxLines: 4,
                     ),
+                    actions: [
+                      _CopyNoteMenu(
+                        title: note.title,
+                        content: note.isEncrypted ? revealed : note.content,
+                      ),
+                      if (note.isEncrypted)
+                        IconButton(
+                          tooltip: revealed == null
+                              ? context.l10n.showContent
+                              : context.l10n.hideContent,
+                          onPressed: _revealing.contains(note.id)
+                              ? null
+                              : () => _toggleReveal(note),
+                          icon: Icon(
+                            revealed == null
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                          ),
+                        ),
+                      IconButton(
+                        tooltip: context.l10n.editNote,
+                        onPressed: _busy ? null : () => _edit(note),
+                        icon: const Icon(Icons.edit_outlined),
+                      ),
+                      IconButton(
+                        tooltip: context.l10n.deleteNote,
+                        onPressed: _busy ? null : () => _delete(note),
+                        icon: const Icon(Icons.delete_outline),
+                      ),
+                    ],
                   );
                 },
               ),
       );
     },
+  );
+}
+
+/// Shown in place of encrypted content that has not been revealed.
+const _mask = '••••••••';
+
+class _NoteContentBox extends StatelessWidget {
+  const _NoteContentBox(this.content, {this.maxLines});
+
+  final String content;
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: Theme.of(context).inputDecorationTheme.fillColor,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Text(
+      content,
+      maxLines: maxLines,
+      overflow: maxLines == null ? null : TextOverflow.ellipsis,
+    ),
   );
 }
 
@@ -367,10 +366,12 @@ class _NoteViewerState extends State<_NoteViewer> {
       if (!mounted) return;
       setState(() {
         _content = content;
-        if (content == null) _error = 'Unable to decrypt note.';
+        if (content == null) _error = context.l10n.noteNotDecrypted;
       });
     } catch (error) {
-      if (mounted) setState(() => _error = 'Unable to decrypt note: $error');
+      if (mounted) {
+        setState(() => _error = context.l10n.noteDecryptFailed(error));
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -378,7 +379,21 @@ class _NoteViewerState extends State<_NoteViewer> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.note.title),
+    title: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(widget.note.title),
+        if (widget.note.description?.isNotEmpty == true)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              widget.note.description!,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+      ],
+    ),
     content: SizedBox(
       width: 500,
       child: SingleChildScrollView(
@@ -386,9 +401,9 @@ class _NoteViewerState extends State<_NoteViewer> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            _NoteContentBox(
               widget.note.isEncrypted
-                  ? (_content ?? '••••••••')
+                  ? (_content ?? _mask)
                   : widget.note.content,
             ),
             if (_error != null)
@@ -407,7 +422,9 @@ class _NoteViewerState extends State<_NoteViewer> {
       ),
       if (widget.note.isEncrypted)
         IconButton(
-          tooltip: _content == null ? 'Show content' : 'Hide content',
+          tooltip: _content == null
+              ? context.l10n.showContent
+              : context.l10n.hideContent,
           onPressed: _loading ? null : _toggle,
           icon: Icon(
             _content == null ? Icons.visibility : Icons.visibility_off,
@@ -415,7 +432,7 @@ class _NoteViewerState extends State<_NoteViewer> {
         ),
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Close'),
+        child: Text(context.l10n.close),
       ),
     ],
   );
@@ -441,8 +458,8 @@ class _CopyNoteMenu extends StatelessWidget {
           SnackBar(
             content: Text(
               field == _CopyNoteField.title
-                  ? 'Title copied to clipboard.'
-                  : 'Content copied to clipboard.',
+                  ? context.l10n.titleCopied
+                  : context.l10n.contentCopied,
             ),
           ),
         );
@@ -450,33 +467,34 @@ class _CopyNoteMenu extends StatelessWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Could not copy to clipboard: ${error.message ?? error.code}',
-          ),
+          content: Text(context.l10n.copyFailed(error.message ?? error.code)),
         ),
       );
     } on MissingPluginException {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Clipboard is not available.')),
+        SnackBar(content: Text(context.l10n.clipboardUnavailable)),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) => PopupMenuButton<_CopyNoteField>(
-    tooltip: 'Copy note',
-    icon: const Icon(Icons.copy),
+    tooltip: context.l10n.copyNote,
+    icon: Icon(
+      Icons.copy_outlined,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    ),
     onSelected: (field) => _copy(context, field),
     itemBuilder: (context) => [
-      const PopupMenuItem(
+      PopupMenuItem(
         value: _CopyNoteField.title,
-        child: Text('Copy title'),
+        child: Text(context.l10n.copyTitle),
       ),
       PopupMenuItem(
         value: _CopyNoteField.content,
         enabled: content != null,
-        child: const Text('Copy content'),
+        child: Text(context.l10n.copyContent),
       ),
     ],
   );
@@ -485,11 +503,13 @@ class _CopyNoteMenu extends StatelessWidget {
 class _NoteDraft {
   const _NoteDraft(
     this.title,
+    this.description,
     this.content,
     this.encrypted,
     this.preserveEncryptedContent,
   );
   final String title;
+  final String description;
   final String content;
   final bool encrypted;
   final bool preserveEncryptedContent;
@@ -512,6 +532,9 @@ class _NoteEditor extends StatefulWidget {
 class _NoteEditorState extends State<_NoteEditor> {
   final _form = GlobalKey<FormState>();
   late final _title = TextEditingController(text: widget.note?.title ?? '');
+  late final _description = TextEditingController(
+    text: widget.note?.description ?? '',
+  );
   late final _content = TextEditingController(
     text: widget.note?.isEncrypted == true ? '' : widget.note?.content ?? '',
   );
@@ -529,7 +552,13 @@ class _NoteEditorState extends State<_NoteEditor> {
     });
     try {
       await widget.save(
-        _NoteDraft(_title.text.trim(), _content.text, _encrypted, !_unlocked),
+        _NoteDraft(
+          _title.text.trim(),
+          _description.text.trim(),
+          _content.text,
+          _encrypted,
+          !_unlocked,
+        ),
       );
       if (mounted) {
         setState(() => _loading = false);
@@ -537,7 +566,7 @@ class _NoteEditorState extends State<_NoteEditor> {
       }
     } catch (error) {
       if (mounted) {
-        setState(() => _errorMessage = 'Could not save note: $error');
+        setState(() => _errorMessage = context.l10n.noteSaveFailed(error));
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -558,9 +587,9 @@ class _NoteEditorState extends State<_NoteEditor> {
       final content = await widget.reveal(widget.note!);
       if (!mounted) return;
       if (content == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Unable to decrypt note.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.noteNotDecrypted)));
       } else {
         setState(() {
           _content.text = content;
@@ -571,7 +600,7 @@ class _NoteEditorState extends State<_NoteEditor> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Unable to decrypt note: $error')),
+          SnackBar(content: Text(context.l10n.noteDecryptFailed(error))),
         );
       }
     } finally {
@@ -582,13 +611,16 @@ class _NoteEditorState extends State<_NoteEditor> {
   @override
   void dispose() {
     _title.dispose();
+    _description.dispose();
     _content.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.note == null ? 'New Note' : 'Edit Note'),
+    title: Text(
+      widget.note == null ? context.l10n.newNote : context.l10n.editNoteTitle,
+    ),
     content: SizedBox(
       width: 500,
       child: SingleChildScrollView(
@@ -599,35 +631,46 @@ class _NoteEditorState extends State<_NoteEditor> {
             children: [
               TextFormField(
                 controller: _title,
-                decoration: const InputDecoration(labelText: 'Title'),
+                decoration: InputDecoration(labelText: context.l10n.title),
                 validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Title is required'
+                    ? context.l10n.titleRequired
                     : null,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _description,
+                decoration: InputDecoration(
+                  labelText: context.l10n.description,
+                ),
+                maxLength: 255,
+                maxLines: 3,
               ),
               const SizedBox(height: 16),
               if (_visible)
                 TextFormField(
                   controller: _content,
-                  decoration: const InputDecoration(labelText: 'Content'),
+                  decoration: InputDecoration(labelText: context.l10n.content),
                   minLines: 3,
                   maxLines: 8,
                 )
               else
-                const ListTile(
-                  title: Text('Content'),
-                  subtitle: Text('••••••••'),
+                ListTile(
+                  title: Text(context.l10n.content),
+                  subtitle: const Text(_mask),
                 ),
               const SizedBox(height: 8),
               if (widget.note?.isEncrypted == true)
                 IconButton(
-                  tooltip: _visible ? 'Hide content' : 'Show content',
+                  tooltip: _visible
+                      ? context.l10n.hideContent
+                      : context.l10n.showContent,
                   onPressed: _loading ? null : _toggle,
                   icon: Icon(
                     _visible ? Icons.visibility_off : Icons.visibility,
                   ),
                 ),
               SwitchListTile(
-                title: const Text('Encrypt note'),
+                title: Text(context.l10n.encryptNote),
                 value: _encrypted,
                 onChanged: !_unlocked
                     ? null
@@ -651,11 +694,11 @@ class _NoteEditorState extends State<_NoteEditor> {
     actions: [
       TextButton(
         onPressed: _loading ? null : () => Navigator.pop(context),
-        child: const Text('Cancel'),
+        child: Text(context.l10n.cancel),
       ),
       ElevatedButton(
         onPressed: _loading ? null : _save,
-        child: const Text('Save'),
+        child: Text(context.l10n.save),
       ),
     ],
   );

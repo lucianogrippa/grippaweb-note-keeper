@@ -6,12 +6,10 @@ import 'package:note_keeper/app/domain/storage_state.dart';
 import 'package:note_keeper/app/services/security_service.dart';
 
 abstract class IStorageService {
-
   // ignore: unused_field
-  late final SecurityService _securityService;
+  late SecurityService _securityService;
 
   FutureOr<StorageState> build();
-
 
   Future<String> loadSaltKey();
 
@@ -23,8 +21,17 @@ abstract class IStorageService {
 
   Future<void> storeMasterPassword(String password);
 
-  Future<void> storeAuthToken(String username, String name, String scope,
-      DateTime expirationTime, String signKey);
+  Future<void> storeAuthToken(
+    String username,
+    String name,
+    String scope,
+    DateTime expirationTime,
+    String signKey,
+  );
+
+  /// Whether [token] was created by [storeAuthToken] with the same [signKey]
+  /// and has not been changed since
+  bool isAuthTokenAuthentic(String token, String signKey);
 
   String deriveSignKeyFromPassword(String password);
 
@@ -34,21 +41,21 @@ abstract class IStorageService {
 
   Future<void> removeMasterPassword();
 
-  Future<String?> generateAndStoreMasterPassword();
+  Future<void> restoreMasterPassword(String password);
+
+  /// Replaces the salt, so that the password hashes in a restored database match
+  Future<void> restoreSaltKey(String salt);
 
   StorageState state();
-
 }
 
-class StorageService  implements IStorageService {
-
+class StorageService implements IStorageService {
   @override
-  late final SecurityService _securityService;
+  late SecurityService _securityService;
 
   late final FlutterSecureStorage _storage;
 
   StorageState _state = StorageState();
-
 
   @override
   StorageState state() => _state;
@@ -64,26 +71,27 @@ class StorageService  implements IStorageService {
     return masterPassword != null && masterPassword.isNotEmpty;
   }
 
-  static const String _authTokenKey ='0aab846a443ddcfe7655696b97d3d5bfc0fb3e98';
+  static const String _authTokenKey =
+      '0aab846a443ddcfe7655696b97d3d5bfc0fb3e98';
 
   static const String _saltKey = 'bb803d641700e7650059573004929cd1d2dd4e7a';
 
-  static const String _masterPwdKey = 'c3f0e1b8d5a4e7f9b2c1d3a4e5f6b7c8d9e0f1a2';
+  static const String _masterPwdKey =
+      'c3f0e1b8d5a4e7f9b2c1d3a4e5f6b7c8d9e0f1a2';
 
   @override
   /// Build Storage Service with its dependencies and initial state
   FutureOr<StorageState> build() async {
-
     /// create secure storage instance with platform specific options
     _storage = FlutterSecureStorage(
-      webOptions: WebOptions(
-        dbName: 'note_keeper_storage_db',
-      ),
+      webOptions: WebOptions(dbName: 'note_keeper_storage_db'),
       aOptions: AndroidOptions.biometric(
         biometricPromptTitle: 'Secure Note keeper',
         requireBiometricsPerOperation: false,
       ),
       lOptions: LinuxOptions.defaultOptions,
+      // The data protection keychain would need a provisioning profile
+      mOptions: const MacOsOptions(usesDataProtectionKeychain: false),
     );
 
     /// read salt value from secure storage
@@ -96,19 +104,14 @@ class StorageService  implements IStorageService {
         : SecurityService.initV13FixedSalt(saltValue);
 
     if (saltValue.isEmpty) {
-
       // store the generated salt value in secure storage
-      await _storage.write(
-        key: _saltKey,
-        value: _securityService.currentSalt,
-      );
+      await _storage.write(key: _saltKey, value: _securityService.currentSalt);
     }
 
     // load auth token
     final authToken = await loadStoredAuthToken();
 
-    _state = StorageState()
-      ..hasAuthToken = authToken.isNotEmpty;
+    _state = StorageState()..hasAuthToken = authToken.isNotEmpty;
 
     return _state;
   }
@@ -116,7 +119,6 @@ class StorageService  implements IStorageService {
   /// Load Stored Auth Token from secure storage
   @override
   Future<String> loadStoredAuthToken() async {
-
     _state.storedToken = await _storage.read(key: _authTokenKey) ?? '';
     _state.hasAuthToken = _state.storedToken!.isNotEmpty;
     return _state.storedToken!;
@@ -124,8 +126,7 @@ class StorageService  implements IStorageService {
 
   @override
   String deriveSignKeyFromPassword(String password) {
-
-    var hexPassword= SecurityService.sha256Hex(password);
+    var hexPassword = SecurityService.sha256Hex(password);
 
     var derivedKey = _securityService.deriveKey(hexPassword);
     return derivedKey;
@@ -134,15 +135,12 @@ class StorageService  implements IStorageService {
   /// Store Auth Token in secure storage
   @override
   Future<void> storeAuthToken(
-      String username,
-      String name,
-      String scope,
-      DateTime expirationTime,
-      String signKey) async {
-
-    final secret =
-        '$username|${expirationTime.toIso8601String()}|$signKey';
-
+    String username,
+    String name,
+    String scope,
+    DateTime expirationTime,
+    String signKey,
+  ) async {
     final jwt = JWT({
       'sub': username,
       'name': name,
@@ -151,13 +149,26 @@ class StorageService  implements IStorageService {
     });
 
     final token = jwt.sign(
-      SecretKey(secret),
+      _tokenSecret(username, expirationTime.millisecondsSinceEpoch, signKey),
     );
 
-    await _storage.write(
-      key: _authTokenKey,
-      value: token,
+    await _storage.write(key: _authTokenKey, value: token);
+  }
+
+  static SecretKey _tokenSecret(Object? username, Object? exp, String signKey) =>
+      SecretKey('$username|$exp|$signKey');
+
+  @override
+  bool isAuthTokenAuthentic(String token, String signKey) {
+    final payload = JWT.tryDecode(token)?.payload;
+    if (payload is! Map || signKey.isEmpty) return false;
+    final verified = JWT.tryVerify(
+      token,
+      _tokenSecret(payload['sub'], payload['exp'], signKey),
+      // 'exp' is in milliseconds, while the library expects seconds
+      checkExpiresIn: false,
     );
+    return verified != null;
   }
 
   @override
@@ -167,8 +178,7 @@ class StorageService  implements IStorageService {
 
   @override
   Future<void> storeMasterPassword(String password) async {
-
-    var hexPassword= SecurityService.sha256Hex(password);
+    var hexPassword = SecurityService.sha256Hex(password);
 
     var derivedKey = _securityService.deriveKey(hexPassword);
 
@@ -193,12 +203,13 @@ class StorageService  implements IStorageService {
   }
 
   @override
-  Future<String?> generateAndStoreMasterPassword() async {
-    var password = SecurityService.generateUniqueKeySalt();
+  Future<void> restoreMasterPassword(String password) async {
+    await _storage.write(key: _masterPwdKey, value: password);
+  }
 
-    var hashPassword = SecurityService.sha256Hex(password);
-
-    await storeMasterPassword(hashPassword);
-    return password;
+  @override
+  Future<void> restoreSaltKey(String salt) async {
+    await _storage.write(key: _saltKey, value: salt);
+    _securityService = SecurityService.initV13FixedSalt(salt);
   }
 }

@@ -4,13 +4,13 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:hive_ce_flutter/adapters.dart';
+import 'package:note_keeper/app/domain/global_containts.dart';
 import 'package:note_keeper/app/services/security_service.dart';
 import 'package:note_keeper/app/services/storage_service.dart';
 import 'package:path/path.dart' as path show join;
 import 'package:path_provider/path_provider.dart';
 
 abstract class IDatabaseService {
-
   Future<bool> isDbExistsInSystem();
 
   Future<Box<T>> open<T>({
@@ -25,12 +25,15 @@ abstract class IDatabaseService {
 }
 
 class DatabaseService extends IDatabaseService {
-
   static String _dbPath = "";
 
   final IStorageService _storageService;
 
   DatabaseService({required this._storageService});
+
+  static String get databasePath => _dbPath;
+
+  static String? get $appNoteKeeperFolderName => appNoteKeeperFolderName;
 
   @override
   Future<void> deleteDatabase() async {
@@ -60,11 +63,14 @@ class DatabaseService extends IDatabaseService {
     String? password,
   }) async {
     try {
-      password = await setupMasterPassword(password);
-
       if (password == null || password.isEmpty) {
-        debugPrint("Failed to setup master password");
-        throw ArgumentError("Failed to setup master password");
+        password = await _storageService.loadMasterPassword();
+      }
+
+      // The user chooses the master password during registration: never
+      // generate one here, or the boxes would be bound to an unknown key.
+      if (password.isEmpty) {
+        throw StateError("Master password not configured");
       }
 
       final rawKey = _generateEncryptionKey(password);
@@ -75,11 +81,9 @@ class DatabaseService extends IDatabaseService {
 
       if (!Hive.isAdapterRegistered(adapter.typeId)) {
         Hive.registerAdapter(adapter);
-      } else {
-        debugPrint("Adapter for ${adapter.runtimeType} is already registered");
       }
 
-       return await Hive.openBox<T>(table, encryptionCipher: cipher);
+      return await Hive.openBox<T>(table, encryptionCipher: cipher);
       // onCreate: (db, version) async {
       //
       //   /// create user profile
@@ -142,18 +146,6 @@ class DatabaseService extends IDatabaseService {
     }
   }
 
-  Future<String?> setupMasterPassword(String? password) async {
-    if (password == null || password.isEmpty) {
-      // generate password and store it in master password
-      password = await _storageService.loadMasterPassword();
-
-      if (password.isEmpty) {
-        password = await _storageService.generateAndStoreMasterPassword();
-      }
-    }
-    return password;
-  }
-
   Future<String> getDatabasesPath() async {
     // get data folder path
     final directory = await getApplicationDocumentsDirectory();
@@ -164,7 +156,11 @@ class DatabaseService extends IDatabaseService {
   static Future<void> init() async {
     var userDataPath = await getApplicationDocumentsDirectory();
 
-    var basePath = path.join(userDataPath.path,"note-keeper",".${SecurityService.sha256Hex("note_keeper_db")}");
+    var basePath = path.join(
+      userDataPath.path,
+      $appNoteKeeperFolderName,
+      ".${SecurityService.sha256Hex("note_keeper_db")}",
+    );
 
     // create folders if not exist
     await Directory(basePath).create(recursive: true);
