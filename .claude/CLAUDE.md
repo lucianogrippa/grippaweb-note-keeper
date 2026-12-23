@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Note Keeper is an offline, single-user Flutter app for storing notes and secrets in an encrypted local database. Targets are Android, Linux, macOS and Windows; web is not supported, even though a `web` folder exists. The functional spec is `../docs/README.md` (Italian); the root `SPECIFICATION.md` is an earlier draft of it.
+Note Keeper is an offline, single-user Flutter app for storing notes and secrets in an encrypted local database. Targets are Android, Linux, macOS and Windows; web is not supported, even though a `web` folder exists. The functional spec is `../docs/README.md`; `../docs/SEQUENCE_DIAGRAMS.md` shows the main flows (Mermaid) and must follow changes to them. Documentation in the repository is in English.
 
 ## Commands
 
@@ -35,6 +35,8 @@ Hive adapters are written by hand, so `../build-runner.sh` and `hive_ce_generato
 **Routing.** `app/providers/router_provider.dart` runs an async redirect on every navigation: no master password or no account → `/registration`; protected route without a valid session → `/login`. A route is protected only if listed in `routesAuthList`, matched by substring.
 
 **Look.** `app/theme/app_theme.dart` holds colors, shapes and the bundled Roboto font: pages use the theme, never fixed colors. Reuse the shared widgets in `lib/features/widgets` (`ItemCard`, `SectionCard`, `AuthScaffold`, `AddButton`, `EmptyState`, `confirmDelete`).
+
+**Icon.** `tool/build_icons.py` (Python, Pillow) draws the icon and writes every platform file: edit the script, never the images. The Linux window icon is loaded from `data/app_icon.png` next to the executable.
 
 **Translations.** Every text shown to the user comes from `context.l10n` (`lib/l10n/l10n.dart`) and must be in both `app_en.arb` (the template) and `app_it.arb`. Services and repositories never return texts for the user: they throw typed exceptions that the page translates. `LocaleController` stores the chosen language; without a choice, the main device language is used, or English if it isn't available.
 
@@ -70,7 +72,7 @@ Repositories' `saveAll` is only for imports: it keeps ids and dates and skips th
 
 ## Documentation site
 
-`site/` holds the user and developer guides (Italian, plain HTML), published on GitHub Pages by `.github/workflows/pages.yml` on pushes to `main`. `tool/build_site.sh` assembles it in `build/site`, adding the fonts from `assets/fonts`. After a change to the interface, recreate the screenshots with `flutter test tool/screenshots_test.dart`, which uses fakes from `test/`.
+`site/` holds the user and developer guides in plain HTML, Italian at the root and English in `site/en`: always update both. They are published on GitHub Pages by `.github/workflows/pages.yml` on pushes to `main`. `tool/build_site.sh` assembles it in `build/site`, adding the fonts from `assets/fonts`. After a change to the interface, recreate the screenshots with `flutter test tool/screenshots_test.dart`, which uses fakes from `test/`.
 
 ## Test conventions
 

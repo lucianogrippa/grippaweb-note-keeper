@@ -1,174 +1,179 @@
+# Functional specification
 
-## Descrizione
+Note Keeper stores information (called "notes" for simplicity) about accounts, subscriptions, contracts and similar topics, in a safe and organized way.
 
-Si vuole realizzare un software dove poter memorizzare informazioni (denominate per semplicità come Note) dei propri accounts, sottoscrizioni, abbonamenti ecc. In maniera sicura e organizzata.
+The application:
 
-L'applicazione:
-- Deve poter essere installata sul Desktop Linux, Windows e mobile.  Non nel Browser
-- Avere possibilmente un unico code base per facilitarne la manutenzione.
+- can be installed on Android, Linux, macOS and Windows, but does not run in a browser;
+- has a single code base, to make maintenance easier;
+- works offline;
+- has a single user;
+- has a local database, and stores only the profile data needed to protect the content (first name, last name, email and password);
+- never stores the master password or the user password in plain text. The key derived from the master password is kept on the device, the hash of the user password in the database.
 
-- Deve lavorare offline.
-- Ha un unico utente.
-- Deve avere un database locale e memorizzare solo i dati del profilo utente strettamente necessari per poter proteggere il contenuto. (nome, cognome, email e password).
+The [sequence diagrams](SEQUENCE_DIAGRAMS.md) show the main use cases step by step.
 
-- Sia la master password per criptare il database che la password utente, usata per proteggere il contenuto delle Note, saranno memorizzate in maniera sicura e non in chiaro e possibilmente: La master password nel dispositivo e la password dell’utente nel database.
+## Categories, groups and notes
 
-Le note, saranno memorizzare in maniera organizzata nel database, nello specifico le possiamo associarle ad un solo Gruppo che ne caratterizza l'uso.
-Ad esempio il Pin della card sarà associato al gruppo Unicredit, lo stesso vale per il Mobile Token e l'indirizzo della filiale o semplicemente il nome del responsabile ecc.
-il Gruppo potrà essere associato ad una sola Categoria ad esempio il Gruppo Unicredit sarà associato alla Categoria Conti e Finanziarie, Il Gruppo Netflix sarà associato alla categoria TV Abbonamenti.
+Each note belongs to one group, which describes its use. Each group belongs to one category. For example, the card PIN, the mobile token and the branch address belong to the group of a bank, and that group belongs to the category "Banks and finance":
 
-Questa classificazione mi permette di poter organizzare le note in maniera ordinata.
-Banche & Finanziamenti >> Unicredit >
->>>> Mobile Token
->>>> Pin Carta
->>>> Indirizzo della filiale
+```text
+Banks and finance
+└── Example Bank
+    ├── Mobile token
+    ├── Card PIN
+    └── Branch address
+```
 
-L'utente deve poter creare sia i gruppi che le categorie inserendo un nome e una descrizione per la categoria. Solo il nome per il gruppo.
-In questo modo nella prima schermata dell'applicazione si vedrà l'elenco delle categorie e selezionata la categoria, l'elenco dei gruppi associati alla categoria.
-Selezionato il Gruppo vedrò un elenco di note associate a quel gruppo specifico.
-Inoltre per categorie, gruppi e note verrà mostrata la data di ultima modifica.
+The user creates categories, with a name and a description, and groups, with only a name. The first page lists the categories. Selecting a category shows its groups, and selecting a group shows its notes. Categories, groups and notes show the date of their last change.
 
-Le note saranno rappresentate sottoforma di card con un titolo, breve descrizione max 255 caratteri e il contenuto.
-Se l'utente ha scelto di criptare il contenuto la card lo nasconde e verrà visualizzato decriptato dopo che avrà cliccato su una icona a forma di occhio o lucchetto.
-Il contenuto non criptato sarà visibile nel body della card.
+Notes are shown as cards with a title, a short description (at most 255 characters) and the content. The user decides whether to encrypt the content of each note:
 
-L'utente inoltre deve poter copiare il contenuto, o il titolo.
+- unencrypted content is visible in the card;
+- encrypted content is hidden, and is decrypted and shown only after a tap on the eye icon.
 
-L'utente ha quindi la possibilità di inserire le note e decidere se il contenuto verrà criptato o meno. Potrà effettuare una ricerca delle note da qualsiasi schermata dell'applicazione.
-La ricerca avverrà per titolo, contenuto (se non criptato) e descrizione.
+The user can copy the title or the content, and can search notes from the pages of categories, groups and notes. The search covers the title, the description and the content, if it is not encrypted.
 
-L’applicazione deve permettere all’utente di effettuare il backup sia del database che della master password.
-Inoltre deve permettere anche il ripristino da un backup. Pertanto deve memorizzare lo storico e mantenere i backup per almeno 30 giorni (configurabile dai settings, anche senza scadenza).
-L’utente nella fase di ripristino, sceglie se ripristinare l’ultimo backup oppure dallo storico.
-L’utente, dai settings può scegliere se il backup avviene in automatico.
-Il backup automatico avviene ogni giorno. L'app controlla se è necessario all'avvio e poi ogni ora.
+## Backup
 
-Ogni backup contiene il database, la chiave del database e il salt. La chiave è criptata con l'hash Argon2 della password utente, quindi per il ripristino serve la password del profilo salvato nel backup.
-Il ripristino funziona anche su un altro dispositivo: sostituisce tutti i dati, profilo compreso. Se il profilo ripristinato ha un'email o una password diversa, l'app chiede di nuovo il login.
-I backup creati dalle versioni precedenti non contengono il salt: si possono ripristinare solo sul dispositivo di origine.
+The user can back up the database together with its key, and restore a backup. The history keeps backups for 30 days: the settings can change this period or remove the limit.
 
-L'utente può inviare categorie, gruppi e note a un altro dispositivo con un file criptato o via Wi-Fi. La funzione è nei settings, alla voce "Trasferimento tra dispositivi". A differenza del ripristino di un backup, l'importazione aggiunge e aggiorna i dati senza sostituire quelli già presenti.
+- To restore, the user chooses the latest backup or one from the history.
+- Automatic backup can be turned on in the settings and runs every day. The app checks whether it is due at startup and then every hour.
 
-Per esportare su file:
-- l'utente seleziona una o più categorie, gruppi o note, inserisce la password attuale e sceglie una cartella;
-- l'app crea un file `.nktransfer` e mostra il codice per aprirlo. Il codice è casuale, viene mostrato una sola volta e non va inviato insieme al file;
-- una nota viene sempre esportata con il nome del suo gruppo e della sua categoria.
+Each backup contains the database, its key and the salt. The key is encrypted with the Argon2 hash of the user password, so restoring needs the password of the profile stored in the backup.
+A backup can also be restored on another device: it replaces all data, profile included. If the restored profile has a different email or password, the app asks for a new login.
+Backups created by earlier versions do not contain the salt: they can only be restored on the original device.
 
-Per inviare via Wi-Fi, con i due dispositivi sulla stessa rete:
-- chi invia seleziona gli elementi, sceglie "Invia via Wi-Fi" e inserisce la password attuale. L'app mostra un indirizzo e un codice;
-- chi riceve sceglie "Ricevi via Wi-Fi" e inserisce indirizzo e codice;
-- i dati sono disponibili finché la finestra di chi invia è aperta, per un massimo di 10 minuti.
+## Transfer between devices
 
-I dati passano direttamente tra i due dispositivi, già criptati come nel file, senza server esterni. L'app accetta solo indirizzi della rete locale.
-Chi invia riceve la connessione sulla porta TCP 47821 (se è occupata, l'app ne usa un'altra e la mostra nell'indirizzo). Se un firewall la blocca, bisogna aprirla sul dispositivo che invia. Alcune reti, come quelle per gli ospiti, non permettono ai dispositivi di comunicare tra loro: in questo caso si usa il file.
+The user can send categories, groups and notes to another device with an encrypted file or over Wi-Fi. The feature is in the settings, under "Transfer between devices". Unlike restoring a backup, importing adds and updates data without replacing what is already there.
 
-Per importare:
-- l'utente sceglie il file e inserisce il codice, oppure riceve i dati via Wi-Fi;
-- l'app mostra un'anteprima e salva i dati solo dopo la conferma;
-- i dati vengono collegati al profilo del dispositivo e le note criptate vengono criptate di nuovo con la sua chiave. I due profili possono essere diversi.
+To export to a file:
 
-Regole dell'importazione:
-- lo stesso elemento (stesso identificativo) viene aggiornato solo se la versione importata è più recente. Il confronto usa la data di ultima modifica, quindi gli orologi dei dispositivi devono essere corretti;
-- categorie e gruppi diversi ma con lo stesso nome vengono uniti;
-- una nota nuova con un titolo già usato nel gruppo viene rinominata, ad esempio "PIN (2)";
-- le eliminazioni non vengono trasferite: è un invio, non una sincronizzazione.
+- the user selects one or more categories, groups or notes, enters the current password and chooses a folder;
+- the app creates a `.nktransfer` file and shows the code that opens it. The code is random, is shown only once and must not be sent together with the file;
+- a note is always exported with the name of its group and category.
 
-Il contenuto è criptato con AES-GCM. La chiave è derivata dal codice con Argon2id e un salt casuale salvato insieme ai dati.
+To send over Wi-Fi, with both devices on the same network:
 
-L'applicazione è multilingue. Le lingue disponibili sono italiano e inglese.
-L'utente sceglie la lingua dai settings e la modifica è immediata. Di default l'app usa la lingua principale del dispositivo. Se questa non è disponibile, usa l'inglese.
-Categorie, gruppi e note scritti dall'utente non vengono tradotti.
+- the sender selects the items, chooses "Send via Wi-Fi" and enters the current password. The app shows an address and a code;
+- the receiver chooses "Receive via Wi-Fi" and enters the address and the code;
+- the data is available while the sender's dialog is open, for at most 10 minutes.
 
-Per aggiungere una lingua:
-- creare `lib/l10n/app_<codice>.arb` con gli stessi testi di `app_en.arb`, compreso `languageName` (il nome della lingua mostrato nei settings);
-- eseguire `flutter pub get`, che genera il codice;
-- per macOS, aggiungere il codice a `CFBundleLocalizations` in `macos/Runner/Info.plist`.
+Data goes directly from one device to the other, already encrypted as in the file, without external servers. The app only accepts addresses of the local network.
+The sender receives the connection on TCP port 47821. If that port is in use, the app uses another one and shows it in the address. If a firewall blocks the port, it must be opened on the sending device. Some networks, such as guest networks, do not let devices communicate with each other: in that case, use the file.
 
-L'interfaccia usa il font Roboto, incluso nell'app: l'aspetto è uguale su ogni piattaforma, anche offline. L'utente può scegliere il tema chiaro, scuro o quello del sistema.
-In ogni pagina il pulsante per aggiungere un elemento è in basso a destra.
+To import:
 
-Quando l'applicazione viene lanciata, verifica se nel secure storage del dispositivo è presente la master password e se nel database esiste il profilo utente.
+- the user chooses the file and enters the code, or receives the data over Wi-Fi;
+- the app shows a preview and saves the data only after confirmation;
+- the data is linked to the profile of the device, and encrypted notes are encrypted again with its key. The two profiles can be different.
 
-Se manca la master password (primo avvio) o il profilo utente, l'applicazione mostra il form di registrazione. L'applicazione non genera mai la master password: è l'utente a sceglierla. Il form chiede:
-- nome, cognome, email, password e conferma password;
-- master password e conferma master password.
+Import rules:
 
-Prima di salvare, il form verifica che:
-- i campi siano compilati, senza i caratteri `<`, `>`, `{` e `}`, e l'email abbia un formato corretto;
-- la password e la master password abbiano almeno 8 caratteri, con una maiuscola, una minuscola, un numero e un carattere speciale;
-- la master password sia diversa dalla password utente;
-- le conferme coincidano.
+- an item that already exists (same identifier) is updated only if the imported version is more recent. The comparison uses the date of the last change, so the clocks of the devices must be correct;
+- different categories and groups with the same name are merged;
+- a new note whose title is already used in the group is renamed, for example "PIN (2)";
+- deletions are not transferred: this is a transfer, not a synchronization.
 
-Al salvataggio, l'applicazione:
-- elimina un eventuale database rimasto senza profilo utente;
-- deriva una chiave dalla master password (SHA-256 e poi [Argon2](https://en.wikipedia.org/wiki/Argon2)) e memorizza solo la chiave nel secure storage, mai la master password in chiaro;
-- crea il database criptato con questa chiave;
-- crea il profilo utente nel database.
+The content is encrypted with AES-GCM. The key is derived from the code with Argon2id and a random salt stored with the data.
 
-Se un passaggio fallisce, database e chiave vengono rimossi e l'utente può ripetere la registrazione.
-La master password viene chiesta solo in fase di registrazione. Agli avvii successivi l'applicazione legge la chiave dal secure storage.
+## Languages
 
-Se il profilo utente esiste:
+The available languages are English and Italian. The user chooses the language in the settings and the change is immediate. By default the app uses the main language of the device, or English if it is not available.
+Categories, groups and notes written by the user are not translated.
 
-- se il profilo esiste e non è mai stato effettuato un login allora mostra il form di login (email e password), il login crea un token con una validità di 30 gg (ma è configurabile dai settings). Se la durata è "Login a ogni avvio", la sessione termina alla chiusura dell'app. Il token è firmato con l'hash della password utente: se viene modificato, l'app chiede di nuovo il login.
+To add a language:
 
--  se è stato effettuato il login o nel secure storage è presente il  token, verifica validità per poter visualizzare la prima pagina delle categorie.
+- create `lib/l10n/app_<code>.arb` with the same texts as `app_en.arb`, including `languageName` (the name of the language shown in the settings);
+- run `flutter pub get`, which generates the code;
+- for macOS, add the code to `CFBundleLocalizations` in `macos/Runner/Info.plist`.
 
-## Organizzazione progetto
+## Look
 
-Il progetto è realizzato con Flutter in dart, il codice sorgente è tutto in [lib](../lib)
+The interface uses the Roboto font, bundled with the app: it looks the same on every platform, even offline. The user can choose a light theme, a dark theme or the one of the system.
+The button that adds a category, a group or a note is at the bottom right of its page.
 
-<p>
-in [app](../lib/app) è presente la business logic e il domain + persistenza
+The application icon is a sheet with a padlock. `tool/build_icons.py` draws it and creates the files for every platform and for the site: to change the icon, edit the script instead of the single images. It requires Python 3 and the Pillow library.
 
-- [domain](../lib/app/domain) tutte le classi del dominio 
-- [notifiers](../lib/app/notifiers) le classi che devono cambiare lo stato e notificare i cambiamenti
-- [providers](../lib/app/providers) sono configurati i locator GetIt e il router
-- [repositories](../lib/app/repositories) gestisce la persistenza nel db Hive
-- [services](../lib/app/services) sono tutte le classi dei services
-- [theme](../lib/app/theme) gestisce il tema dell'applicazione (colori, forme e font) e switch
-</p>
+## Registration and login
 
-<p>
-In [features](../lib/features) sono presenti tutti i Widgets e le pagine che compongono il layout e la UI dell'applicazione.
+At startup the application checks whether the key derived from the master password is in the secure storage of the device, and whether the user profile exists in the database.
 
-- [common](../lib/features/common) elementi della UI comune 
-- [home](../lib/features/home) il layout e le pagine della home, gruppi e note
-- [login](../lib/features/login) la Longin page
-- [registration](../lib/features/registration)  la registrazione
-- [settings](../lib/features/settings)  la pagina dei settings
-- [transfer](../lib/features/transfer)  l'esportazione e l'importazione tra dispositivi
-- [widgets](../lib/features/widgets)  i widget comuni a più pagine, come le schede, le sezioni e la conferma di eliminazione.
+If the key (first launch) or the profile is missing, the application shows the registration form. The application never generates the master password: the user chooses it. The form asks for:
 
-</p>
+- first name, last name, email, password and its confirmation;
+- master password and its confirmation.
 
-<p>
-Nella cartella [test](../test) sono presenti i test unitari e i test widget dell'applicazione.
-</p>
+Before saving, the form checks that:
 
-<p>
-Nella cartella [site](../site) sono presenti le pagine del sito con la guida utente e la guida sviluppatore, pubblicate su GitHub Pages.
-Lo script `tool/build_site.sh` prepara il sito in `build/site`. Le schermate si ricreano, con dati inventati, con `flutter test tool/screenshots_test.dart`.
-</p>
+- the fields are filled in, without the characters `<`, `>`, `{` and `}`, and the email has a valid format;
+- the password and the master password have at least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character;
+- the master password is different from the user password;
+- the confirmations match.
 
-# Dipendenze
+When saving, the application:
 
-Per il progetto sono stati utilizzati i seguenti packages.
+- deletes any database left without a user profile;
+- derives a key from the master password (SHA-256, then [Argon2](https://en.wikipedia.org/wiki/Argon2)) and stores only the key in the secure storage, never the master password in plain text;
+- creates the database encrypted with this key;
+- creates the user profile in the database.
 
-- [go_router](https://pub.dev/documentation/go_router/latest/topics/Get%20started-topic.html) per la gestione del routing
-- [get_it](https://pub.dev/packages/get_it) per la gestione dei locator
-- [provider](https://pub.dev/packages/provider) per la gestione dello stato
-- [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage) per la gestione della master password
-- [hive_flutter](https://pub.dev/packages/hive_ce) per la gestione del database locale
-- [argon2](https://pub.dev/packages/argon2) per la gestione della password dell'utente
-- [shared_preferences](https://pub.dev/packages/shared_preferences) per la gestione delle preferenze dell'applicazione
+If a step fails, the database and the key are removed and the user can repeat the registration.
+The master password is requested only during registration. At the following launches the application reads the key from the secure storage.
 
-# Rilascio
+If the user profile exists:
 
-La procedura per firmare, controllare e pubblicare una versione è descritta in [RELEASE.md](RELEASE.md).
+- without a valid session, the app shows the login form (email and password). The login creates a token valid for 30 days: the duration can be changed in the settings. With "Login at every start" the session ends when the app is closed. The token is signed with a secret that includes the hash of the user password: if the token is modified, the app asks for a new login;
+- if the secure storage contains a valid token, the app opens the page of the categories.
 
-# Regole da seguire
+## Project structure
 
-- Aggiornare sempre la documentazione dopo ogni sviluppo, comprese le guide in `site` e le schermate se cambia l'interfaccia
-- Aggiornare o creare i tests per i widget , services , repository ecc.
-- Mantenere saempre la logica architetturale dell'applicazione.
+The project is written in Dart with Flutter. The source code is in [lib](../lib).
+
+[app](../lib/app) contains the business logic, the domain and the persistence:
+
+- [domain](../lib/app/domain): the domain classes and their database adapters
+- [localization](../lib/app/localization): the choice of the language
+- [notifiers](../lib/app/notifiers): the classes that hold a state and notify its changes
+- [providers](../lib/app/providers): the configuration of the GetIt locator and of the router
+- [repositories](../lib/app/repositories): the persistence in the Hive database
+- [services](../lib/app/services): the services
+- [theme](../lib/app/theme): the theme (colors, shapes and font) and its selection
+
+[features](../lib/features) contains the pages and the widgets of the interface:
+
+- [common](../lib/features/common): the overlay shown while loading
+- [home](../lib/features/home): the layout, the search and the pages of categories, groups and notes
+- [login](../lib/features/login): the login page
+- [registration](../lib/features/registration): the registration page
+- [settings](../lib/features/settings): the settings page
+- [transfer](../lib/features/transfer): the export and import between devices
+- [widgets](../lib/features/widgets): the widgets shared by several pages, such as cards, sections and the confirmation of a deletion
+
+[test](../test) contains the unit tests and the widget tests.
+
+[site](../site) contains the user guide and the developer guide published on GitHub Pages, in Italian and, in [site/en](../site/en), in English. `tool/build_site.sh` prepares the site in `build/site`. The screenshots are recreated, with invented data, by `flutter test tool/screenshots_test.dart`.
+
+## Dependencies
+
+The main packages are:
+
+- [go_router](https://pub.dev/packages/go_router) for routing
+- [get_it](https://pub.dev/packages/get_it) for dependency injection
+- [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage) for the database key, the salt and the session token
+- [hive_ce](https://pub.dev/packages/hive_ce) for the local database
+- [argon2](https://pub.dev/packages/argon2) for deriving keys from the passwords
+- [encrypt](https://pub.dev/packages/encrypt) for the encryption of notes and transfers
+- [shared_preferences](https://pub.dev/packages/shared_preferences) for the preferences of the application
+
+## Release
+
+[RELEASE.md](RELEASE.md) describes how to sign, check and publish a version.
+
+## Project rules
+
+- Update the documentation after every change, including both languages of the guides in `site`, and the screenshots if the interface changes.
+- Add or update the tests for widgets, services and repositories.
+- Keep to the existing architecture.
