@@ -87,6 +87,8 @@ Per aggiungere una lingua:
 L'interfaccia usa il font Roboto, incluso nell'app: l'aspetto è uguale su ogni piattaforma, anche offline. L'utente può scegliere il tema chiaro, scuro o quello del sistema.
 In ogni pagina il pulsante per aggiungere un elemento è in basso a destra.
 
+L'icona dell'app è un foglio con un lucchetto. Lo script `tool/build_icons.py` la disegna e crea i file per ogni piattaforma e per il sito: per modificarla si cambia lo script, non le singole immagini. Richiede Python 3 e la libreria Pillow.
+
 Quando l'applicazione viene lanciata, verifica se nel secure storage del dispositivo è presente la master password e se nel database esiste il profilo utente.
 
 Se manca la master password (primo avvio) o il profilo utente, l'applicazione mostra il form di registrazione. L'applicazione non genera mai la master password: è l'utente a sceglierla. Il form chiede:
