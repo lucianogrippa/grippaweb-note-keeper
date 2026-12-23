@@ -33,9 +33,12 @@ class ResponsiveGrid extends StatelessWidget {
                 ? 2
                 : 3;
             return GridView.builder(
-              padding: const EdgeInsets.all(8),
+              // Leaves room for the floating button below the last item
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: columns,
+                mainAxisSpacing: 16,
+                crossAxisSpacing: 16,
                 mainAxisExtent: itemHeight + extraHeight,
               ),
               itemCount: itemCount,

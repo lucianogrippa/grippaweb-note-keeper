@@ -10,8 +10,11 @@ import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
 import 'package:note_keeper/features/home/note_search.dart';
+import 'package:note_keeper/features/widgets/add_button.dart';
 import 'package:note_keeper/features/widgets/category_card.dart';
 import 'package:note_keeper/features/widgets/category_dialog.dart';
+import 'package:note_keeper/features/widgets/delete_dialog.dart';
+import 'package:note_keeper/features/widgets/empty_state.dart';
 import 'package:note_keeper/features/widgets/responsive_grid.dart';
 import 'package:note_keeper/l10n/l10n.dart';
 
@@ -49,14 +52,11 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return HomeScaffold(
       title: const Text('Note Keeper'),
-      actions: [
-        const NoteSearchButton(),
-        IconButton(
-          onPressed: () => _showAddCategory(context),
-          tooltip: context.l10n.addCategory,
-          icon: const Icon(Icons.add),
-        ),
-      ],
+      actions: [const NoteSearchButton()],
+      floatingActionButton: AddButton(
+        label: context.l10n.addCategory,
+        onPressed: () => _showAddCategory(context),
+      ),
       body: Center(
         child: ListenableBuilder(
           listenable: noteCategoryNotifier,
@@ -64,11 +64,14 @@ class _HomePageState extends State<HomePage> {
             var totalCategories = noteCategoryNotifier.categoryList.length;
 
             if (totalCategories == 0) {
-              return Text(context.l10n.emptyCategories);
+              return EmptyState(
+                icon: Icons.category_outlined,
+                message: context.l10n.emptyCategories,
+              );
             }
 
             return ResponsiveGrid(
-              itemHeight: 220,
+              itemHeight: 180,
               itemCount: totalCategories,
 
               itemBuilder: (context, index) {
@@ -177,48 +180,26 @@ class _HomePageState extends State<HomePage> {
     BuildContext context,
     NoteCategory category,
   ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(context.l10n.deleteCategoryTitle),
-          content: Text(
-            context.l10n.deleteCategoryMessage,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(false);
-              },
-              child: Text(context.l10n.cancel),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(context).pop(true);
-              },
-              child: Text(context.l10n.delete),
-            ),
-          ],
-        );
-      },
+    final confirmed = await confirmDelete(
+      context,
+      title: context.l10n.deleteCategoryTitle,
+      message: context.l10n.deleteCategoryMessage,
     );
-    if (confirmed != true || !context.mounted) return;
-    await _confirmDelete(category);
+    if (!confirmed || !context.mounted) return;
+    await _deleteCategory(category);
   }
 
   void _onGoToGroupView(BuildContext context, NoteCategory category) {
     context.go('/groups/${category.id}');
   }
 
-  Future<void> _confirmDelete(NoteCategory category) async {
+  Future<void> _deleteCategory(NoteCategory category) async {
     final groups = await groupsRepository.getAllGroups(category.id);
     if (groups.isNotEmpty) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.categoryHasGroups),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.categoryHasGroups)));
       return;
     }
 

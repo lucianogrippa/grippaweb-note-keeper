@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guida utente - Note Keeper</title>
+  <meta name="description" content="Come installare e usare Note Keeper: registrazione, note, backup e trasferimento.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234355b9'/%3E%3Cpath d='M9 14h14v10H9zM12 14v-3a4 4 0 0 1 8 0v3' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <nav aria-label="Principale">
+      <a class="brand" href="index.html">Note Keeper</a>
+      <a href="guida-utente.html" aria-current="page">Guida utente</a>
+      <a href="guida-sviluppatore.html">Guida sviluppatore</a>
+      <a href="https://github.com/lucianogrippa/grippaweb-note-keeper">GitHub</a>
+    </nav>
+  </header>
+  <main class="wrap guide">
+    <aside>
+      <nav aria-label="Indice">
+        <ul>
+        <li><a href="#installare">Installare l'app</a></li>
+        <li><a href="#registrazione">Primo avvio e registrazione</a></li>
+        <li><a href="#accesso">Accedere e uscire</a></li>
+        <li><a href="#organizzare">Creare categorie, gruppi e note</a></li>
+        <li><a href="#criptare">Criptare una nota</a></li>
+        <li><a href="#cercare">Cercare e copiare</a></li>
+        <li><a href="#backup">Fare e ripristinare un backup</a></li>
+        <li><a href="#trasferire">Trasferire note a un altro dispositivo</a></li>
+        <li><a href="#aspetto">Cambiare tema e lingua</a></li>
+        <li><a href="#problemi">Problemi comuni</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <article>
+      <h1>Guida utente</h1>
+      <p class="lead">Dalla prima registrazione al trasferimento delle note su un altro dispositivo.</p>
+
+      <h2 id="installare">Installare l'app</h2>
+      <p>Quando sono disponibili, i pacchetti pronti si trovano nella pagina <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/releases">Releases</a> del progetto. Per Linux e Windows va copiata tutta la cartella, non solo l'eseguibile.</p>
+      <p>Se la pagina è vuota, l'app si può compilare dal codice: i passaggi sono nella <a href="guida-sviluppatore.html#avvio">guida sviluppatore</a>.</p>
+
+      <h2 id="registrazione">Primo avvio e registrazione</h2>
+      <p>Al primo avvio l'app chiede di creare il profilo. Servono nome, cognome, email e due password diverse:</p>
+      <div class="table"><table>
+        <tr><th>Password</th><th>A cosa serve</th><th>Quando si usa</th></tr>
+        <tr><td>Password dell'account</td><td>Apre l'app e protegge i backup</td><td>Al login, per i backup e per esportare</td></tr>
+        <tr><td>Master password</td><td>Crea la chiave che cripta il database</td><td>Solo durante la registrazione</td></tr>
+      </table></div>
+      <p>Entrambe devono avere almeno 8 caratteri, con una maiuscola, una minuscola, un numero e un carattere speciale tra <code>@ $ ! % * ? &amp; _</code>.</p>
+      <div class="note"><p><strong>Conserva la password dell'account in un luogo sicuro.</strong> L'app non ha una funzione per recuperarla: senza la password non si può fare il login né ripristinare un backup.</p></div>
+      <figure><img src="images/registration.png" width="1050" height="1590" loading="lazy" alt="Modulo di registrazione con dati del profilo e master password"></figure>
+
+      <h2 id="accesso">Accedere e uscire</h2>
+      <p>Dopo la registrazione si accede con email e password. L'accesso resta valido per 30 giorni.</p>
+      <p>La durata si cambia da <strong>Impostazioni &gt; Sessione</strong> e vale dal login successivo. Con <strong>Login a ogni avvio</strong> la password viene chiesta ogni volta che si apre l'app.</p>
+      <p>Per uscire subito si usa l'icona con la freccia, in alto a destra.</p>
+
+      <h2 id="organizzare">Creare categorie, gruppi e note</h2>
+      <p>I contenuti hanno tre livelli:</p>
+      <ol>
+        <li><strong>Categoria</strong>, ad esempio "Banche e finanze". Ha un nome e una descrizione.</li>
+        <li><strong>Gruppo</strong>, ad esempio "Banca Esempio". Ha solo il nome.</li>
+        <li><strong>Nota</strong>, ad esempio "PIN carta". Ha titolo, descrizione facoltativa e contenuto.</li>
+      </ol>
+      <p>In ogni pagina il pulsante <strong>Aggiungi</strong>, in basso a destra, crea un nuovo elemento. Toccando una scheda si apre il livello successivo. La matita modifica, il cestino elimina.</p>
+      <p>Una categoria si elimina solo quando non ha più gruppi, e un gruppo solo quando non ha più note.</p>
+      <figure><img src="images/notes.png" width="1800" height="1140" loading="lazy" alt="Pagina delle note di un gruppo su computer"><figcaption>Le note di un gruppo. Il lucchetto indica una nota criptata.</figcaption></figure>
+
+      <h2 id="criptare">Criptare una nota</h2>
+      <p>Tutto il database è già criptato. Per i dati più delicati si può attivare anche l'opzione di criptazione nella finestra della nota.</p>
+      <ul>
+        <li>Il contenuto appare come una serie di punti.</li>
+        <li>L'icona a forma di occhio lo mostra o lo nasconde.</li>
+        <li>Titolo e descrizione restano visibili: non scrivere lì i dati riservati.</li>
+      </ul>
+
+      <h2 id="cercare">Cercare e copiare</h2>
+      <p>La lente in alto cerca per titolo, descrizione e contenuto. Il contenuto delle note criptate è escluso. Dalla pagina iniziale la ricerca riguarda tutte le note, dentro una categoria o un gruppo solo quelle presenti lì.</p>
+      <p>L'icona con i due fogli copia il titolo o il contenuto. Per copiare il contenuto di una nota criptata bisogna prima mostrarlo.</p>
+      <div class="note"><p>Il testo copiato resta negli appunti del dispositivo finché non viene sostituito.</p></div>
+
+      <h2 id="backup">Fare e ripristinare un backup</h2>
+      <p>Da <strong>Impostazioni &gt; Backup</strong> si sceglie:</p>
+      <ul>
+        <li>per quanti giorni conservare i backup: 30 se non si cambia nulla, oppure senza scadenza;</li>
+        <li>se creare un backup automatico ogni giorno. L'opzione è spenta finché non la attivi;</li>
+        <li>la cartella in cui salvarli.</li>
+      </ul>
+      <p>Dopo una modifica premere <strong>Salva</strong>. <strong>Esegui backup</strong> crea subito una copia e chiede la password attuale.</p>
+      <figure><img src="images/settings.png" width="1800" height="1500" loading="lazy" alt="Pagina delle impostazioni con lingua, sessione, backup e trasferimento"></figure>
+      <h3>Ripristinare</h3>
+      <p>Si può scegliere l'ultimo backup oppure uno dallo <strong>Storico</strong>. Serve la password dell'account <em>salvato nel backup</em>.</p>
+      <div class="note"><p><strong>Il ripristino sostituisce tutti i dati</strong>, compreso il profilo. Se vuoi solo aggiungere note, usa il trasferimento.</p></div>
+      <p>I backup nella cartella predefinita possono andare persi disinstallando l'app. Conserva una copia della cartella <code>note-keeper-backups</code> anche su un altro dispositivo.</p>
+
+      <h2 id="trasferire">Trasferire note a un altro dispositivo</h2>
+      <p>La funzione si trova in <strong>Impostazioni &gt; Trasferimento tra dispositivi</strong>. A differenza del ripristino, aggiunge e aggiorna i dati senza cancellare quelli presenti. I due profili possono essere diversi.</p>
+      <h3>Con un file</h3>
+      <ol>
+        <li>Seleziona gli elementi e premi <strong>Salva su file</strong>.</li>
+        <li>Inserisci la password attuale e scegli la cartella.</li>
+        <li>Annota il codice: viene mostrato una sola volta. Non inviarlo insieme al file.</li>
+        <li>Sull'altro dispositivo premi <strong>Scegli file</strong> e inserisci il codice.</li>
+      </ol>
+      <h3>Con il Wi-Fi</h3>
+      <ol>
+        <li>Collega i due dispositivi alla stessa rete.</li>
+        <li>Su quello che invia, seleziona gli elementi e premi <strong>Invia via Wi-Fi</strong>.</li>
+        <li>Su quello che riceve, premi <strong>Ricevi via Wi-Fi</strong> e inserisci indirizzo e codice.</li>
+        <li>Tieni aperta la finestra di chi invia. I dati sono disponibili per 10 minuti al massimo.</li>
+      </ol>
+      <p>Prima di salvare, l'app mostra sempre un'anteprima. Se un elemento esiste già, viene aggiornato solo quando la versione ricevuta è più recente. Le eliminazioni non vengono trasferite.</p>
+
+      <h2 id="aspetto">Cambiare tema e lingua</h2>
+      <p>L'icona a forma di tavolozza cambia il tema: chiaro, scuro o uguale a quello del sistema.</p>
+      <p>La lingua si sceglie nelle impostazioni e cambia subito. Senza una scelta, l'app usa la lingua del dispositivo, oppure l'inglese se non è disponibile. I testi scritti da te non vengono tradotti.</p>
+
+      <h2 id="problemi">Problemi comuni</h2>
+      <h3>L'altro dispositivo non risponde</h3>
+      <p>Controlla che i dispositivi siano sulla stessa rete e che la finestra di chi invia sia aperta. Un firewall può bloccare la porta TCP 47821. Le reti per ospiti spesso impediscono il collegamento: in questo caso usa il file.</p>
+      <h3>La cartella di backup non è accessibile</h3>
+      <p>Android permette di scrivere solo in alcune cartelle: scegline un'altra. Su macOS la cartella va scelta di nuovo dopo ogni riavvio dell'app.</p>
+      <h3>Un vecchio backup non si ripristina su un altro dispositivo</h3>
+      <p>I backup creati dalle prime versioni funzionano solo sul dispositivo in cui sono stati creati.</p>
+    </article>
+  </main>
+  <footer>Le schermate contengono solo dati di esempio.</footer>
+</body>
+</html>

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:note_keeper/app/notifiers/auth_notifier.dart';
@@ -201,20 +202,43 @@ void main() {
     expect(find.textContaining('Could not save theme:'), findsOneWidget);
   });
 
-  test('light and dark themes color primary surfaces and ensure contrast', () {
+  test('light and dark themes use Roboto and readable colors', () {
+    double contrast(Color a, Color b) {
+      final (first, second) = (a.computeLuminance(), b.computeLuminance());
+      return first > second
+          ? (first + 0.05) / (second + 0.05)
+          : (second + 0.05) / (first + 0.05);
+    }
+
     for (final brightness in Brightness.values) {
       final theme = AppTheme.create(brightness);
+      final scheme = theme.colorScheme;
       expect(theme.useMaterial3, isTrue);
-      expect(theme.colorScheme.brightness, brightness);
-      expect(theme.appBarTheme.backgroundColor, theme.colorScheme.primary);
-      expect(theme.appBarTheme.foregroundColor, theme.colorScheme.onPrimary);
-      final background = theme.colorScheme.primary.computeLuminance();
-      final foreground = theme.colorScheme.onPrimary.computeLuminance();
-      final ratio = background > foreground
-          ? (background + 0.05) / (foreground + 0.05)
-          : (foreground + 0.05) / (background + 0.05);
-      expect(ratio, greaterThanOrEqualTo(4.5));
-      expect(theme.cardTheme.color, theme.colorScheme.surfaceContainerHigh);
+      expect(scheme.brightness, brightness);
+      expect(theme.textTheme.bodyMedium?.fontFamily, 'Roboto');
+      expect(theme.textTheme.titleLarge?.fontFamily, 'Roboto');
+      expect(theme.cardTheme.color, isNot(theme.scaffoldBackgroundColor));
+      for (final (background, foreground) in [
+        (scheme.primary, scheme.onPrimary),
+        (scheme.error, scheme.onError),
+        (scheme.primaryContainer, scheme.onPrimaryContainer),
+        (theme.scaffoldBackgroundColor, scheme.onSurface),
+        (theme.cardTheme.color!, scheme.onSurfaceVariant),
+        (theme.inputDecorationTheme.fillColor!, scheme.onSurfaceVariant),
+      ]) {
+        expect(contrast(background, foreground), greaterThanOrEqualTo(4.5));
+      }
+    }
+  });
+
+  test('Roboto is bundled with its license', () async {
+    for (final asset in [
+      'assets/fonts/Roboto-Regular.ttf',
+      'assets/fonts/Roboto-Medium.ttf',
+      'assets/fonts/Roboto-Bold.ttf',
+      'assets/fonts/Roboto_LICENSE.txt',
+    ]) {
+      expect((await rootBundle.load(asset)).lengthInBytes, greaterThan(0));
     }
   });
 }

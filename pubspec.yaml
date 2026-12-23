@@ -46,3 +46,14 @@ flutter:
   uses-material-design: true
   # Generates the translations in lib/l10n, see l10n.yaml
   generate: true
+  # Bundled, so that every platform shows the same font also offline
+  assets:
+    - assets/fonts/Roboto_LICENSE.txt
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700

@@ -9,7 +9,10 @@ import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
 import 'package:note_keeper/features/home/note_search.dart';
-import 'package:note_keeper/features/widgets/modified_date_text.dart';
+import 'package:note_keeper/features/widgets/add_button.dart';
+import 'package:note_keeper/features/widgets/delete_dialog.dart';
+import 'package:note_keeper/features/widgets/empty_state.dart';
+import 'package:note_keeper/features/widgets/item_card.dart';
 import 'package:note_keeper/features/widgets/responsive_grid.dart';
 import 'package:note_keeper/l10n/l10n.dart';
 
@@ -92,26 +95,12 @@ class _GroupsPageState extends State<GroupsPage> {
   }
 
   Future<void> _deleteGroup(NoteGroups group) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.deleteGroupTitle),
-        content: Text(
-          context.l10n.deleteGroupMessage,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.cancel),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(context.l10n.delete),
-          ),
-        ],
-      ),
+    final confirmed = await confirmDelete(
+      context,
+      title: context.l10n.deleteGroupTitle,
+      message: context.l10n.deleteGroupMessage,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     setState(() => _isSaving = true);
     try {
@@ -156,73 +145,58 @@ class _GroupsPageState extends State<GroupsPage> {
               onBack: () => context.go('/home'),
               actions: [
                 NoteSearchButton(categoryId: widget.categoryId, enabled: ready),
-                IconButton(
-                  onPressed: !ready || _isSaving ? null : () => _editGroup(),
-                  tooltip: context.l10n.addGroup,
-                  icon: const Icon(Icons.add),
-                ),
               ],
+              floatingActionButton: ready
+                  ? AddButton(
+                      label: context.l10n.addGroup,
+                      onPressed: _isSaving ? null : () => _editGroup(),
+                    )
+                  : null,
               body: snapshot.connectionState != ConnectionState.done
                   ? const Center(child: CircularProgressIndicator())
                   : snapshot.hasError
                   ? Center(
-                      child: Text(context.l10n.groupsLoadFailed(snapshot.error!)),
+                      child: Text(
+                        context.l10n.groupsLoadFailed(snapshot.error!),
+                      ),
                     )
                   : category == null
-                  ? Center(child: Text(context.l10n.categoryNotFound))
+                  ? EmptyState(
+                      icon: Icons.error_outline,
+                      message: context.l10n.categoryNotFound,
+                    )
                   : groups.isEmpty
-                  ? Center(child: Text(context.l10n.emptyGroups))
+                  ? EmptyState(
+                      icon: Icons.folder_outlined,
+                      message: context.l10n.emptyGroups,
+                    )
                   : ResponsiveGrid(
-                      itemHeight: 136,
+                      itemHeight: 124,
                       scaledTextLines: 2,
                       itemCount: groups.length,
                       itemBuilder: (context, index) {
                         final group = groups[index];
-                        return Container(
-                          margin: const EdgeInsets.all(8),
-                          child: Card(
-                            child: InkWell(
-                              onTap: () => context.go('/notes/${group.id}'),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  ListTile(
-                                    title: Text(
-                                      group.name,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Padding(
-                                          padding: const EdgeInsets.only(
-                                            left: 16,
-                                          ),
-                                          child: ModifiedDateText(group.updatedAt),
-                                        ),
-                                      ),
-                                      IconButton(
-                                        onPressed: _isSaving
-                                            ? null
-                                            : () => _editGroup(group),
-                                        icon: const Icon(Icons.edit),
-                                        tooltip: context.l10n.editGroup,
-                                      ),
-                                      IconButton(
-                                        onPressed: _isSaving
-                                            ? null
-                                            : () => _deleteGroup(group),
-                                        icon: const Icon(Icons.delete),
-                                        tooltip: context.l10n.deleteGroup,
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
+                        return ItemCard(
+                          icon: Icons.folder_outlined,
+                          title: group.name,
+                          updatedAt: group.updatedAt,
+                          onTap: () => context.go('/notes/${group.id}'),
+                          actions: [
+                            IconButton(
+                              onPressed: _isSaving
+                                  ? null
+                                  : () => _editGroup(group),
+                              icon: const Icon(Icons.edit_outlined),
+                              tooltip: context.l10n.editGroup,
                             ),
-                          ),
+                            IconButton(
+                              onPressed: _isSaving
+                                  ? null
+                                  : () => _deleteGroup(group),
+                              icon: const Icon(Icons.delete_outline),
+                              tooltip: context.l10n.deleteGroup,
+                            ),
+                          ],
                         );
                       },
                     ),
@@ -258,7 +232,11 @@ class _GroupDialogState extends State<_GroupDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.group == null ? context.l10n.newGroup : context.l10n.editGroupTitle),
+      title: Text(
+        widget.group == null
+            ? context.l10n.newGroup
+            : context.l10n.editGroupTitle,
+      ),
       content: SizedBox(
         width: 500,
         child: SingleChildScrollView(

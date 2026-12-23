@@ -77,6 +77,8 @@ git check-ignore -v android/key.properties
 1. Aprire il repository su GitHub, poi `Settings` e la sezione dedicata alla sicurezza.
 2. Attivare `Private vulnerability reporting`. Serve al link indicato in `SECURITY.md`.
 3. Dopo il primo push, aprire la scheda `Actions` e controllare che il workflow `CI` sia terminato senza errori.
+4. Aprire `Settings`, poi `Pages`, e in `Source` scegliere `GitHub Actions`. Serve al workflow `Pages`, che pubblica il sito a ogni push su `main` che lo modifica.
+5. Se il workflow `Pages` era già fallito, avviarlo di nuovo dalla scheda `Actions`. Poi controllare che si apra https://lucianogrippa.github.io/grippaweb-note-keeper/
 
 ## Rilascio di una versione
 

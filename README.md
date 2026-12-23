@@ -4,7 +4,7 @@ Note Keeper is an offline app for organizing notes and securely storing sensitiv
 
 Organize your notes into categories and groups, and protect access to the app with a local account.
 
-Read [docs](docs/README.md)
+Read the [user and developer guides](https://lucianogrippa.github.io/grippaweb-note-keeper/) (in Italian), or the [functional specification](docs/README.md).
 
 ## Getting started
 

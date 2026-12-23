@@ -8,9 +8,15 @@ class ModifiedDateText extends StatelessWidget {
   final DateTime date;
 
   @override
-  Widget build(BuildContext context) => Text(
-    context.l10n.modifiedOn(date),
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-  );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      context.l10n.modifiedOn(date),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
 }

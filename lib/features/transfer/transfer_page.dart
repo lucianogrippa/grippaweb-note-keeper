@@ -17,6 +17,7 @@ import 'package:note_keeper/features/settings/password_dialog.dart';
 import 'package:note_keeper/features/transfer/network_dialogs.dart';
 import 'package:note_keeper/features/transfer/transfer_dialogs.dart';
 import 'package:note_keeper/features/transfer/transfer_selector.dart';
+import 'package:note_keeper/features/widgets/section_card.dart';
 import 'package:note_keeper/l10n/l10n.dart';
 
 /// Exports and imports categories, groups and notes with an encrypted file
@@ -266,22 +267,6 @@ class _TransferPageState extends State<TransferPage> {
     await _run(_loadItems, (l10n, _) => l10n.transferLoadFailed);
   }
 
-  Widget _card(String title, String help, List<Widget> children) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(title, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 12),
-          Text(help),
-          const SizedBox(height: 12),
-          ...children,
-        ],
-      ),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -305,69 +290,81 @@ class _TransferPageState extends State<TransferPage> {
                     ),
                   ),
                 const SizedBox(height: 12),
-                _card(l10n.importItems, l10n.importHelp, [
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 8,
-                    children: [
-                      FilledButton.icon(
-                        onPressed: _busy ? null : _importFromFile,
-                        icon: const Icon(Icons.file_open_outlined),
-                        label: Text(l10n.importChooseFile),
-                      ),
-                      FilledButton.icon(
-                        onPressed: _busy ? null : _receiveFromNetwork,
-                        icon: const Icon(Icons.wifi),
-                        label: Text(l10n.networkReceive),
-                      ),
-                    ],
-                  ),
-                ]),
+                SectionCard(
+                  icon: Icons.download_outlined,
+                  title: l10n.importItems,
+                  children: [
+                    Text(l10n.importHelp),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 8,
+                      children: [
+                        FilledButton.icon(
+                          onPressed: _busy ? null : _importFromFile,
+                          icon: const Icon(Icons.file_open_outlined),
+                          label: Text(l10n.importChooseFile),
+                        ),
+                        FilledButton.icon(
+                          onPressed: _busy ? null : _receiveFromNetwork,
+                          icon: const Icon(Icons.wifi),
+                          label: Text(l10n.networkReceive),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 12),
-                _card(l10n.exportItems, l10n.exportHelp, [
-                  if (_items.isNotEmpty)
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      title: Text(l10n.selectAll),
-                      value: _selected.length == allIds.length,
+                SectionCard(
+                  icon: Icons.upload_outlined,
+                  title: l10n.exportItems,
+                  children: [
+                    Text(l10n.exportHelp),
+                    const SizedBox(height: 12),
+                    if (_items.isNotEmpty)
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        title: Text(l10n.selectAll),
+                        value: _selected.length == allIds.length,
+                        onChanged: _busy
+                            ? null
+                            : (value) => setState(
+                                () => _selected = value == true ? allIds : {},
+                              ),
+                      ),
+                    TransferSelector(
+                      items: _items,
+                      selected: _selected,
                       onChanged: _busy
                           ? null
-                          : (value) => setState(
-                              () => _selected = value == true ? allIds : {},
-                            ),
+                          : (selected) => setState(() => _selected = selected),
                     ),
-                  TransferSelector(
-                    items: _items,
-                    selected: _selected,
-                    onChanged: _busy
-                        ? null
-                        : (selected) => setState(() => _selected = selected),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      FilledButton.icon(
-                        onPressed: _busy || _selected.isEmpty
-                            ? null
-                            : _exportToFile,
-                        icon: const Icon(Icons.save_outlined),
-                        label: Text(l10n.exportToFile),
-                      ),
-                      FilledButton.icon(
-                        onPressed: _busy || _selected.isEmpty
-                            ? null
-                            : _sendToNetwork,
-                        icon: const Icon(Icons.wifi),
-                        label: Text(l10n.networkSend),
-                      ),
-                      Text(l10n.exportSelected(_selected.length)),
-                    ],
-                  ),
-                ]),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        FilledButton.icon(
+                          onPressed: _busy || _selected.isEmpty
+                              ? null
+                              : _exportToFile,
+                          icon: const Icon(Icons.save_outlined),
+                          label: Text(l10n.exportToFile),
+                        ),
+                        FilledButton.icon(
+                          onPressed: _busy || _selected.isEmpty
+                              ? null
+                              : _sendToNetwork,
+                          icon: const Icon(Icons.wifi),
+                          label: Text(l10n.networkSend),
+                        ),
+                        Text(l10n.exportSelected(_selected.length)),
+                      ],
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

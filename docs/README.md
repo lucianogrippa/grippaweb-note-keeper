@@ -84,6 +84,9 @@ Per aggiungere una lingua:
 - eseguire `flutter pub get`, che genera il codice;
 - per macOS, aggiungere il codice a `CFBundleLocalizations` in `macos/Runner/Info.plist`.
 
+L'interfaccia usa il font Roboto, incluso nell'app: l'aspetto è uguale su ogni piattaforma, anche offline. L'utente può scegliere il tema chiaro, scuro o quello del sistema.
+In ogni pagina il pulsante per aggiungere un elemento è in basso a destra.
+
 Quando l'applicazione viene lanciata, verifica se nel secure storage del dispositivo è presente la master password e se nel database esiste il profilo utente.
 
 Se manca la master password (primo avvio) o il profilo utente, l'applicazione mostra il form di registrazione. L'applicazione non genera mai la master password: è l'utente a sceglierla. Il form chiede:
@@ -123,7 +126,7 @@ in [app](../lib/app) è presente la business logic e il domain + persistenza
 - [providers](../lib/app/providers) sono configurati i locator GetIt e il router
 - [repositories](../lib/app/repositories) gestisce la persistenza nel db Hive
 - [services](../lib/app/services) sono tutte le classi dei services
-- [theme](../lib/app/theme) gestisce il tema dell'applicazione e switch
+- [theme](../lib/app/theme) gestisce il tema dell'applicazione (colori, forme e font) e switch
 </p>
 
 <p>
@@ -135,12 +138,17 @@ In [features](../lib/features) sono presenti tutti i Widgets e le pagine che com
 - [registration](../lib/features/registration)  la registrazione
 - [settings](../lib/features/settings)  la pagina dei settings
 - [transfer](../lib/features/transfer)  l'esportazione e l'importazione tra dispositivi
-- [widgets](../lib/features/widgets)  tutti i custom widgets dell'applicazione.
+- [widgets](../lib/features/widgets)  i widget comuni a più pagine, come le schede, le sezioni e la conferma di eliminazione.
 
 </p>
 
 <p>
 Nella cartella [test](../test) sono presenti i test unitari e i test widget dell'applicazione.
+</p>
+
+<p>
+Nella cartella [site](../site) sono presenti le pagine del sito con la guida utente e la guida sviluppatore, pubblicate su GitHub Pages.
+Lo script `tool/build_site.sh` prepara il sito in `build/site`. Le schermate si ricreano, con dati inventati, con `flutter test tool/screenshots_test.dart`.
 </p>
 
 # Dipendenze
@@ -161,6 +169,6 @@ La procedura per firmare, controllare e pubblicare una versione è descritta in 
 
 # Regole da seguire
 
-- Aggiornare sempre la documentazione dopo ogni sviluppo
+- Aggiornare sempre la documentazione dopo ogni sviluppo, comprese le guide in `site` e le schermate se cambia l'interfaccia
 - Aggiornare o creare i tests per i widget , services , repository ecc.
 - Mantenere saempre la logica architetturale dell'applicazione.

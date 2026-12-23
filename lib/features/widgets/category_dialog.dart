@@ -36,7 +36,9 @@ class NoteCategoryDialog extends StatelessWidget {
               const SizedBox(height: 16),
               TextField(
                 controller: descriptionController,
-                decoration: InputDecoration(labelText: context.l10n.description),
+                decoration: InputDecoration(
+                  labelText: context.l10n.description,
+                ),
               ),
             ],
           ),
@@ -54,7 +56,6 @@ class NoteCategoryDialog extends StatelessWidget {
               ..name = nameController.text.trim()
               ..description = descriptionController.text.trim();
             onSubmit(newCategory);
-            
           },
           child: Text(context.l10n.save),
         ),

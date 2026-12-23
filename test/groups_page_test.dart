@@ -191,18 +191,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Category not found.'), findsOneWidget);
-    expect(
-      tester
-          .widget<IconButton>(
-            find
-                .ancestor(
-                  of: find.byTooltip('Add group'),
-                  matching: find.byType(IconButton),
-                )
-                .first,
-          )
-          .onPressed,
-      isNull,
-    );
+    expect(find.byTooltip('Add group'), findsNothing);
   });
 }

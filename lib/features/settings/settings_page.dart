@@ -13,6 +13,7 @@ import 'package:note_keeper/app/services/settings_service.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
 import 'package:note_keeper/features/settings/language_card.dart';
 import 'package:note_keeper/features/settings/password_dialog.dart';
+import 'package:note_keeper/features/widgets/section_card.dart';
 import 'package:note_keeper/l10n/l10n.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -294,47 +295,85 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 const LanguageCard(),
                 const SizedBox(height: 12),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                SectionCard(
+                  icon: Icons.schedule,
+                  title: context.l10n.session,
+                  children: [
+                    Row(
                       children: [
-                        Text(
-                          context.l10n.session,
-                          style: Theme.of(context).textTheme.titleLarge,
+                        Expanded(
+                          child: DropdownButtonFormField<int>(
+                            isExpanded: true,
+                            initialValue: _draft.maxDurationSessionInHH,
+                            decoration: InputDecoration(
+                              labelText: context.l10n.sessionDuration,
+                              helperText: context.l10n.sessionDurationHelp,
+                            ),
+                            items: [
+                              DropdownMenuItem(
+                                value: 0,
+                                child: Text(context.l10n.loginAtEveryStart),
+                              ),
+                              for (final hours in [1, 6, 12, 24])
+                                DropdownMenuItem(
+                                  value: hours,
+                                  child: Text(context.l10n.hours(hours)),
+                                ),
+                              for (final days in [3, 7, 30])
+                                DropdownMenuItem(
+                                  value: days * 24,
+                                  child: Text(context.l10n.days(days)),
+                                ),
+                            ],
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(() {
+                                  _draft.maxDurationSessionInHH = value;
+                                });
+                              }
+                            },
+                          ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(width: 12),
+                        FilledButton(
+                          onPressed: _saving ? null : _save,
+                          child: Text(context.l10n.save),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final left = SectionCard(
+                      icon: Icons.archive_outlined,
+                      title: context.l10n.backup,
+                      children: [
                         Row(
                           children: [
                             Expanded(
                               child: DropdownButtonFormField<int>(
                                 isExpanded: true,
-                                initialValue: _draft.maxDurationSessionInHH,
+                                initialValue: _draft.maxBackupDays,
                                 decoration: InputDecoration(
-                                  labelText: context.l10n.sessionDuration,
-                                  helperText: context.l10n.sessionDurationHelp,
+                                  labelText: context.l10n.backupRetention,
                                 ),
                                 items: [
                                   DropdownMenuItem(
                                     value: 0,
-                                    child: Text(context.l10n.loginAtEveryStart),
+                                    child: Text(context.l10n.neverDeleted),
                                   ),
-                                  for (final hours in [1, 6, 12, 24])
+                                  for (final days in [7, 14, 30, 60, 90])
                                     DropdownMenuItem(
-                                      value: hours,
-                                      child: Text(context.l10n.hours(hours)),
-                                    ),
-                                  for (final days in [3, 7, 30])
-                                    DropdownMenuItem(
-                                      value: days * 24,
+                                      value: days,
                                       child: Text(context.l10n.days(days)),
                                     ),
                                 ],
                                 onChanged: (value) {
                                   if (value != null) {
                                     setState(() {
-                                      _draft.maxDurationSessionInHH = value;
+                                      _draft.maxBackupDays = value;
                                     });
                                   }
                                 },
@@ -347,246 +386,176 @@ class _SettingsPageState extends State<SettingsPage> {
                             ),
                           ],
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final left = Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        const SizedBox(height: 12),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(context.l10n.automaticBackup),
+                          subtitle: Text(context.l10n.automaticBackupHelp),
+                          value: _draft.automaticBackupEnabled,
+                          onChanged: (value) {
+                            setState(() {
+                              _draft.automaticBackupEnabled = value;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          context.l10n.backupLocation,
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
                           children: [
-                            Text(
-                              context.l10n.backup,
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: DropdownButtonFormField<int>(
-                                    isExpanded: true,
-                                    initialValue: _draft.maxBackupDays,
-                                    decoration: InputDecoration(
-                                      labelText: context.l10n.backupRetention,
-                                    ),
-                                    items: [
-                                      DropdownMenuItem(
-                                        value: 0,
-                                        child: Text(context.l10n.neverDeleted),
-                                      ),
-                                      for (final days in [7, 14, 30, 60, 90])
-                                        DropdownMenuItem(
-                                          value: days,
-                                          child: Text(context.l10n.days(days)),
-                                        ),
-                                    ],
-                                    onChanged: (value) {
-                                      if (value != null) {
-                                        setState(() {
-                                          _draft.maxBackupDays = value;
-                                        });
-                                      }
-                                    },
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                FilledButton(
-                                  onPressed: _saving ? null : _save,
-                                  child: Text(context.l10n.save),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(context.l10n.automaticBackup),
-                              subtitle: Text(context.l10n.automaticBackupHelp),
-                              value: _draft.automaticBackupEnabled,
-                              onChanged: (value) {
-                                setState(() {
-                                  _draft.automaticBackupEnabled = value;
-                                });
-                              },
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              context.l10n.backupLocation,
-                              style: Theme.of(context).textTheme.labelLarge,
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    _draft.backupLocation.isEmpty
-                                        ? context.l10n.defaultFolder
-                                        : _draft.backupLocation,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                OutlinedButton(
-                                  onPressed: _chooseBackupLocation,
-                                  child: Text(context.l10n.change),
-                                ),
-                              ],
-                            ),
-                            if (_draft.backupLocation.isNotEmpty)
-                              TextButton(
-                                onPressed: () {
-                                  setState(() {
-                                    _draft.backupLocation = '';
-                                  });
-                                },
-                                child: Text(context.l10n.useDefaultLocation),
+                            Expanded(
+                              child: Text(
+                                _draft.backupLocation.isEmpty
+                                    ? context.l10n.defaultFolder
+                                    : _draft.backupLocation,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            const SizedBox(height: 16),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                FilledButton(
-                                  onPressed: _backingUp ? null : _createBackup,
-                                  child: Text(context.l10n.createBackup),
-                                ),
-                                OutlinedButton(
-                                  onPressed: () => context.go('/home'),
-                                  child: Text(context.l10n.close),
-                                ),
-                                OutlinedButton(
-                                  onPressed: _backingUp || _backups.isEmpty
-                                      ? null
-                                      : () => _restoreBackup(_backups.first),
-                                  child: Text(context.l10n.restoreBackup),
-                                ),
-                              ],
+                            ),
+                            const SizedBox(width: 8),
+                            OutlinedButton(
+                              onPressed: _chooseBackupLocation,
+                              child: Text(context.l10n.change),
                             ),
                           ],
                         ),
-                      ),
+                        if (_draft.backupLocation.isNotEmpty)
+                          TextButton(
+                            onPressed: () {
+                              setState(() {
+                                _draft.backupLocation = '';
+                              });
+                            },
+                            child: Text(context.l10n.useDefaultLocation),
+                          ),
+                        const SizedBox(height: 16),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            FilledButton(
+                              onPressed: _backingUp ? null : _createBackup,
+                              child: Text(context.l10n.createBackup),
+                            ),
+                            OutlinedButton(
+                              onPressed: () => context.go('/home'),
+                              child: Text(context.l10n.close),
+                            ),
+                            OutlinedButton(
+                              onPressed: _backingUp || _backups.isEmpty
+                                  ? null
+                                  : () => _restoreBackup(_backups.first),
+                              child: Text(context.l10n.restoreBackup),
+                            ),
+                          ],
+                        ),
+                      ],
                     );
 
-                    final right = Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.l10n.restoreBackup,
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            const SizedBox(height: 12),
-                            if (_backingUp)
-                              const LinearProgressIndicator(minHeight: 8),
-                            if (_backingUp) const SizedBox(height: 12),
-                            if (_backups.isEmpty)
-                              Padding(
-                                padding: EdgeInsets.symmetric(vertical: 24),
-                                child: Text(context.l10n.noBackups),
-                              )
-                            else
-                              ..._backups
-                                  .take(8)
-                                  .map(
-                                    (backup) => Container(
-                                      margin: const EdgeInsets.only(bottom: 8),
-                                      padding: const EdgeInsets.all(10),
-                                      decoration: BoxDecoration(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.surface,
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Wrap(
-                                        alignment: WrapAlignment.spaceBetween,
+                    final right = SectionCard(
+                      icon: Icons.restore,
+                      title: context.l10n.restoreBackup,
+                      children: [
+                        if (_backingUp)
+                          const LinearProgressIndicator(minHeight: 8),
+                        if (_backingUp) const SizedBox(height: 12),
+                        if (_backups.isEmpty)
+                          Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24),
+                            child: Text(context.l10n.noBackups),
+                          )
+                        else
+                          ..._backups
+                              .take(8)
+                              .map(
+                                (backup) => Container(
+                                  width: double.infinity,
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(
+                                      context,
+                                    ).inputDecorationTheme.fillColor,
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  child: Wrap(
+                                    alignment: WrapAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    spacing: 12,
+                                    children: [
+                                      Column(
                                         crossAxisAlignment:
-                                            WrapCrossAlignment.center,
-                                        spacing: 12,
+                                            CrossAxisAlignment.start,
                                         children: [
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                context.l10n.backupDateLabel(
-                                                  _backupDate(backup),
-                                                ),
-                                              ),
-                                              Text(
-                                                context.l10n.backupArchive(
-                                                  backup.archiveName,
-                                                ),
-                                                style: Theme.of(
-                                                  context,
-                                                ).textTheme.bodySmall,
-                                              ),
-                                            ],
+                                          Text(
+                                            context.l10n.backupDateLabel(
+                                              _backupDate(backup),
+                                            ),
                                           ),
-                                          Text(_backupMode(backup)),
-                                          Wrap(
-                                            children: [
-                                              TextButton(
-                                                onPressed: _backingUp
-                                                    ? null
-                                                    : () => _restoreBackup(
-                                                        backup,
-                                                      ),
-                                                child: Text(
-                                                  context.l10n.restore,
-                                                ),
-                                              ),
-                                              TextButton(
-                                                onPressed: _backingUp
-                                                    ? null
-                                                    : () =>
-                                                          _deleteBackup(backup),
-                                                child: Text(
-                                                  context.l10n.delete,
-                                                ),
-                                              ),
-                                            ],
+                                          Text(
+                                            context.l10n.backupArchive(
+                                              backup.archiveName,
+                                            ),
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.bodySmall,
                                           ),
                                         ],
                                       ),
-                                    ),
+                                      Text(_backupMode(backup)),
+                                      Wrap(
+                                        children: [
+                                          TextButton(
+                                            onPressed: _backingUp
+                                                ? null
+                                                : () => _restoreBackup(backup),
+                                            child: Text(context.l10n.restore),
+                                          ),
+                                          TextButton(
+                                            onPressed: _backingUp
+                                                ? null
+                                                : () => _deleteBackup(backup),
+                                            child: Text(context.l10n.delete),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
-                            const SizedBox(height: 8),
-                            SizedBox(
-                              width: double.infinity,
-                              child: Wrap(
-                                alignment: WrapAlignment.spaceBetween,
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  OutlinedButton.icon(
-                                    onPressed: _backingUp
-                                        ? null
-                                        : _showBackupHistory,
-                                    icon: const Icon(Icons.history),
-                                    label: Text(context.l10n.history),
-                                  ),
-                                  OutlinedButton(
-                                    onPressed: () => context.go('/home'),
-                                    child: Text(context.l10n.close),
-                                  ),
-                                ],
+                                ),
                               ),
-                            ),
-                          ],
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: _backingUp
+                                    ? null
+                                    : _showBackupHistory,
+                                icon: const Icon(Icons.history),
+                                label: Text(context.l10n.history),
+                              ),
+                              OutlinedButton(
+                                onPressed: () => context.go('/home'),
+                                child: Text(context.l10n.close),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
                     );
 
                     if (constraints.maxWidth < 760) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 12,
                         children: [left, right],
                       );
                     }
@@ -602,28 +571,19 @@ class _SettingsPageState extends State<SettingsPage> {
                   },
                 ),
                 const SizedBox(height: 12),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.l10n.transfer,
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(context.l10n.transferHelp),
-                        const SizedBox(height: 12),
-                        FilledButton(
-                          onPressed: _backingUp
-                              ? null
-                              : () => context.go('/transfer'),
-                          child: Text(context.l10n.transferOpen),
-                        ),
-                      ],
+                SectionCard(
+                  icon: Icons.devices_outlined,
+                  title: context.l10n.transfer,
+                  children: [
+                    Text(context.l10n.transferHelp),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: _backingUp
+                          ? null
+                          : () => context.go('/transfer'),
+                      child: Text(context.l10n.transferOpen),
                     ),
-                  ),
+                  ],
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),

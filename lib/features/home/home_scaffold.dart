@@ -12,12 +12,14 @@ class HomeScaffold extends StatelessWidget {
     required this.body,
     this.actions = const [],
     this.onBack,
+    this.floatingActionButton,
   });
 
   final Widget title;
   final Widget body;
   final List<Widget> actions;
   final VoidCallback? onBack;
+  final Widget? floatingActionButton;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +27,7 @@ class HomeScaffold extends StatelessWidget {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         leading: onBack == null ? null : BackButton(onPressed: onBack),
+        titleSpacing: onBack == null ? null : 0,
         title: title,
         actions: [
           ...actions,
@@ -32,9 +35,9 @@ class HomeScaffold extends StatelessWidget {
           IconButton(
             onPressed: () => context.go('/settings'),
             tooltip: context.l10n.settings,
-            icon: const Icon(Icons.settings),
+            icon: const Icon(Icons.settings_outlined),
           ),
-          
+
           // theme selector
           const ThemeModeSelector(),
           IconButton(
@@ -50,6 +53,7 @@ class HomeScaffold extends StatelessWidget {
         ],
       ),
       body: body,
+      floatingActionButton: floatingActionButton,
     );
   }
 }

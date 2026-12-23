@@ -238,10 +238,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Group not found.'), findsOneWidget);
-    final add = tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, Icons.add),
-    );
-    expect(add.onPressed, isNull);
+    expect(find.byTooltip('Add note'), findsNothing);
   });
 
   testWidgets('copies titles and only visible encrypted content', (

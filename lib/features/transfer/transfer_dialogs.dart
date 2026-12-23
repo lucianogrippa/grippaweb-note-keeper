@@ -83,9 +83,7 @@ class ImportPreviewDialog extends StatelessWidget {
     final replaced = plan.withAction(ImportAction.replace).toList();
     final kept = plan.withAction(ImportAction.keepLocal).toList();
     final merged = plan.withAction(ImportAction.merge).toList();
-    final renamed = plan.items
-        .where((item) => item.renamedTo != null)
-        .toList();
+    final renamed = plan.items.where((item) => item.renamedTo != null).toList();
 
     return AlertDialog(
       scrollable: true,
@@ -117,7 +115,10 @@ class ImportPreviewDialog extends StatelessWidget {
                 plan.withAction(ImportAction.unchanged).length,
               ),
             ),
-            _Section(title: l10n.importReplaced(replaced.length), items: replaced),
+            _Section(
+              title: l10n.importReplaced(replaced.length),
+              items: replaced,
+            ),
             _Section(title: l10n.importKept(kept.length), items: kept),
             _Section(title: l10n.importMerged(merged.length), items: merged),
             _Section(title: l10n.importRenamed(renamed.length), items: renamed),

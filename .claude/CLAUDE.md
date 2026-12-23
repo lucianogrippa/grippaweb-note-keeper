@@ -34,6 +34,8 @@ Hive adapters are written by hand, so `../build-runner.sh` and `hive_ce_generato
 
 **Routing.** `app/providers/router_provider.dart` runs an async redirect on every navigation: no master password or no account → `/registration`; protected route without a valid session → `/login`. A route is protected only if listed in `routesAuthList`, matched by substring.
 
+**Look.** `app/theme/app_theme.dart` holds colors, shapes and the bundled Roboto font: pages use the theme, never fixed colors. Reuse the shared widgets in `lib/features/widgets` (`ItemCard`, `SectionCard`, `AuthScaffold`, `AddButton`, `EmptyState`, `confirmDelete`).
+
 **Translations.** Every text shown to the user comes from `context.l10n` (`lib/l10n/l10n.dart`) and must be in both `app_en.arb` (the template) and `app_it.arb`. Services and repositories never return texts for the user: they throw typed exceptions that the page translates. `LocaleController` stores the chosen language; without a choice, the main device language is used, or English if it isn't available.
 
 **Data model.** `UserProfile` → `NoteCategory` → `NoteGroups` → `Notes`, linked by id strings, with one Hive box per type. Repositories extend `BaseRepository<T>`, which opens the box as `db`. They signal validation failures (duplicate name, missing id) by returning `null` or `false` rather than throwing.
@@ -65,6 +67,10 @@ Hive adapters are written by hand, so `../build-runner.sh` and `hive_ce_generato
 `TransferService` exports selected items to a `.nktransfer` file and merges it on another device. `TransferCodec` handles the format and encryption (Argon2id key from a random code, UTC dates): increase its version when the format changes in an incompatible way. `ImportPlanner` decides what to add, replace, merge or rename without saving anything, so the page can show a preview first.
 
 Repositories' `saveAll` is only for imports: it keeps ids and dates and skips the usual validation. `NoteRepository.saveAll` expects plaintext and encrypts it with the local key.
+
+## Documentation site
+
+`site/` holds the user and developer guides (Italian, plain HTML), published on GitHub Pages by `.github/workflows/pages.yml` on pushes to `main`. `tool/build_site.sh` assembles it in `build/site`, adding the fonts from `assets/fonts`. After a change to the interface, recreate the screenshots with `flutter test tool/screenshots_test.dart`, which uses fakes from `test/`.
 
 ## Test conventions
 

@@ -11,7 +11,10 @@ import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
 import 'package:note_keeper/features/home/note_search.dart';
-import 'package:note_keeper/features/widgets/modified_date_text.dart';
+import 'package:note_keeper/features/widgets/add_button.dart';
+import 'package:note_keeper/features/widgets/delete_dialog.dart';
+import 'package:note_keeper/features/widgets/empty_state.dart';
+import 'package:note_keeper/features/widgets/item_card.dart';
 import 'package:note_keeper/features/widgets/responsive_grid.dart';
 import 'package:note_keeper/l10n/l10n.dart';
 
@@ -173,24 +176,12 @@ class _NotesPageState extends State<NotesPage> {
   }
 
   Future<void> _delete(Notes note) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.deleteNoteTitle),
-        content: Text(context.l10n.deleteNoteMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.cancel),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(context.l10n.delete),
-          ),
-        ],
-      ),
+    final confirmed = await confirmDelete(
+      context,
+      title: context.l10n.deleteNoteTitle,
+      message: context.l10n.deleteNoteMessage,
     );
-    if (confirmed != true || !mounted || widget.groupId != note.groupsId) {
+    if (!confirmed || !mounted || widget.groupId != note.groupsId) {
       return;
     }
     setState(() => _busy = true);
@@ -232,7 +223,9 @@ class _NotesPageState extends State<NotesPage> {
 
       return HomeScaffold(
         title: Text(
-          group == null ? context.l10n.notes : '${group.name} (${_items.length})',
+          group == null
+              ? context.l10n.notes
+              : '${group.name} (${_items.length})',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -246,20 +239,24 @@ class _NotesPageState extends State<NotesPage> {
             enabled: ready,
             onSelected: _view,
           ),
-          IconButton(
-            tooltip: context.l10n.addNote,
-            onPressed: !ready || _busy ? null : () => _edit(),
-            icon: const Icon(Icons.add),
-          ),
         ],
+        floatingActionButton: ready
+            ? AddButton(
+                label: context.l10n.addNote,
+                onPressed: _busy ? null : () => _edit(),
+              )
+            : null,
         body: snapshot.connectionState != ConnectionState.done
             ? const Center(child: CircularProgressIndicator())
             : snapshot.hasError
             ? Center(child: Text(context.l10n.notesLoadFailed(snapshot.error!)))
             : group == null
-            ? Center(child: Text(context.l10n.groupNotFound))
+            ? EmptyState(
+                icon: Icons.error_outline,
+                message: context.l10n.groupNotFound,
+              )
             : _items.isEmpty
-            ? Center(child: Text(context.l10n.emptyNotes))
+            ? EmptyState(icon: Icons.notes, message: context.l10n.emptyNotes)
             : ResponsiveGrid(
                 itemHeight: 244,
                 scaledTextLines: 5,
@@ -267,91 +264,76 @@ class _NotesPageState extends State<NotesPage> {
                 itemBuilder: (context, index) {
                   final note = _items[index];
                   final revealed = _revealed[note.id];
-                  return Card(
-                    margin: const EdgeInsets.all(8),
-                    child: InkWell(
-                      onTap: () => _view(note),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ListTile(
-                            title: Text(
-                              note.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            subtitle: note.description?.isNotEmpty == true
-                                ? Text(
-                                    note.description!,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  )
-                                : null,
-                            trailing: note.isEncrypted
-                                ? const Icon(Icons.lock_outline)
-                                : null,
-                          ),
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              child: Text(
-                                note.isEncrypted
-                                    ? (revealed ?? '••••••••')
-                                    : note.content,
-                                maxLines: 4,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: ModifiedDateText(note.updatedAt),
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              _CopyNoteMenu(
-                                title: note.title,
-                                content: note.isEncrypted
-                                    ? revealed
-                                    : note.content,
-                              ),
-                              if (note.isEncrypted)
-                                IconButton(
-                                  tooltip: revealed == null
-                                      ? context.l10n.showContent
-                                      : context.l10n.hideContent,
-                                  onPressed: _revealing.contains(note.id)
-                                      ? null
-                                      : () => _toggleReveal(note),
-                                  icon: Icon(
-                                    revealed == null
-                                        ? Icons.visibility
-                                        : Icons.visibility_off,
-                                  ),
-                                ),
-                              IconButton(
-                                tooltip: context.l10n.editNote,
-                                onPressed: _busy ? null : () => _edit(note),
-                                icon: const Icon(Icons.edit),
-                              ),
-                              IconButton(
-                                tooltip: context.l10n.deleteNote,
-                                onPressed: _busy ? null : () => _delete(note),
-                                icon: const Icon(Icons.delete),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                  return ItemCard(
+                    icon: note.isEncrypted ? Icons.lock_outline : Icons.notes,
+                    title: note.title,
+                    subtitle: note.description,
+                    updatedAt: note.updatedAt,
+                    onTap: () => _view(note),
+                    body: _NoteContentBox(
+                      note.isEncrypted ? (revealed ?? _mask) : note.content,
+                      maxLines: 4,
                     ),
+                    actions: [
+                      _CopyNoteMenu(
+                        title: note.title,
+                        content: note.isEncrypted ? revealed : note.content,
+                      ),
+                      if (note.isEncrypted)
+                        IconButton(
+                          tooltip: revealed == null
+                              ? context.l10n.showContent
+                              : context.l10n.hideContent,
+                          onPressed: _revealing.contains(note.id)
+                              ? null
+                              : () => _toggleReveal(note),
+                          icon: Icon(
+                            revealed == null
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                          ),
+                        ),
+                      IconButton(
+                        tooltip: context.l10n.editNote,
+                        onPressed: _busy ? null : () => _edit(note),
+                        icon: const Icon(Icons.edit_outlined),
+                      ),
+                      IconButton(
+                        tooltip: context.l10n.deleteNote,
+                        onPressed: _busy ? null : () => _delete(note),
+                        icon: const Icon(Icons.delete_outline),
+                      ),
+                    ],
                   );
                 },
               ),
       );
     },
+  );
+}
+
+/// Shown in place of encrypted content that has not been revealed.
+const _mask = '••••••••';
+
+class _NoteContentBox extends StatelessWidget {
+  const _NoteContentBox(this.content, {this.maxLines});
+
+  final String content;
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: Theme.of(context).inputDecorationTheme.fillColor,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Text(
+      content,
+      maxLines: maxLines,
+      overflow: maxLines == null ? null : TextOverflow.ellipsis,
+    ),
   );
 }
 
@@ -387,7 +369,9 @@ class _NoteViewerState extends State<_NoteViewer> {
         if (content == null) _error = context.l10n.noteNotDecrypted;
       });
     } catch (error) {
-      if (mounted) setState(() => _error = context.l10n.noteDecryptFailed(error));
+      if (mounted) {
+        setState(() => _error = context.l10n.noteDecryptFailed(error));
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -417,9 +401,9 @@ class _NoteViewerState extends State<_NoteViewer> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            _NoteContentBox(
               widget.note.isEncrypted
-                  ? (_content ?? '••••••••')
+                  ? (_content ?? _mask)
                   : widget.note.content,
             ),
             if (_error != null)
@@ -438,7 +422,9 @@ class _NoteViewerState extends State<_NoteViewer> {
       ),
       if (widget.note.isEncrypted)
         IconButton(
-          tooltip: _content == null ? context.l10n.showContent : context.l10n.hideContent,
+          tooltip: _content == null
+              ? context.l10n.showContent
+              : context.l10n.hideContent,
           onPressed: _loading ? null : _toggle,
           icon: Icon(
             _content == null ? Icons.visibility : Icons.visibility_off,
@@ -481,9 +467,7 @@ class _CopyNoteMenu extends StatelessWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            context.l10n.copyFailed(error.message ?? error.code),
-          ),
+          content: Text(context.l10n.copyFailed(error.message ?? error.code)),
         ),
       );
     } on MissingPluginException {
@@ -497,7 +481,10 @@ class _CopyNoteMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PopupMenuButton<_CopyNoteField>(
     tooltip: context.l10n.copyNote,
-    icon: const Icon(Icons.copy),
+    icon: Icon(
+      Icons.copy_outlined,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    ),
     onSelected: (field) => _copy(context, field),
     itemBuilder: (context) => [
       PopupMenuItem(
@@ -600,9 +587,9 @@ class _NoteEditorState extends State<_NoteEditor> {
       final content = await widget.reveal(widget.note!);
       if (!mounted) return;
       if (content == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.noteNotDecrypted)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.noteNotDecrypted)));
       } else {
         setState(() {
           _content.text = content;
@@ -631,7 +618,9 @@ class _NoteEditorState extends State<_NoteEditor> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.note == null ? context.l10n.newNote : context.l10n.editNoteTitle),
+    title: Text(
+      widget.note == null ? context.l10n.newNote : context.l10n.editNoteTitle,
+    ),
     content: SizedBox(
       width: 500,
       child: SingleChildScrollView(
@@ -650,7 +639,9 @@ class _NoteEditorState extends State<_NoteEditor> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _description,
-                decoration: InputDecoration(labelText: context.l10n.description),
+                decoration: InputDecoration(
+                  labelText: context.l10n.description,
+                ),
                 maxLength: 255,
                 maxLines: 3,
               ),
@@ -665,12 +656,14 @@ class _NoteEditorState extends State<_NoteEditor> {
               else
                 ListTile(
                   title: Text(context.l10n.content),
-                  subtitle: Text('••••••••'),
+                  subtitle: const Text(_mask),
                 ),
               const SizedBox(height: 8),
               if (widget.note?.isEncrypted == true)
                 IconButton(
-                  tooltip: _visible ? context.l10n.hideContent : context.l10n.showContent,
+                  tooltip: _visible
+                      ? context.l10n.hideContent
+                      : context.l10n.showContent,
                   onPressed: _loading ? null : _toggle,
                   icon: Icon(
                     _visible ? Icons.visibility_off : Icons.visibility,

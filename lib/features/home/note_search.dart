@@ -9,6 +9,8 @@ import 'package:note_keeper/app/repositories/category_repository.dart';
 import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
+import 'package:note_keeper/features/widgets/empty_state.dart';
+import 'package:note_keeper/features/widgets/tonal_icon.dart';
 import 'package:note_keeper/l10n/l10n.dart';
 
 class NoteSearchButton extends StatelessWidget {
@@ -133,9 +135,7 @@ class _NoteSearchDelegate extends SearchDelegate<_SearchResult?> {
   Widget _buildMatches(BuildContext context) {
     final text = query.trim();
     if (text.isEmpty) {
-      return Center(
-        child: Text(context.l10n.searchPrompt),
-      );
+      return EmptyState(icon: Icons.search, message: context.l10n.searchPrompt);
     }
     return FutureBuilder<List<_SearchResult>>(
       future: _search(text),
@@ -150,7 +150,10 @@ class _NoteSearchDelegate extends SearchDelegate<_SearchResult?> {
         }
         final results = snapshot.requireData;
         if (results.isEmpty) {
-          return Center(child: Text(context.l10n.searchNoResults));
+          return EmptyState(
+            icon: Icons.search_off,
+            message: context.l10n.searchNoResults,
+          );
         }
         return Center(
           child: ConstrainedBox(
@@ -160,6 +163,7 @@ class _NoteSearchDelegate extends SearchDelegate<_SearchResult?> {
               itemBuilder: (context, index) {
                 final result = results[index];
                 return ListTile(
+                  leading: const TonalIcon(Icons.notes),
                   title: Text(
                     result.note.title,
                     maxLines: 1,
