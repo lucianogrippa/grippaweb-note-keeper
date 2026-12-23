@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Note Keeper is an offline, single-user Flutter app for storing notes and secrets in an encrypted local database. Targets are Android, Linux, macOS and Windows; web is not supported, even though a `web` folder exists. The functional spec is `../docs/README.md` (Italian); the root `SPECIFICATION.md` is an earlier draft of it.
+Note Keeper is an offline, single-user Flutter app for storing notes and secrets in an encrypted local database. Targets are Android, Linux, macOS and Windows; web is not supported, even though a `web` folder exists. The functional spec is `../docs/README.md`; `../docs/SEQUENCE_DIAGRAMS.md` shows the main flows (Mermaid) and must follow changes to them. Documentation in the repository is in English.
 
 ## Commands
 
@@ -72,7 +72,7 @@ Repositories' `saveAll` is only for imports: it keeps ids and dates and skips th
 
 ## Documentation site
 
-`site/` holds the user and developer guides (Italian, plain HTML), published on GitHub Pages by `.github/workflows/pages.yml` on pushes to `main`. `tool/build_site.sh` assembles it in `build/site`, adding the fonts from `assets/fonts`. After a change to the interface, recreate the screenshots with `flutter test tool/screenshots_test.dart`, which uses fakes from `test/`.
+`site/` holds the user and developer guides in plain HTML, Italian at the root and English in `site/en`: always update both. They are published on GitHub Pages by `.github/workflows/pages.yml` on pushes to `main`. `tool/build_site.sh` assembles it in `build/site`, adding the fonts from `assets/fonts`. After a change to the interface, recreate the screenshots with `flutter test tool/screenshots_test.dart`, which uses fakes from `test/`.
 
 ## Test conventions
 

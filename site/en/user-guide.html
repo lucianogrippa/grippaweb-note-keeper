@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User guide - Note Keeper</title>
+  <meta name="description" content="How to install and use Note Keeper: registration, notes, backup and transfer.">
+  <link rel="alternate" hreflang="it" href="../guida-utente.html">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="bar">
+    <nav aria-label="Main">
+      <a class="brand" href="index.html">Note Keeper</a>
+      <a href="user-guide.html" aria-current="page">User guide</a>
+      <a href="developer-guide.html">Developer guide</a>
+      <a href="https://github.com/lucianogrippa/grippaweb-note-keeper">GitHub</a>
+      <a href="../guida-utente.html" lang="it" hreflang="it">Italiano</a>
+    </nav>
+  </header>
+  <main class="wrap guide">
+    <aside>
+      <nav aria-label="Contents">
+        <ul>
+          <li><a href="#install">Install the app</a></li>
+          <li><a href="#registration">First launch and registration</a></li>
+          <li><a href="#login">Log in and log out</a></li>
+          <li><a href="#organize">Create categories, groups and notes</a></li>
+          <li><a href="#encrypt">Encrypt a note</a></li>
+          <li><a href="#search">Search and copy</a></li>
+          <li><a href="#backup">Create and restore a backup</a></li>
+          <li><a href="#transfer">Transfer notes to another device</a></li>
+          <li><a href="#look">Change theme and language</a></li>
+          <li><a href="#problems">Common problems</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <article>
+      <h1>User guide</h1>
+      <p class="lead">From the first registration to transferring notes to another device.</p>
+
+      <h2 id="install">Install the app</h2>
+      <p>When available, ready-made packages are in the <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/releases">Releases</a> page of the project.</p>
+      <h3>Android</h3>
+      <ol>
+        <li>On your phone, download the <code>.apk</code> file. Android 7.0 or later is required.</li>
+        <li>Open the downloaded file. If Android asks, allow the browser or file manager you are using to install apps.</li>
+        <li>Confirm with <strong>Install</strong>. Afterwards you can remove the permission in the Android settings.</li>
+      </ol>
+      <p>The app is not on the Play Store, so Android may show a warning. Continue only if the file comes from the project page.</p>
+      <p>To update, install the new version over the existing one: your data stays.</p>
+      <div class="note"><p><strong>Do not uninstall the app to update it:</strong> you would lose all your data, including the backups in the default folder.</p></div>
+      <h3>Windows</h3>
+      <ol>
+        <li>Download the <code>.zip</code> file for Windows and extract it to a folder.</li>
+        <li>Open <code>note_keeper.exe</code>, without moving it away from the other files.</li>
+      </ol>
+      <p>The package is not signed, so Windows may show a warning. Continue only if the file comes from the project page.</p>
+      <h3>Linux</h3>
+      <ol>
+        <li>Download the <code>.tar.gz</code> file for Linux and extract it. It is built on Ubuntu 24.04 and may not start on older systems.</li>
+        <li>Start <code>note_keeper</code> from the extracted folder.</li>
+      </ol>
+      <p>It needs the GTK 3 and libsecret libraries and a system keyring, such as GNOME Keyring, where the app keeps the database key.</p>
+      <h3>If there are no packages</h3>
+      <p>You can build the app from the source code: the steps are in the <a href="developer-guide.html#start">developer guide</a>.</p>
+
+      <h2 id="registration">First launch and registration</h2>
+      <p>At the first launch the app asks you to create your profile. You need a first name, a last name, an email and two different passwords:</p>
+      <div class="table"><table>
+        <tr><th>Password</th><th>What it does</th><th>When you use it</th></tr>
+        <tr><td>Account password</td><td>Opens the app and protects backups</td><td>At login, for backups and for exports</td></tr>
+        <tr><td>Master password</td><td>Creates the key that encrypts the database</td><td>Only during registration</td></tr>
+      </table></div>
+      <p>Both must have at least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character among <code>@ $ ! % * ? &amp; _</code>.</p>
+      <div class="note"><p><strong>Keep the account password in a safe place.</strong> The app has no way to recover it: without the password you cannot log in or restore a backup.</p></div>
+      <figure><img src="images/registration.png" width="1050" height="1590" loading="lazy" alt="Registration form with profile information and master password"></figure>
+
+      <h2 id="login">Log in and log out</h2>
+      <p>After the registration, log in with your email and password. The login stays valid for 30 days.</p>
+      <p>You can change the duration in <strong>Settings &gt; Session</strong>: it applies from the next login. With <strong>Login at every start</strong> the app asks for the password every time you open it.</p>
+      <p>To log out immediately, use the arrow icon at the top right.</p>
+
+      <h2 id="organize">Create categories, groups and notes</h2>
+      <p>There are three levels:</p>
+      <ol>
+        <li><strong>Category</strong>, for example "Banks and finance". It has a name and a description.</li>
+        <li><strong>Group</strong>, for example "Example Bank". It has only a name.</li>
+        <li><strong>Note</strong>, for example "Card PIN". It has a title, an optional description and the content.</li>
+      </ol>
+      <p>In each of these pages the <strong>Add</strong> button, at the bottom right, creates a new item. Tap a card to open the next level. The pencil edits, the bin deletes.</p>
+      <p>A category can be deleted only when it has no groups left, and a group only when it has no notes left.</p>
+      <figure><img src="images/notes.png" width="1800" height="1140" loading="lazy" alt="Page with the notes of a group on a computer"><figcaption>The notes of a group. The padlock marks an encrypted note.</figcaption></figure>
+
+      <h2 id="encrypt">Encrypt a note</h2>
+      <p>The whole database is already encrypted. For the most sensitive data you can also turn on <strong>Encrypt note</strong> in the note dialog.</p>
+      <ul>
+        <li>The content appears as a series of dots.</li>
+        <li>The eye icon shows or hides it.</li>
+        <li>The title and the description stay visible: do not write sensitive data there.</li>
+      </ul>
+
+      <h2 id="search">Search and copy</h2>
+      <p>The magnifying glass at the top searches titles, descriptions and content. The content of encrypted notes is excluded. From the home page the search covers all notes, inside a category or a group only the notes found there.</p>
+      <p>The icon with two sheets copies the title or the content. To copy the content of an encrypted note, show it first.</p>
+      <div class="note"><p>Copied text stays in the clipboard of the device until it is replaced.</p></div>
+
+      <h2 id="backup">Create and restore a backup</h2>
+      <p>In <strong>Settings &gt; Backup</strong> you choose:</p>
+      <ul>
+        <li>how many days to keep backups: 30 unless you change it, or without a limit;</li>
+        <li>whether to create an automatic backup every day. This option is off until you turn it on;</li>
+        <li>the folder where backups are saved.</li>
+      </ul>
+      <p>After a change press <strong>Save</strong>. <strong>Create backup</strong> creates a copy immediately and asks for the current password.</p>
+      <figure><img src="images/settings.png" width="1800" height="1500" loading="lazy" alt="Settings page with language, session, backup and transfer"></figure>
+      <h3>Restore</h3>
+      <p>You can choose the latest backup or one from the <strong>History</strong>. You need the password of the account <em>stored in the backup</em>.</p>
+      <div class="note"><p><strong>Restoring replaces all your data</strong>, including the profile. If you only want to add notes, use the transfer.</p></div>
+      <p>Backups in the default folder can be lost when you uninstall the app. Keep a copy of the <code>note-keeper-backups</code> folder on another device too.</p>
+
+      <h2 id="transfer">Transfer notes to another device</h2>
+      <p>This feature is in <strong>Settings &gt; Transfer between devices</strong>. Unlike restoring, it adds and updates data without deleting what is already there. The two profiles can be different.</p>
+      <h3>With a file</h3>
+      <ol>
+        <li>Select the items and press <strong>Save to file</strong>.</li>
+        <li>Enter the current password and choose the folder.</li>
+        <li>Write down the code: it is shown only once. Do not send it together with the file.</li>
+        <li>On the other device press <strong>Choose file</strong> and enter the code.</li>
+      </ol>
+      <h3>Over Wi-Fi</h3>
+      <ol>
+        <li>Connect both devices to the same network.</li>
+        <li>On the sending device, select the items and press <strong>Send via Wi-Fi</strong>.</li>
+        <li>On the receiving device, press <strong>Receive via Wi-Fi</strong> and enter the address and the code.</li>
+        <li>Keep the dialog of the sender open. The data is available for at most 10 minutes.</li>
+      </ol>
+      <p>Before saving, the app always shows a preview. If an item already exists, it is updated only when the received version is more recent. Deletions are not transferred.</p>
+
+      <h2 id="look">Change theme and language</h2>
+      <p>The palette icon changes the theme: light, dark or the same as the system.</p>
+      <p>You choose the language in the settings and it changes immediately. Without a choice, the app uses the language of the device, or English if it is not available. The texts you write are not translated.</p>
+
+      <h2 id="problems">Common problems</h2>
+      <h3>The other device does not answer</h3>
+      <p>Check that the devices are on the same network and that the dialog of the sender is open. A firewall can block TCP port 47821. Guest networks often prevent the connection: in that case use the file.</p>
+      <h3>The backup folder is not accessible</h3>
+      <p>Android allows writing only to some folders: choose another one. On macOS the folder must be chosen again every time the app restarts.</p>
+      <h3>An old backup cannot be restored on another device</h3>
+      <p>Backups created by the first versions work only on the device where they were created.</p>
+    </article>
+  </main>
+  <footer>The screenshots contain only sample data.</footer>
+</body>
+</html>

@@ -42,7 +42,59 @@ import '../test/notes_repository_test.dart'
     show NoteTestDatabase, NoteTestStorage, NotesBox;
 import '../test/settings_page_test.dart' show FakeBackups;
 
-const _outputFolder = 'site/images';
+/// Invented data and output folder of one language.
+class _Sample {
+  const _Sample({
+    required this.outputFolder,
+    required this.categories,
+    required this.groups,
+    required this.notes,
+  });
+
+  final String outputFolder;
+  final List<(String name, String description)> categories;
+  final List<String> groups;
+  final List<(String title, String description, String content, bool encrypted)>
+  notes;
+}
+
+const _samples = {
+  'it': _Sample(
+    outputFolder: 'site/images',
+    categories: [
+      ('Banche e finanze', 'Conti correnti, carte e mutuo'),
+      ('Abbonamenti', 'TV, musica e riviste'),
+      ('Casa', 'Utenze, contratti e garanzie'),
+      ('Lavoro', 'Accessi e contatti utili'),
+      ('Viaggi', 'Prenotazioni e programmi fedeltà'),
+    ],
+    groups: ['Banca Esempio', 'Carta prepagata', 'Mutuo'],
+    notes: [
+      ('PIN carta', 'Carta di debito', '00000', true),
+      ('Filiale', '', 'Via Roma 1\nLun-Ven 8:30-13:30', false),
+      ('Mobile token', 'App della banca', 'codice', true),
+      ('Assistenza', 'Numero verde', '800 000 000', false),
+    ],
+  ),
+  'en': _Sample(
+    outputFolder: 'site/en/images',
+    categories: [
+      ('Banks and finance', 'Accounts, cards and mortgage'),
+      ('Subscriptions', 'TV, music and magazines'),
+      ('Home', 'Utilities, contracts and warranties'),
+      ('Work', 'Logins and useful contacts'),
+      ('Travel', 'Bookings and loyalty programs'),
+    ],
+    groups: ['Example Bank', 'Prepaid card', 'Mortgage'],
+    notes: [
+      ('Card PIN', 'Debit card', '00000', true),
+      ('Branch', '', '1 Main Street\nMon-Fri 8:30-13:30', false),
+      ('Mobile token', 'Bank app', 'code', true),
+      ('Support', 'Toll-free number', '800 000 000', false),
+    ],
+  ),
+};
+
 const _phone = Size(390, 780);
 const _desktop = Size(1200, 760);
 
@@ -60,18 +112,12 @@ Future<void> _loadFonts() async {
   }
 }
 
-Future<void> _registerSampleData() async {
+Future<void> _registerSampleData(_Sample sample) async {
   final categories = SearchCategories();
   categories.categories
     ..clear()
     ..addAll([
-      for (final (index, (name, description)) in const [
-        ('Banche e finanze', 'Conti correnti, carte e mutuo'),
-        ('Abbonamenti', 'TV, musica e riviste'),
-        ('Casa', 'Utenze, contratti e garanzie'),
-        ('Lavoro', 'Accessi e contatti utili'),
-        ('Viaggi', 'Prenotazioni e programmi fedeltà'),
-      ].indexed)
+      for (final (index, (name, description)) in sample.categories.indexed)
         NoteCategory()
           ..id = '$index'
           ..userId = 'user'
@@ -82,7 +128,7 @@ Future<void> _registerSampleData() async {
     ]);
 
   final groups = SearchGroups();
-  for (final name in ['Banca Esempio', 'Carta prepagata', 'Mutuo']) {
+  for (final name in sample.groups) {
     await groups.createGroup(
       NoteGroups()
         ..id = ''
@@ -99,12 +145,7 @@ Future<void> _registerSampleData() async {
     databaseService: NoteTestDatabase(),
     storageService: NoteTestStorage(),
   )..db = box;
-  for (final (title, description, content, encrypted) in const [
-    ('PIN carta', 'Carta di debito', '00000', true),
-    ('Filiale', '', 'Via Roma 1\nLun-Ven 8:30-13:30', false),
-    ('Mobile token', 'App della banca', 'codice', true),
-    ('Assistenza', 'Numero verde', '800 000 000', false),
-  ]) {
+  for (final (title, description, content, encrypted) in sample.notes) {
     await notes.createNote(
       Notes()
         ..id = ''
@@ -160,64 +201,66 @@ void main() {
     // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues({});
     await _loadFonts();
-    await _registerSampleData();
   });
 
   tearDown(() async => locator.reset());
 
-  for (final (name, location, size, brightness) in const [
-    ('home', '/home', _desktop, Brightness.light),
-    ('groups-phone', '/groups/0', _phone, Brightness.light),
-    ('notes', '/notes/0', _desktop, Brightness.light),
-    ('notes-phone', '/notes/0', _phone, Brightness.light),
-    ('notes-phone-dark', '/notes/0', _phone, Brightness.dark),
-    ('registration', '/registration', Size(700, 1060), Brightness.light),
-    ('settings', '/settings', Size(1200, 1000), Brightness.light),
-  ]) {
-    testWidgets('screenshot $name', (tester) async {
-      debugDisableShadows = false;
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final themeController = ThemeController(
-        await SharedPreferences.getInstance(),
-      );
-      final router = _createRouter(location);
-      addTearDown(themeController.dispose);
-      addTearDown(router.dispose);
+  for (final MapEntry(key: language, value: sample) in _samples.entries) {
+    for (final (name, location, size, brightness) in const [
+      ('home', '/home', _desktop, Brightness.light),
+      ('groups-phone', '/groups/0', _phone, Brightness.light),
+      ('notes', '/notes/0', _desktop, Brightness.light),
+      ('notes-phone', '/notes/0', _phone, Brightness.light),
+      ('notes-phone-dark', '/notes/0', _phone, Brightness.dark),
+      ('registration', '/registration', Size(700, 1060), Brightness.light),
+      ('settings', '/settings', Size(1200, 1000), Brightness.light),
+    ]) {
+      testWidgets('screenshot $language $name', (tester) async {
+        await _registerSampleData(sample);
+        debugDisableShadows = false;
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final themeController = ThemeController(
+          await SharedPreferences.getInstance(),
+        );
+        final router = _createRouter(location);
+        addTearDown(themeController.dispose);
+        addTearDown(router.dispose);
 
-      final boundaryKey = GlobalKey();
-      await tester.pumpWidget(
-        RepaintBoundary(
-          key: boundaryKey,
-          child: ThemeControllerScope(
-            controller: themeController,
-            child: MaterialApp.router(
-              debugShowCheckedModeBanner: false,
-              locale: const Locale('it'),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              theme: AppTheme.create(brightness),
-              routerConfig: router,
+        final boundaryKey = GlobalKey();
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: boundaryKey,
+            child: ThemeControllerScope(
+              controller: themeController,
+              child: MaterialApp.router(
+                debugShowCheckedModeBanner: false,
+                locale: Locale(language),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                theme: AppTheme.create(brightness),
+                routerConfig: router,
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle(const Duration(milliseconds: 400));
-      expect(tester.takeException(), isNull);
+        );
+        await tester.pumpAndSettle(const Duration(milliseconds: 400));
+        expect(tester.takeException(), isNull);
 
-      await tester.runAsync(() async {
-        final boundary =
-            boundaryKey.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
-        final image = await boundary.toImage(pixelRatio: 1.5);
-        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-        final file = File('$_outputFolder/$name.png');
-        await file.parent.create(recursive: true);
-        await file.writeAsBytes(bytes!.buffer.asUint8List());
+        await tester.runAsync(() async {
+          final boundary =
+              boundaryKey.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
+          final image = await boundary.toImage(pixelRatio: 1.5);
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          final file = File('${sample.outputFolder}/$name.png');
+          await file.parent.create(recursive: true);
+          await file.writeAsBytes(bytes!.buffer.asUint8List());
+        });
+        // The test framework requires the default value at the end of each test
+        debugDisableShadows = true;
       });
-      // The test framework requires the default value at the end of each test
-      debugDisableShadows = true;
-    });
+    }
   }
 }

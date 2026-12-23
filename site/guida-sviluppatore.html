@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Guida sviluppatore - Note Keeper</title>
   <meta name="description" content="Architettura, sicurezza, test e pubblicazione di Note Keeper.">
+  <link rel="alternate" hreflang="en" href="en/developer-guide.html">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -15,6 +16,7 @@
       <a href="guida-utente.html">Guida utente</a>
       <a href="guida-sviluppatore.html" aria-current="page">Guida sviluppatore</a>
       <a href="https://github.com/lucianogrippa/grippaweb-note-keeper">GitHub</a>
+      <a href="en/developer-guide.html" lang="en" hreflang="en">English</a>
     </nav>
   </header>
   <main class="wrap guide">
@@ -159,9 +161,9 @@ flutter test test/notes_page_test.dart --plain-name 'group opens notes'</code></
         <li>Scrivere i messaggi di commit in inglese, nel formato Conventional Commits.</li>
       </ul>
       <p>GitHub Actions esegue analisi e test a ogni push su <code>develop</code> e <code>main</code> e a ogni pull request. Su <code>main</code> prova anche le build delle quattro piattaforme.</p>
-      <p>Firma e rilascio sono descritti in <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/docs/RELEASE.md">RELEASE.md</a>, le funzioni dell'app nella <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/docs/README.md">specifica</a>.</p>
+      <p>Firma e rilascio sono descritti in <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/docs/RELEASE.md">RELEASE.md</a>, le funzioni dell'app nella <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/docs/README.md">specifica</a>, i casi d'uso passo per passo nei <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/docs/SEQUENCE_DIAGRAMS.md">diagrammi di sequenza</a>.</p>
       <h3>Aggiornare questo sito</h3>
-      <p>Le pagine sono file HTML in <code>site</code>. Il primo comando ricrea le schermate con dati inventati, il secondo prepara il sito in <code>build/site</code>:</p>
+      <p>Le pagine sono file HTML: in italiano in <code>site</code>, in inglese in <code>site/en</code>. Le due lingue vanno aggiornate insieme. Il primo comando ricrea le schermate con dati inventati, il secondo prepara il sito in <code>build/site</code>:</p>
 <pre><code>flutter test tool/screenshots_test.dart
 ./tool/build_site.sh</code></pre>
       <p>La pubblicazione avviene a ogni push su <code>main</code> che modifica il sito.</p>

@@ -1,0 +1,304 @@
+# Sequence diagrams
+
+These diagrams show how Note Keeper handles its main use cases. The rules behind them are in the [functional specification](README.md).
+
+- [Startup and access](#startup-and-access)
+- [Registration](#registration)
+- [Login](#login)
+- [Encrypted notes](#encrypted-notes)
+- [Backup](#backup)
+- [Restore](#restore)
+- [Transfer with a file](#transfer-with-a-file)
+- [Transfer over Wi-Fi](#transfer-over-wi-fi)
+- [Import](#import)
+
+Some names are shortened: "Secure storage" is `StorageService`, which wraps the secure storage of the platform, and "Database" is the Hive database with its repositories. The "database key" is the key derived from the master password.
+
+## Startup and access
+
+The router repeats these checks every time the page changes.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Router
+    participant Account as AccountService
+    participant Storage as Secure storage
+    participant DB as Database
+
+    User->>Router: Open a page
+    Router->>Storage: Is there a database key?
+    alt No key (first launch)
+        Router-->>User: Registration page
+    else Key found
+        Router->>Account: Is there an account?
+        Account->>DB: Count the accounts
+        alt No account
+            Router-->>User: Registration page
+        else Account found
+            Router->>Account: Check the session
+            Account->>Storage: Load the session token
+            Account->>DB: Load the account and its password hash
+            Account->>Account: Check expiry and signature
+            alt Valid session, or page that is not protected
+                Router-->>User: Requested page
+            else No valid session
+                Router-->>User: Login page
+            end
+        end
+    end
+```
+
+## Registration
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Page as Registration page
+    participant Registration as RegistrationService
+    participant Storage as Secure storage
+    participant DB as Database
+
+    User->>Page: Profile, password and master password
+    Page->>Page: Validate the fields
+    Page->>Registration: Register the account
+    Registration->>DB: Delete any database without an account
+    Registration->>Storage: Store the master password
+    Storage->>Storage: Derive the key (SHA-256, then Argon2id with the salt)
+    Note over Storage: Only the derived key is saved
+    Registration->>DB: Open the boxes, encrypted with the key
+    Registration->>DB: Create the account with the password hash
+    alt Success
+        Registration-->>Page: Account created
+        Page-->>User: Login page
+    else A step fails
+        Registration->>DB: Delete the database
+        Registration->>Storage: Remove the key
+        Page-->>User: Error, the registration can be repeated
+    end
+```
+
+## Login
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Page as Login page
+    participant Account as AccountService
+    participant Storage as Secure storage
+    participant DB as Database
+
+    User->>Page: Email and password
+    Page->>Account: Log in
+    Account->>DB: Load the account and its password hash
+    Account->>Account: Derive the hash of the typed password
+    alt The hashes match
+        Account->>Storage: Save a signed token with its expiry
+        Page-->>User: Categories
+    else Wrong email or password
+        Page-->>User: Invalid credentials
+    end
+    Note over Account,Storage: With "Login at every start" the token is removed at the next launch
+```
+
+## Encrypted notes
+
+The repository never returns encrypted content with the list of notes: it is replaced by a mask.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Page as Notes page
+    participant Notes as NoteRepository
+    participant Storage as Secure storage
+    participant DB as Database
+
+    rect rgba(67, 85, 185, 0.12)
+        Note over User,DB: Save
+        User->>Page: Write a note and turn on "Encrypt note"
+        Page->>Notes: Create the note
+        Notes->>Storage: Load the database key
+        Notes->>Notes: Encrypt the content (AES-GCM, random IV)
+        Notes->>DB: Save the note
+        Notes-->>Page: Note with masked content
+    end
+
+    rect rgba(67, 85, 185, 0.12)
+        Note over User,DB: Show
+        User->>Page: Tap the eye icon
+        Page->>Page: Check the session and the owner of the note
+        Page->>Notes: Reveal the content
+        Notes->>DB: Load the note
+        Notes->>Storage: Load the database key
+        Notes->>Notes: Decrypt the content
+        Notes-->>Page: Plain text, kept only in memory
+        Page-->>User: Content
+    end
+```
+
+## Backup
+
+An automatic backup follows the same steps, without the password request. It is checked at startup and every hour, and runs if at least 24 hours have passed since the previous one.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Page as Settings page
+    participant Account as AccountService
+    participant Backup as BackupService
+    participant Storage as Secure storage
+    participant DB as Database
+    participant Folder as Backup folder
+
+    User->>Page: Create backup, with the current password
+    Page->>Account: Check the password
+    alt Wrong password
+        Page-->>User: Invalid password
+    else Correct password
+        Page->>Backup: Create the backup
+        Backup->>DB: Load the password hash
+        Backup->>Storage: Load the database key and the salt
+        Backup->>DB: Close the boxes
+        Backup->>Folder: Copy the encrypted database files
+        Backup->>DB: Open the boxes again
+        Backup->>Folder: Write the database key, encrypted with the password hash
+        Backup->>Folder: Write the manifest with date, mode and salt
+        alt A copy or write fails
+            Backup->>Folder: Delete the incomplete backup
+            Page-->>User: Error
+        else Success
+            Backup->>Folder: Delete expired backups
+            Page-->>User: Backup created
+        end
+    end
+```
+
+## Restore
+
+Restoring replaces all data, profile included. It also works on another device, because the backup contains the salt and the encrypted database key.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Page as Settings page
+    participant Backup as BackupService
+    participant Folder as Backup folder
+    participant DB as Database
+    participant Storage as Secure storage
+    participant Auth as AuthNotifier
+
+    User->>Page: Choose a backup and type its password
+    Page->>Backup: Restore the backup
+    Backup->>Folder: Read the salt and the encrypted database key
+    Backup->>Backup: Derive the hash of the password with that salt
+    Backup->>Backup: Decrypt the database key
+    alt Wrong password
+        Backup-->>Page: Error, nothing has changed
+        Page-->>User: Invalid password
+    else Correct password
+        Backup->>DB: Close the boxes
+        Backup->>DB: Delete the current database files
+        Backup->>DB: Copy the files from the backup
+        Backup->>Storage: Replace the database key and the salt
+        Backup->>DB: Open the boxes again
+        Page->>Auth: Check the session
+        alt The session is still valid
+            Page-->>User: Backup restored
+        else The account has a different email or password
+            Auth->>Storage: Remove the session token
+            Page-->>User: Login page
+        end
+    end
+```
+
+## Transfer with a file
+
+Note Keeper has no synchronization: the user chooses what to send, and deletions are not transferred. The data moves between the devices without a server.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant PageA as Transfer page (device A)
+    participant TransferA as TransferService (device A)
+    participant File as .nktransfer file
+    participant PageB as Transfer page (device B)
+
+    User->>PageA: Select the items and type the current password
+    PageA->>PageA: Check the session and the password
+    User->>PageA: Choose the folder
+    PageA->>TransferA: Export the items
+    TransferA->>TransferA: Decrypt the encrypted notes
+    TransferA->>TransferA: Create a random code
+    TransferA->>TransferA: Encrypt everything (Argon2id key from the code, AES-GCM)
+    TransferA->>File: Write the file
+    PageA-->>User: Code, shown only once
+    User->>File: Move the file to device B
+    User->>PageB: Choose the file and type the code
+    Note over PageB: Continues with the import
+```
+
+## Transfer over Wi-Fi
+
+The connection is plain HTTP, but the content is already encrypted as in the file. The code never travels over the network.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant PageA as Transfer page (device A)
+    participant NetworkA as NetworkTransferService (device A)
+    participant NetworkB as NetworkTransferService (device B)
+    participant PageB as Transfer page (device B)
+
+    User->>PageA: Select the items and type the current password
+    PageA->>PageA: Check the password and encrypt the items with a random code
+    PageA->>NetworkA: Share the encrypted content
+    NetworkA->>NetworkA: Open port 47821, or another one if it is in use
+    PageA-->>User: Address and code
+    User->>PageB: Type the address and the code
+    PageB->>NetworkB: Receive from the address
+    NetworkB->>NetworkB: Accept only local addresses
+    NetworkB->>NetworkA: GET /transfer
+    alt Request from the local network, in time
+        NetworkA-->>NetworkB: Encrypted content
+        NetworkA-->>PageA: Delivered
+        NetworkB-->>PageB: Encrypted content
+        Note over PageB: Continues with the import
+    else Dialog closed, 10 minutes passed or network blocked
+        NetworkB-->>PageB: Device unreachable
+        PageB-->>User: Error, the transfer can be repeated
+    end
+    User->>PageA: Close the dialog
+    PageA->>NetworkA: Close the port
+```
+
+## Import
+
+The import is the same for a file and for Wi-Fi. Nothing is saved before the confirmation.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Page as Transfer page (device B)
+    participant Transfer as TransferService
+    participant Planner as ImportPlanner
+    participant DB as Database
+
+    Page->>Transfer: Prepare the import with the content and the code
+    Transfer->>Transfer: Derive the key from the code and decrypt
+    alt Wrong code or damaged data
+        Transfer-->>Page: Error
+        Page-->>User: Nothing is imported
+    else Decrypted
+        Transfer->>DB: Load the local items
+        Transfer->>Planner: Compare the received items with the local ones
+        Note over Planner: Same id: the most recent version wins<br/>Same name: categories and groups are merged<br/>Title already used: the new note is renamed
+        Planner-->>Page: Import plan
+        Page-->>User: Preview of the changes
+        opt The user confirms
+            Page->>Transfer: Apply the plan
+            Transfer->>DB: Save categories, then groups, then notes
+            Note over Transfer,DB: Encrypted notes are encrypted again with the key of this device
+            Page-->>User: Import completed
+        end
+    end
+```

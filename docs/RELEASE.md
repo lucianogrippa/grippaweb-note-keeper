@@ -1,97 +1,97 @@
-# Procedura di rilascio
+# Release procedure
 
-Questa guida spiega come preparare, firmare e controllare una nuova versione di Note Keeper.
-I comandi si eseguono dalla cartella principale del progetto, nel terminale predefinito di Linux, salvo dove indicato.
+This guide explains how to prepare, sign and check a new version of Note Keeper.
+Run the commands from the root folder of the project, in the default Linux terminal unless stated otherwise.
 
-- [Configurazione iniziale](#configurazione-iniziale): si fa una sola volta.
-- [Rilascio di una versione](#rilascio-di-una-versione): si ripete a ogni rilascio.
-- [Passaggio dalla firma di debug](#passaggio-dalla-firma-di-debug): solo per chi ha già installato una versione di prova su Android.
-- [Note per piattaforma](#note-per-piattaforma)
-- [Problemi comuni](#problemi-comuni)
+- [Initial setup](#initial-setup): done only once.
+- [Releasing a version](#releasing-a-version): repeated for every release.
+- [Moving from the debug signature](#moving-from-the-debug-signature): only for those who already installed a test version on Android.
+- [Platform notes](#platform-notes)
+- [Common problems](#common-problems)
 
-## Configurazione iniziale
+## Initial setup
 
-### 1. Creare la chiave Android
+### 1. Create the Android key
 
-Android accetta un aggiornamento solo se è firmato con la stessa chiave della versione installata.
+Android accepts an update only if it is signed with the same key as the installed version.
 
-Prima controllare che la chiave non esista già:
+First check that the key does not already exist:
 
 ```bash
 ls -l ~/note-keeper.jks
 ```
 
-Se il file esiste, non crearne un altro e passare al punto 2. Altrimenti creare la chiave:
+If the file exists, do not create another one and go to step 2. Otherwise create the key:
 
 ```bash
 keytool -genkeypair -v -keystore ~/note-keeper.jks -alias note-keeper -keyalg RSA -keysize 4096 -validity 10000
 ```
 
-Il comando chiede una password e alcuni dati, come nome e organizzazione. Questi dati saranno visibili nel certificato dell'app.
+The command asks for a password and some details, such as name and organization. These details will be visible in the certificate of the app.
 
-Limitare l'accesso al file:
+Restrict access to the file:
 
 ```bash
 chmod 600 ~/note-keeper.jks
 ```
 
-Verifica: il comando seguente chiede la password e deve mostrare l'alias `note-keeper`.
+Check: the following command asks for the password and must show the alias `note-keeper`.
 
 ```bash
 keytool -list -keystore ~/note-keeper.jks
 ```
 
-> **Importante:** conservare più copie della chiave e della password, in luoghi sicuri e fuori dal repository. Se si perde la chiave, non è più possibile aggiornare le app già installate.
+> **Important:** keep several copies of the key and of the password, in safe places outside the repository. If the key is lost, the apps already installed can no longer be updated.
 
-### 2. Configurare la firma
+### 2. Configure signing
 
-Creare il file `android/key.properties` con un editor di testo:
+Create the file `android/key.properties` with a text editor:
 
 ```properties
-storeFile=/home/<utente>/note-keeper.jks
+storeFile=/home/<user>/note-keeper.jks
 storePassword=<password>
 keyAlias=note-keeper
 keyPassword=<password>
 ```
 
-- `storeFile` deve essere un percorso assoluto. Il simbolo `~` non funziona.
-- Con la chiave creata al punto 1, `storePassword` e `keyPassword` sono uguali.
-- Se la password contiene il carattere `\`, va scritto due volte: `\\`.
+- `storeFile` must be an absolute path. The `~` symbol does not work.
+- With the key created in step 1, `storePassword` and `keyPassword` are the same.
+- If the password contains the character `\`, write it twice: `\\`.
 
-Limitare l'accesso al file:
+Restrict access to the file:
 
 ```bash
 chmod 600 android/key.properties
 ```
 
-Verifica: git deve ignorare il file. Il comando deve mostrare una riga che termina con `android/key.properties`.
+Check: git must ignore the file. The command must show a line that ends with `android/key.properties`.
 
 ```bash
 git check-ignore -v android/key.properties
 ```
 
-> **Importante:** non inserire mai la chiave o le password nel repository, nelle chat o nelle segnalazioni.
+> **Important:** never put the key or the passwords in the repository, in chats or in issues.
 
-### 3. Configurare GitHub
+### 3. Configure GitHub
 
-1. Aprire il repository su GitHub, poi `Settings` e la sezione dedicata alla sicurezza.
-2. Attivare `Private vulnerability reporting`. Serve al link indicato in `SECURITY.md`.
-3. Dopo il primo push, aprire la scheda `Actions` e controllare che il workflow `CI` sia terminato senza errori.
-4. Aprire `Settings`, poi `Pages`, e in `Source` scegliere `GitHub Actions`. Serve al workflow `Pages`, che pubblica il sito a ogni push su `main` che lo modifica.
-5. Se il workflow `Pages` era già fallito, avviarlo di nuovo dalla scheda `Actions`. Poi controllare che si apra https://lucianogrippa.github.io/grippaweb-note-keeper/
+1. Open the repository on GitHub, then `Settings` and the section about security.
+2. Turn on `Private vulnerability reporting`. The link in `SECURITY.md` needs it.
+3. After the first push, open the `Actions` tab and check that the `CI` workflow ended without errors.
+4. Open `Settings`, then `Pages`, and choose `GitHub Actions` as `Source`. The `Pages` workflow needs it to publish the site, at every push to `main` that changes it.
+5. If the `Pages` workflow had already failed, run it again from the `Actions` tab. Then check that https://lucianogrippa.github.io/grippaweb-note-keeper/ opens.
 
-## Rilascio di una versione
+## Releasing a version
 
-### 1. Aggiornare la versione
+### 1. Update the version
 
-In `pubspec.yaml` modificare la riga `version`, ad esempio da `1.0.0+1` a `1.0.1+2`:
+In `pubspec.yaml` change the `version` line, for example from `1.0.0+1` to `1.0.1+2`:
 
-- la parte prima del `+` è la versione mostrata all'utente;
-- il numero dopo il `+` deve aumentare a ogni rilascio, altrimenti Android rifiuta l'aggiornamento.
+- the part before the `+` is the version shown to the user;
+- the number after the `+` must increase at every release, otherwise Android rejects the update.
 
-Se cambia la versione principale o secondaria, aggiornare anche la tabella in `SECURITY.md`.
+If the major or minor version changes, also update the table in `SECURITY.md`.
 
-### 2. Eseguire i controlli
+### 2. Run the checks
 
 ```bash
 flutter pub get
@@ -101,110 +101,110 @@ flutter pub get
 flutter analyze
 ```
 
-Risultato atteso: `No issues found!`
+Expected result: `No issues found!`
 
 ```bash
 flutter test
 ```
 
-Risultato atteso: `All tests passed!`
+Expected result: `All tests passed!`
 
-GitHub Actions (`.github/workflows/ci.yml`) esegue gli stessi controlli a ogni push su `develop` e `main` e a ogni pull request.
-Su `main`, sulle pull request verso `main` e in avvio manuale prova anche le build Android, Linux, macOS e Windows. Queste build servono solo come controllo: non sono firmate e non vengono pubblicate.
+GitHub Actions (`.github/workflows/ci.yml`) runs the same checks at every push to `develop` and `main` and for every pull request.
+On `main`, for pull requests to `main` and when started by hand, it also tries the Android, Linux, macOS and Windows builds. These builds are only a check: they are not signed and are not published.
 
-### 3. Creare i pacchetti
+### 3. Create the packages
 
-Ogni piattaforma desktop va compilata sul proprio sistema operativo.
+Each desktop platform must be built on its own operating system.
 
-| Piattaforma | Dove | Comando | Risultato |
+| Platform | Where | Command | Result |
 | --- | --- | --- | --- |
-| Android | Linux, macOS o Windows | `flutter build apk --release` | `build/app/outputs/flutter-apk/app-release.apk` |
+| Android | Linux, macOS or Windows | `flutter build apk --release` | `build/app/outputs/flutter-apk/app-release.apk` |
 | Linux | Linux | `flutter build linux --release` | `build/linux/x64/release/bundle/` |
 | macOS | macOS | `flutter build macos --release` | `build/macos/Build/Products/Release/` |
 | Windows | Windows, PowerShell | `flutter build windows --release` | `build\windows\x64\runner\Release\` |
 
-Per Linux e Windows va distribuita tutta la cartella, non solo l'eseguibile.
+For Linux and Windows, distribute the whole folder, not only the executable.
 
-I pacchetti Linux e Windows si possono creare anche senza compilarli a mano: il workflow `Release` (`.github/workflows/release.yml`) parte quando si pubblica un tag, vedere [Pubblicare](#6-pubblicare).
+The Linux and Windows packages do not have to be built by hand: the `Release` workflow (`.github/workflows/release.yml`) creates them when a tag is pushed, see [Publish](#6-publish).
 
-### 4. Verificare la firma Android
+### 4. Check the Android signature
 
-Sostituire `<versione>` con una versione presente in `~/Android/sdk/build-tools`:
+Replace `<version>` with a version found in `~/Android/sdk/build-tools`:
 
 ```bash
-~/Android/sdk/build-tools/<versione>/apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk
+~/Android/sdk/build-tools/<version>/apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk
 ```
 
-Il certificato deve contenere i dati inseriti durante la creazione della chiave. Se compare `DOES NOT VERIFY`, il pacchetto non è firmato: controllare `android/key.properties`.
+The certificate must contain the details entered when the key was created. If `DOES NOT VERIFY` appears, the package is not signed: check `android/key.properties`.
 
-### 5. Provare su un dispositivo
+### 5. Try it on a device
 
-Collegare un telefono con il debug USB attivo e installare il pacchetto:
+Connect a phone with USB debugging turned on and install the package:
 
 ```bash
 ~/Android/sdk/platform-tools/adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
-Risultato atteso: `Success`. Poi controllare, usando solo dati di prova:
+Expected result: `Success`. Then check, using only test data:
 
-- [ ] registrazione, logout e login;
-- [ ] creazione e modifica di categorie, gruppi e note;
-- [ ] nota criptata: il contenuto è nascosto e si può mostrare;
-- [ ] ricerca e copia negli appunti;
-- [ ] cambio della lingua e del tema;
-- [ ] scelta della cartella di backup;
-- [ ] backup manuale e ripristino;
-- [ ] dati ancora presenti dopo la chiusura e la riapertura dell'app;
-- [ ] aggiornamento da una versione precedente senza perdita di dati.
+- [ ] registration, logout and login;
+- [ ] creating and editing categories, groups and notes;
+- [ ] encrypted note: the content is hidden and can be shown;
+- [ ] search and copy to the clipboard;
+- [ ] changing the language and the theme;
+- [ ] choosing the backup folder;
+- [ ] manual backup and restore;
+- [ ] data still present after closing and reopening the app;
+- [ ] update from an earlier version without losing data.
 
-### 6. Pubblicare
+### 6. Publish
 
-1. Portare le modifiche su `main` con una pull request e attendere che la `CI` termini senza errori.
-2. Creare e pubblicare un tag uguale alla versione in `pubspec.yaml`, ad esempio `v1.0.1`:
+1. Bring the changes to `main` with a pull request and wait for the `CI` to end without errors.
+2. Create and push a tag equal to the version in `pubspec.yaml`, for example `v1.0.1`:
 
    ```bash
    git switch main && git pull && git tag v1.0.1 && git push origin v1.0.1
    ```
 
-3. Nella scheda `Actions` attendere la fine del workflow `Release`. Esegue i test, crea i pacchetti Linux e Windows e prepara una release in bozza con il file `SHA256SUMS.txt`, che serve a controllarli.
-4. Aprire la bozza nella pagina `Releases`, scaricare i pacchetti e provarli. La bozza non è visibile agli utenti.
-5. Creare sul proprio computer il pacchetto Android firmato, dallo stesso tag, e allegarlo alla bozza con il nome `note-keeper-v<versione>-android.apk`. Allegare anche il suo codice di controllo, creato con `sha256sum`: `SHA256SUMS.txt` contiene solo i pacchetti Linux e Windows.
-6. Premere `Publish release`.
+3. In the `Actions` tab wait for the `Release` workflow to end. It runs the tests, creates the Linux and Windows packages and prepares a draft release with the file `SHA256SUMS.txt`, used to check them.
+4. Open the draft in the `Releases` page, download the packages and try them. Users cannot see the draft.
+5. On your own computer, create the signed Android package from the same tag and attach it to the draft with the name `note-keeper-v<version>-android.apk`. Also attach its checksum, created with `sha256sum`: `SHA256SUMS.txt` covers only the Linux and Windows packages.
+6. Write the release notes in English, then press `Publish release`.
 
-I pacchetti Linux e Windows sono per computer a 64 bit (x64) e non sono firmati: Windows può mostrare un avviso di SmartScreen. Il pacchetto Linux è compilato su Ubuntu 24.04 e può non avviarsi su sistemi più vecchi.
+The Linux and Windows packages are for 64-bit computers (x64) and are not signed: Windows may show a SmartScreen warning. The Linux package is built on Ubuntu 24.04 and may not start on older systems.
 
-Non allegare mai la chiave, `key.properties`, database o backup.
+Never attach the key, `key.properties`, databases or backups.
 
-## Passaggio dalla firma di debug
+## Moving from the debug signature
 
-Un'app installata con la firma di debug non si può aggiornare con quella firmata: va disinstallata.
+An app installed with the debug signature cannot be updated with the signed one: it must be uninstalled.
 
-> **Attenzione:** la disinstallazione elimina tutti i dati, compresi i backup nella cartella predefinita.
+> **Warning:** uninstalling deletes all data, including the backups in the default folder.
 
-1. Nelle impostazioni dell'app scegliere una cartella di backup condivisa, ad esempio in Documenti, e salvare.
-2. Eseguire un backup manuale.
-3. Copiare su un computer l'intera cartella `note-keeper-backups`, che si trova dentro la cartella scelta. Controllare che contenga una cartella `backup_<data>_<ora>` con il file `manifest.json`.
-4. Verificare che il backup si possa ripristinare, ad esempio su un altro dispositivo. Serve la password dell'account salvato nel backup.
-5. Solo dopo questa verifica, disinstallare la vecchia app e installare quella firmata.
-6. Registrare un account temporaneo, scegliere una cartella di backup, salvare e copiarvi `note-keeper-backups`.
-7. Ripristinare il backup. L'account temporaneo viene sostituito da quello originale.
+1. In the settings of the app choose a shared backup folder, for example in Documents, and save.
+2. Create a manual backup.
+3. Copy the whole `note-keeper-backups` folder, found inside the chosen folder, to a computer. Check that it contains a `backup_<date>_<time>` folder with the file `manifest.json`.
+4. Check that the backup can be restored, for example on another device. It needs the password of the account stored in the backup.
+5. Only after this check, uninstall the old app and install the signed one.
+6. Register a temporary account, choose a backup folder, save, and copy `note-keeper-backups` into it.
+7. Restore the backup. The original account replaces the temporary one.
 
-Android può impedire alla nuova installazione di leggere file creati da quella precedente. Per questo la copia sul computer va conservata finché il ripristino non è riuscito.
+Android may prevent the new installation from reading files created by the previous one. For this reason, keep the copy on the computer until the restore has succeeded.
 
-## Note per piattaforma
+## Platform notes
 
-- **Windows:** non modificare `CompanyName` e `ProductName` in `windows/runner/Runner.rc`. Indicano la cartella dove si trovano la chiave del database e le impostazioni.
-- **Linux e macOS:** non modificare `APPLICATION_ID` e `PRODUCT_BUNDLE_IDENTIFIER`, per lo stesso motivo.
-- **macOS:** l'accesso a una cartella di backup scelta dall'utente vale fino alla chiusura dell'app. Al riavvio va scelta di nuovo, oppure si usa la cartella predefinita. Per distribuire l'app ad altri Mac senza avvisi di sicurezza servono anche la firma e la notarizzazione di Apple, non ancora configurate.
-- **Android:** il sistema permette di scrivere solo in alcune cartelle condivise. L'app controlla la cartella prima di accettarla.
+- **Windows:** do not change `CompanyName` and `ProductName` in `windows/runner/Runner.rc`. They decide the folder that holds the database key and the settings.
+- **Linux and macOS:** do not change `APPLICATION_ID` and `PRODUCT_BUNDLE_IDENTIFIER`, for the same reason.
+- **macOS:** access to a backup folder chosen by the user lasts until the app is closed. After a restart, choose it again or use the default folder. Distributing the app to other Macs without security warnings also requires Apple signing and notarization, not configured yet.
+- **Android:** the system allows writing only to some shared folders. The app checks the folder before accepting it.
 
-## Problemi comuni
+## Common problems
 
-| Problema | Causa probabile | Soluzione |
+| Problem | Likely cause | Solution |
 | --- | --- | --- |
-| `Missing '...' in key.properties` | Manca una voce nel file | Aggiungere la voce indicata |
-| `Keystore file ... not found` | Percorso errato in `storeFile` | Usare il percorso assoluto corretto |
-| `keystore password was incorrect` | Password errata, oppure `\` non raddoppiato | Correggere `storePassword` e `keyPassword` |
-| `INSTALL_PARSE_FAILED_NO_CERTIFICATES` | Pacchetto non firmato | Creare `android/key.properties` e ripetere la build |
-| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | App installata con un'altra firma | Seguire [Passaggio dalla firma di debug](#passaggio-dalla-firma-di-debug) |
-| `INSTALL_FAILED_VERSION_DOWNGRADE` | Numero dopo il `+` troppo basso | Aumentarlo in `pubspec.yaml` e ripetere la build |
+| `Missing '...' in key.properties` | An entry is missing in the file | Add the entry shown |
+| `Keystore file ... not found` | Wrong path in `storeFile` | Use the correct absolute path |
+| `keystore password was incorrect` | Wrong password, or `\` not doubled | Correct `storePassword` and `keyPassword` |
+| `INSTALL_PARSE_FAILED_NO_CERTIFICATES` | Unsigned package | Create `android/key.properties` and build again |
+| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | App installed with another signature | Follow [Moving from the debug signature](#moving-from-the-debug-signature) |
+| `INSTALL_FAILED_VERSION_DOWNGRADE` | Number after the `+` too low | Increase it in `pubspec.yaml` and build again |
