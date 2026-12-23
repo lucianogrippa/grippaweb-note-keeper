@@ -58,6 +58,12 @@ Hive adapters are written by hand, so `../build-runner.sh` and `hive_ce_generato
 
 `createBackup` and `restoreBackup` close the Hive boxes and always reopen them through `openRepositories` (`app_provider.dart`). They must not overlap (`_runExclusive`). The automatic backup is checked at startup and every hour.
 
+### Transfer between devices
+
+`TransferService` exports selected items to a `.nktransfer` file and merges it on another device. `TransferCodec` handles the format and encryption (Argon2id key from a random code, UTC dates): increase its version when the format changes in an incompatible way. `ImportPlanner` decides what to add, replace, merge or rename without saving anything, so the page can show a preview first.
+
+Repositories' `saveAll` is only for imports: it keeps ids and dates and skips the usual validation. `NoteRepository.saveAll` expects plaintext and encrypts it with the local key.
+
 ## Test conventions
 
 Tests use handwritten fakes (`implements` plus `noSuchMethod`), not a mocking library. Several are shared by importing them from other test files, such as `FakeAccountService` from `groups_page_test.dart` and `NotesBox` from `notes_repository_test.dart`. Widget tests register fakes in the global `locator` and must call `locator.reset()` in teardown. Every `MaterialApp` in a test needs `localizationsDelegates` and `supportedLocales` from `AppLocalizations`; tests that build `MainApp` must also register `LocaleController`.

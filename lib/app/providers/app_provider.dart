@@ -12,6 +12,7 @@ import 'package:note_keeper/app/services/database_service.dart';
 import 'package:note_keeper/app/services/registration_service.dart';
 import 'package:note_keeper/app/services/settings_service.dart';
 import 'package:note_keeper/app/services/storage_service.dart';
+import 'package:note_keeper/app/services/transfer_service.dart';
 
 import '../repositories/category_repository.dart';
 
@@ -126,6 +127,15 @@ void registerServices() {
       INoteGroupRepository,
       INoteRepository,
     ],
+  );
+
+  locator.registerSingletonWithDependencies<ITransferService>(
+    () => TransferService(
+      categoryRepository: locator<INoteCategoryRepository>(),
+      groupRepository: locator<INoteGroupRepository>(),
+      noteRepository: locator<INoteRepository>(),
+    ),
+    dependsOn: [INoteCategoryRepository, INoteGroupRepository, INoteRepository],
   );
 
   locator.registerSingletonWithDependencies<IAccountService>(

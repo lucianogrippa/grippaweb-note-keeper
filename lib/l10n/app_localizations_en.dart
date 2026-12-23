@@ -598,4 +598,176 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupManual => 'Manual';
+
+  @override
+  String get transfer => 'Transfer between devices';
+
+  @override
+  String get transferHelp =>
+      'Send categories, groups and notes to another device with an encrypted file.';
+
+  @override
+  String get transferOpen => 'Export or import';
+
+  @override
+  String get transferLoadFailed => 'Could not load the items to export';
+
+  @override
+  String get exportItems => 'Export';
+
+  @override
+  String get exportHelp =>
+      'Choose what to export, then the folder where the file is saved.';
+
+  @override
+  String get exportPasswordMessage =>
+      'Enter your current password to export the selected items.';
+
+  @override
+  String exportSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items selected',
+      one: '1 item selected',
+      zero: 'Nothing selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get exportCompleted => 'Export completed';
+
+  @override
+  String exportFile(String path) {
+    return 'File: $path';
+  }
+
+  @override
+  String get exportCodeHelp =>
+      'To open the file you need this code. Write it down now: it is not shown again. Do not send it together with the file.';
+
+  @override
+  String get exportDeleteHelp => 'Delete the file after importing it.';
+
+  @override
+  String get copyCode => 'Copy code';
+
+  @override
+  String get codeCopied => 'Code copied to clipboard.';
+
+  @override
+  String get exportFailed => 'Could not export the items';
+
+  @override
+  String get exportLocationUnavailable =>
+      'The folder is not accessible. Choose another one.';
+
+  @override
+  String exportNoteUnreadable(String title) {
+    return 'Nothing was exported: the note \"$title\" cannot be decrypted';
+  }
+
+  @override
+  String get importItems => 'Import';
+
+  @override
+  String get importHelp =>
+      'Choose a file created by the export on another device. You can check the changes before saving them.';
+
+  @override
+  String get importChooseFile => 'Choose file';
+
+  @override
+  String get importCodeMessage =>
+      'Enter the code shown when the file was created.';
+
+  @override
+  String get importCode => 'Code';
+
+  @override
+  String get importContinue => 'Continue';
+
+  @override
+  String get importPreview => 'Import preview';
+
+  @override
+  String importExportedOn(String date) {
+    return 'File created on $date';
+  }
+
+  @override
+  String importNewItems(int categories, int groups, int notes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      categories,
+      locale: localeName,
+      other: '$categories categories',
+      one: '1 category',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      groups,
+      locale: localeName,
+      other: '$groups groups',
+      one: '1 group',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      notes,
+      locale: localeName,
+      other: '$notes notes',
+      one: '1 note',
+    );
+    return 'New: $_temp0, $_temp1, $_temp2';
+  }
+
+  @override
+  String importUnchanged(int count) {
+    return 'Already up to date: $count';
+  }
+
+  @override
+  String importReplaced(int count) {
+    return 'Replaced on this device by a more recent version ($count)';
+  }
+
+  @override
+  String importKept(int count) {
+    return 'Not imported: this device has a more recent version ($count)';
+  }
+
+  @override
+  String importMerged(int count) {
+    return 'Merged with the one with the same name ($count)';
+  }
+
+  @override
+  String importRenamed(int count) {
+    return 'Renamed, because the title is already used ($count)';
+  }
+
+  @override
+  String get importNoChanges =>
+      'There is nothing to import: this device is up to date.';
+
+  @override
+  String get importCompleted => 'Import completed';
+
+  @override
+  String get importFailed => 'Could not import the file';
+
+  @override
+  String get importIncomplete =>
+      'The import stopped before the end. Import the file again to complete it.';
+
+  @override
+  String get importFileInvalid => 'The file is not a valid export';
+
+  @override
+  String get importFileUnsupported =>
+      'The file was created by a more recent version. Update the application.';
+
+  @override
+  String get importCodeInvalid => 'The code is wrong or the file is damaged';
 }

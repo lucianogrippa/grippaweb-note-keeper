@@ -47,6 +47,26 @@ Ogni backup contiene il database, la chiave del database e il salt. La chiave è
 Il ripristino funziona anche su un altro dispositivo: sostituisce tutti i dati, profilo compreso. Se il profilo ripristinato ha un'email o una password diversa, l'app chiede di nuovo il login.
 I backup creati dalle versioni precedenti non contengono il salt: si possono ripristinare solo sul dispositivo di origine.
 
+L'utente può inviare categorie, gruppi e note a un altro dispositivo con un file criptato. La funzione è nei settings, alla voce "Trasferimento tra dispositivi". A differenza del ripristino di un backup, l'importazione aggiunge e aggiorna i dati senza sostituire quelli già presenti.
+
+Per esportare:
+- l'utente seleziona una o più categorie, gruppi o note, inserisce la password attuale e sceglie una cartella;
+- l'app crea un file `.nktransfer` e mostra il codice per aprirlo. Il codice è casuale, viene mostrato una sola volta e non va inviato insieme al file;
+- una nota viene sempre esportata con il nome del suo gruppo e della sua categoria.
+
+Per importare:
+- l'utente sceglie il file e inserisce il codice;
+- l'app mostra un'anteprima e salva i dati solo dopo la conferma;
+- i dati vengono collegati al profilo del dispositivo e le note criptate vengono criptate di nuovo con la sua chiave. I due profili possono essere diversi.
+
+Regole dell'importazione:
+- lo stesso elemento (stesso identificativo) viene aggiornato solo se la versione importata è più recente. Il confronto usa la data di ultima modifica, quindi gli orologi dei dispositivi devono essere corretti;
+- categorie e gruppi diversi ma con lo stesso nome vengono uniti;
+- una nota nuova con un titolo già usato nel gruppo viene rinominata, ad esempio "PIN (2)";
+- le eliminazioni non vengono trasferite: è un invio, non una sincronizzazione.
+
+Il file è criptato con AES-GCM. La chiave è derivata dal codice con Argon2id e un salt casuale salvato nel file.
+
 L'applicazione è multilingue. Le lingue disponibili sono italiano e inglese.
 L'utente sceglie la lingua dai settings e la modifica è immediata. Di default l'app usa la lingua principale del dispositivo. Se questa non è disponibile, usa l'inglese.
 Categorie, gruppi e note scritti dall'utente non vengono tradotti.
@@ -106,6 +126,7 @@ In [features](../lib/features) sono presenti tutti i Widgets e le pagine che com
 - [login](../lib/features/login) la Longin page
 - [registration](../lib/features/registration)  la registrazione
 - [settings](../lib/features/settings)  la pagina dei settings
+- [transfer](../lib/features/transfer)  l'esportazione e l'importazione tra dispositivi
 - [widgets](../lib/features/widgets)  tutti i custom widgets dell'applicazione.
 
 </p>

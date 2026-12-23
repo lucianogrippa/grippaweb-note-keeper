@@ -1123,6 +1123,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manual'**
   String get backupManual;
+
+  /// No description provided for @transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer between devices'**
+  String get transfer;
+
+  /// No description provided for @transferHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Send categories, groups and notes to another device with an encrypted file.'**
+  String get transferHelp;
+
+  /// No description provided for @transferOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Export or import'**
+  String get transferOpen;
+
+  /// No description provided for @transferLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the items to export'**
+  String get transferLoadFailed;
+
+  /// No description provided for @exportItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportItems;
+
+  /// No description provided for @exportHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to export, then the folder where the file is saved.'**
+  String get exportHelp;
+
+  /// No description provided for @exportPasswordMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password to export the selected items.'**
+  String get exportPasswordMessage;
+
+  /// No description provided for @exportSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing selected} =1{1 item selected} other{{count} items selected}}'**
+  String exportSelected(int count);
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// No description provided for @exportCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Export completed'**
+  String get exportCompleted;
+
+  /// No description provided for @exportFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File: {path}'**
+  String exportFile(String path);
+
+  /// No description provided for @exportCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'To open the file you need this code. Write it down now: it is not shown again. Do not send it together with the file.'**
+  String get exportCodeHelp;
+
+  /// No description provided for @exportDeleteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the file after importing it.'**
+  String get exportDeleteHelp;
+
+  /// No description provided for @copyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get copyCode;
+
+  /// No description provided for @codeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied to clipboard.'**
+  String get codeCopied;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export the items'**
+  String get exportFailed;
+
+  /// No description provided for @exportLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder is not accessible. Choose another one.'**
+  String get exportLocationUnavailable;
+
+  /// No description provided for @exportNoteUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was exported: the note \"{title}\" cannot be decrypted'**
+  String exportNoteUnreadable(String title);
+
+  /// No description provided for @importItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importItems;
+
+  /// No description provided for @importHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file created by the export on another device. You can check the changes before saving them.'**
+  String get importHelp;
+
+  /// No description provided for @importChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get importChooseFile;
+
+  /// No description provided for @importCodeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code shown when the file was created.'**
+  String get importCodeMessage;
+
+  /// No description provided for @importCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get importCode;
+
+  /// No description provided for @importContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get importContinue;
+
+  /// No description provided for @importPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Import preview'**
+  String get importPreview;
+
+  /// No description provided for @importExportedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'File created on {date}'**
+  String importExportedOn(String date);
+
+  /// No description provided for @importNewItems.
+  ///
+  /// In en, this message translates to:
+  /// **'New: {categories, plural, =1{1 category} other{{categories} categories}}, {groups, plural, =1{1 group} other{{groups} groups}}, {notes, plural, =1{1 note} other{{notes} notes}}'**
+  String importNewItems(int categories, int groups, int notes);
+
+  /// No description provided for @importUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Already up to date: {count}'**
+  String importUnchanged(int count);
+
+  /// No description provided for @importReplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced on this device by a more recent version ({count})'**
+  String importReplaced(int count);
+
+  /// No description provided for @importKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Not imported: this device has a more recent version ({count})'**
+  String importKept(int count);
+
+  /// No description provided for @importMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'Merged with the one with the same name ({count})'**
+  String importMerged(int count);
+
+  /// No description provided for @importRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Renamed, because the title is already used ({count})'**
+  String importRenamed(int count);
+
+  /// No description provided for @importNoChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to import: this device is up to date.'**
+  String get importNoChanges;
+
+  /// No description provided for @importCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Import completed'**
+  String get importCompleted;
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not import the file'**
+  String get importFailed;
+
+  /// No description provided for @importIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'The import stopped before the end. Import the file again to complete it.'**
+  String get importIncomplete;
+
+  /// No description provided for @importFileInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is not a valid export'**
+  String get importFileInvalid;
+
+  /// No description provided for @importFileUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The file was created by a more recent version. Update the application.'**
+  String get importFileUnsupported;
+
+  /// No description provided for @importCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong or the file is damaged'**
+  String get importCodeInvalid;
 }
 
 class _AppLocalizationsDelegate

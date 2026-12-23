@@ -344,5 +344,120 @@
     }
   },
   "backupAutomatic": "Automatic",
-  "backupManual": "Manual"
+  "backupManual": "Manual",
+  "transfer": "Transfer between devices",
+  "transferHelp": "Send categories, groups and notes to another device with an encrypted file.",
+  "transferOpen": "Export or import",
+  "transferLoadFailed": "Could not load the items to export",
+  "exportItems": "Export",
+  "exportHelp": "Choose what to export, then the folder where the file is saved.",
+  "exportPasswordMessage": "Enter your current password to export the selected items.",
+  "exportSelected": "{count, plural, =0{Nothing selected} =1{1 item selected} other{{count} items selected}}",
+  "@exportSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAll": "Select all",
+  "exportCompleted": "Export completed",
+  "exportFile": "File: {path}",
+  "@exportFile": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "exportCodeHelp": "To open the file you need this code. Write it down now: it is not shown again. Do not send it together with the file.",
+  "exportDeleteHelp": "Delete the file after importing it.",
+  "copyCode": "Copy code",
+  "codeCopied": "Code copied to clipboard.",
+  "exportFailed": "Could not export the items",
+  "exportLocationUnavailable": "The folder is not accessible. Choose another one.",
+  "exportNoteUnreadable": "Nothing was exported: the note \"{title}\" cannot be decrypted",
+  "@exportNoteUnreadable": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "importItems": "Import",
+  "importHelp": "Choose a file created by the export on another device. You can check the changes before saving them.",
+  "importChooseFile": "Choose file",
+  "importCodeMessage": "Enter the code shown when the file was created.",
+  "importCode": "Code",
+  "importContinue": "Continue",
+  "importPreview": "Import preview",
+  "importExportedOn": "File created on {date}",
+  "@importExportedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "importNewItems": "New: {categories, plural, =1{1 category} other{{categories} categories}}, {groups, plural, =1{1 group} other{{groups} groups}}, {notes, plural, =1{1 note} other{{notes} notes}}",
+  "@importNewItems": {
+    "placeholders": {
+      "categories": {
+        "type": "int"
+      },
+      "groups": {
+        "type": "int"
+      },
+      "notes": {
+        "type": "int"
+      }
+    }
+  },
+  "importUnchanged": "Already up to date: {count}",
+  "@importUnchanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importReplaced": "Replaced on this device by a more recent version ({count})",
+  "@importReplaced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importKept": "Not imported: this device has a more recent version ({count})",
+  "@importKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importMerged": "Merged with the one with the same name ({count})",
+  "@importMerged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importRenamed": "Renamed, because the title is already used ({count})",
+  "@importRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importNoChanges": "There is nothing to import: this device is up to date.",
+  "importCompleted": "Import completed",
+  "importFailed": "Could not import the file",
+  "importIncomplete": "The import stopped before the end. Import the file again to complete it.",
+  "importFileInvalid": "The file is not a valid export",
+  "importFileUnsupported": "The file was created by a more recent version. Update the application.",
+  "importCodeInvalid": "The code is wrong or the file is damaged"
 }

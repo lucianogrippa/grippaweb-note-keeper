@@ -602,4 +602,177 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get backupManual => 'Manuale';
+
+  @override
+  String get transfer => 'Trasferimento tra dispositivi';
+
+  @override
+  String get transferHelp =>
+      'Invia categorie, gruppi e note a un altro dispositivo con un file criptato.';
+
+  @override
+  String get transferOpen => 'Esporta o importa';
+
+  @override
+  String get transferLoadFailed =>
+      'Impossibile caricare gli elementi da esportare';
+
+  @override
+  String get exportItems => 'Esporta';
+
+  @override
+  String get exportHelp =>
+      'Scegli cosa esportare, poi la cartella in cui salvare il file.';
+
+  @override
+  String get exportPasswordMessage =>
+      'Inserisci la password attuale per esportare gli elementi selezionati.';
+
+  @override
+  String exportSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementi selezionati',
+      one: '1 elemento selezionato',
+      zero: 'Nessun elemento selezionato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get selectAll => 'Seleziona tutto';
+
+  @override
+  String get exportCompleted => 'Esportazione completata';
+
+  @override
+  String exportFile(String path) {
+    return 'File: $path';
+  }
+
+  @override
+  String get exportCodeHelp =>
+      'Per aprire il file serve questo codice. Annotalo ora: non viene più mostrato. Non inviarlo insieme al file.';
+
+  @override
+  String get exportDeleteHelp => 'Elimina il file dopo averlo importato.';
+
+  @override
+  String get copyCode => 'Copia codice';
+
+  @override
+  String get codeCopied => 'Codice copiato negli appunti.';
+
+  @override
+  String get exportFailed => 'Impossibile esportare gli elementi';
+
+  @override
+  String get exportLocationUnavailable =>
+      'La cartella non è accessibile. Scegline un\'altra.';
+
+  @override
+  String exportNoteUnreadable(String title) {
+    return 'Nessun elemento esportato: la nota \"$title\" non può essere decriptata';
+  }
+
+  @override
+  String get importItems => 'Importa';
+
+  @override
+  String get importHelp =>
+      'Scegli un file creato con l\'esportazione su un altro dispositivo. Puoi controllare le modifiche prima di salvarle.';
+
+  @override
+  String get importChooseFile => 'Scegli file';
+
+  @override
+  String get importCodeMessage =>
+      'Inserisci il codice mostrato alla creazione del file.';
+
+  @override
+  String get importCode => 'Codice';
+
+  @override
+  String get importContinue => 'Continua';
+
+  @override
+  String get importPreview => 'Anteprima dell\'importazione';
+
+  @override
+  String importExportedOn(String date) {
+    return 'File creato il $date';
+  }
+
+  @override
+  String importNewItems(int categories, int groups, int notes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      categories,
+      locale: localeName,
+      other: '$categories categorie',
+      one: '1 categoria',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      groups,
+      locale: localeName,
+      other: '$groups gruppi',
+      one: '1 gruppo',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      notes,
+      locale: localeName,
+      other: '$notes note',
+      one: '1 nota',
+    );
+    return 'Nuovi: $_temp0, $_temp1, $_temp2';
+  }
+
+  @override
+  String importUnchanged(int count) {
+    return 'Già aggiornati: $count';
+  }
+
+  @override
+  String importReplaced(int count) {
+    return 'Sostituiti su questo dispositivo da una versione più recente ($count)';
+  }
+
+  @override
+  String importKept(int count) {
+    return 'Non importati: su questo dispositivo c\'è una versione più recente ($count)';
+  }
+
+  @override
+  String importMerged(int count) {
+    return 'Uniti a quelli con lo stesso nome ($count)';
+  }
+
+  @override
+  String importRenamed(int count) {
+    return 'Rinominati, perché il titolo è già usato ($count)';
+  }
+
+  @override
+  String get importNoChanges =>
+      'Non c\'è nulla da importare: il dispositivo è già aggiornato.';
+
+  @override
+  String get importCompleted => 'Importazione completata';
+
+  @override
+  String get importFailed => 'Impossibile importare il file';
+
+  @override
+  String get importIncomplete =>
+      'L\'importazione si è interrotta prima della fine. Importa di nuovo il file per completarla.';
+
+  @override
+  String get importFileInvalid => 'Il file non è un\'esportazione valida';
+
+  @override
+  String get importFileUnsupported =>
+      'Il file è stato creato da una versione più recente. Aggiorna l\'applicazione.';
+
+  @override
+  String get importCodeInvalid => 'Il codice è errato o il file è danneggiato';
 }

@@ -21,6 +21,9 @@ abstract class INoteCategoryRepository {
 
   Future<bool> delete(String id);
 
+  /// Stores imported categories as they are, with their ids and dates
+  Future<void> saveAll(Iterable<NoteCategory> categories);
+
   Future<void> open();
 
   factory INoteCategoryRepository.create(IDatabaseService databaseService) =>
@@ -79,6 +82,10 @@ class NoteCategoryRepository extends BaseRepository<NoteCategory>
     await db.delete(id);
     return true;
   }
+
+  @override
+  Future<void> saveAll(Iterable<NoteCategory> categories) =>
+      db.putAll({for (final category in categories) category.id: category});
 
   @override
   Future<NoteCategory?> edit(NoteCategory category) async {

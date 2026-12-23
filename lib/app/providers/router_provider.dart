@@ -12,6 +12,7 @@ import 'package:note_keeper/features/home/notes_page.dart';
 import 'package:note_keeper/features/login/login_page.dart';
 import 'package:note_keeper/features/registration/registration_page.dart';
 import 'package:note_keeper/features/settings/settings_page.dart';
+import 'package:note_keeper/features/transfer/transfer_page.dart';
 
 
 final Map<String, bool> routesAuthList = {
@@ -21,6 +22,7 @@ final Map<String, bool> routesAuthList = {
   '/groups': true,
   '/notes': true,
   '/settings': true,
+  '/transfer': true,
 };
 
 /// define route for entire application
@@ -96,6 +98,7 @@ GoRouter routerProvider() {
             );
           }),
           GoRoute(path: '/settings', builder: (_, _) => SettingsPage()),
+          GoRoute(path: '/transfer', builder: (_, _) => const TransferPage()),
           GoRoute(
             path: '/login',
             builder: (_, _) =>  LoginPage(),

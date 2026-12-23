@@ -10,6 +10,7 @@ import 'package:note_keeper/app/services/storage_service.dart';
 import 'package:note_keeper/app/theme/theme_controller.dart';
 import 'package:note_keeper/features/login/login_page.dart';
 import 'package:note_keeper/features/settings/settings_page.dart';
+import 'package:note_keeper/features/transfer/transfer_page.dart';
 import 'package:note_keeper/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:note_keeper/app/localization/locale_controller.dart';
@@ -27,7 +28,7 @@ class SignedOutAccount extends FakeAccountService {
 }
 
 void main() {
-  testWidgets('settings require a valid session', (tester) async {
+  testWidgets('settings and transfer require a valid session', (tester) async {
     SharedPreferences.setMockInitialValues({});
     locator.registerSingleton<IStorageService>(ThemeStorage());
     locator.registerSingleton<IAccountService>(SignedOutAccount());
@@ -48,6 +49,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SettingsPage), findsNothing);
+    expect(find.byType(LoginPage), findsOneWidget);
+
+    (app.routerConfig! as GoRouter).go('/transfer');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TransferPage), findsNothing);
     expect(find.byType(LoginPage), findsOneWidget);
   });
 }

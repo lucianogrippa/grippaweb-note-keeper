@@ -601,6 +601,30 @@ class _SettingsPageState extends State<SettingsPage> {
                     );
                   },
                 ),
+                const SizedBox(height: 12),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.l10n.transfer,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(context.l10n.transferHelp),
+                        const SizedBox(height: 12),
+                        FilledButton(
+                          onPressed: _backingUp
+                              ? null
+                              : () => context.go('/transfer'),
+                          child: Text(context.l10n.transferOpen),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   Text(
