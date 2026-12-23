@@ -39,8 +39,21 @@
       <p class="lead">Dalla prima registrazione al trasferimento delle note su un altro dispositivo.</p>
 
       <h2 id="installare">Installare l'app</h2>
-      <p>Quando sono disponibili, i pacchetti pronti si trovano nella pagina <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/releases">Releases</a> del progetto. Per Linux e Windows va copiata tutta la cartella, non solo l'eseguibile.</p>
-      <p>Se la pagina è vuota, l'app si può compilare dal codice: i passaggi sono nella <a href="guida-sviluppatore.html#avvio">guida sviluppatore</a>.</p>
+      <p>Quando sono disponibili, i pacchetti pronti si trovano nella pagina <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/releases">Releases</a> del progetto.</p>
+      <h3>Windows</h3>
+      <ol>
+        <li>Scarica il file <code>.zip</code> per Windows ed estrailo in una cartella.</li>
+        <li>Apri <code>note_keeper.exe</code>, senza spostarlo dagli altri file.</li>
+      </ol>
+      <p>Il pacchetto non è firmato, quindi Windows può mostrare un avviso. Prosegui solo se il file viene dalla pagina del progetto.</p>
+      <h3>Linux</h3>
+      <ol>
+        <li>Scarica il file <code>.tar.gz</code> per Linux ed estrailo. È compilato su Ubuntu 24.04 e può non avviarsi su sistemi più vecchi.</li>
+        <li>Avvia <code>note_keeper</code> dalla cartella estratta.</li>
+      </ol>
+      <p>Servono le librerie GTK 3 e libsecret e un portachiavi di sistema, come GNOME Keyring, dove l'app conserva la chiave del database.</p>
+      <h3>Se non ci sono pacchetti</h3>
+      <p>L'app si può compilare dal codice: i passaggi sono nella <a href="guida-sviluppatore.html#avvio">guida sviluppatore</a>.</p>
 
       <h2 id="registrazione">Primo avvio e registrazione</h2>
       <p>Al primo avvio l'app chiede di creare il profilo. Servono nome, cognome, email e due password diverse:</p>

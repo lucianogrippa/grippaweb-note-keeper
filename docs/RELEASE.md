@@ -125,6 +125,8 @@ Ogni piattaforma desktop va compilata sul proprio sistema operativo.
 
 Per Linux e Windows va distribuita tutta la cartella, non solo l'eseguibile.
 
+I pacchetti Linux e Windows si possono creare anche senza compilarli a mano: il workflow `Release` (`.github/workflows/release.yml`) parte quando si pubblica un tag, vedere [Pubblicare](#6-pubblicare).
+
 ### 4. Verificare la firma Android
 
 Sostituire `<versione>` con una versione presente in `~/Android/sdk/build-tools`:
@@ -158,8 +160,18 @@ Risultato atteso: `Success`. Poi controllare, usando solo dati di prova:
 ### 6. Pubblicare
 
 1. Portare le modifiche su `main` con una pull request e attendere che la `CI` termini senza errori.
-2. Su GitHub creare una nuova release da `main`, con un tag uguale alla versione, ad esempio `v1.0.1`.
-3. Allegare i pacchetti creati e verificati.
+2. Creare e pubblicare un tag uguale alla versione in `pubspec.yaml`, ad esempio `v1.0.1`:
+
+   ```bash
+   git switch main && git pull && git tag v1.0.1 && git push origin v1.0.1
+   ```
+
+3. Nella scheda `Actions` attendere la fine del workflow `Release`. Esegue i test, crea i pacchetti Linux e Windows e prepara una release in bozza con il file `SHA256SUMS.txt`, che serve a controllarli.
+4. Aprire la bozza nella pagina `Releases`, scaricare i pacchetti e provarli. La bozza non è visibile agli utenti.
+5. Allegare a mano gli altri pacchetti verificati, ad esempio quello Android firmato.
+6. Premere `Publish release`.
+
+I pacchetti Linux e Windows sono per computer a 64 bit (x64) e non sono firmati: Windows può mostrare un avviso di SmartScreen. Il pacchetto Linux è compilato su Ubuntu 24.04 e può non avviarsi su sistemi più vecchi.
 
 Non allegare mai la chiave, `key.properties`, database o backup.
 
