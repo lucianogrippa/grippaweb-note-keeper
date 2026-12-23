@@ -10,7 +10,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Runs on main are never cancelled: a later push without changes to the app
+  # would skip the builds of the previous one
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -21,10 +23,28 @@ jobs:
     name: Analyze and test
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      app_changed: ${{ steps.changes.outputs.app_changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The whole history, to compare with the previous push
+          fetch-depth: 0
+      - name: Check whether the app has changed
+        id: changes
+        if: github.event_name == 'push'
+        env:
+          PREVIOUS_COMMIT: ${{ github.event.before }}
+        run: |
+          # If the comparison is not possible, the app is considered changed
+          if git diff --quiet "$PREVIOUS_COMMIT" "$GITHUB_SHA" -- . \
+            ':(exclude)docs' ':(exclude)site' ':(exclude)tool' \
+            ':(exclude).claude' ':(exclude,glob)*.md'; then
+            echo "app_changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "app_changed=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -40,7 +60,11 @@ jobs:
   build:
     name: Build ${{ matrix.target }}
     needs: test
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || github.base_ref == 'main'
+    # Pull requests run only the tests. To try the builds before merging, start
+    # this workflow by hand on the branch
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.ref == 'refs/heads/main' && needs.test.outputs.app_changed == 'true')
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:

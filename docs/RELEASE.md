@@ -110,7 +110,9 @@ flutter test
 Expected result: `All tests passed!`
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the same checks at every push to `develop` and `main` and for every pull request.
-On `main`, for pull requests to `main` and when started by hand, it also tries the Android, Linux, macOS and Windows builds. These builds are only a check: they are not signed and are not published.
+After a push to `main` it also tries the Android, Linux, macOS and Windows builds, unless only the documentation, the site or the scripts in `tool` have changed. These builds are only a check: they are not signed and are not published.
+
+Pull requests do not run the builds. To try them before merging, open the `Actions` tab, choose the `CI` workflow, press `Run workflow` and select the branch.
 
 ### 3. Create the packages
 
@@ -159,7 +161,7 @@ Expected result: `Success`. Then check, using only test data:
 
 ### 6. Publish
 
-1. Bring the changes to `main` with a pull request and wait for the `CI` to end without errors.
+1. Bring the changes to `main` with a pull request. After the merge, wait for the `CI` on `main` to end without errors: only there it tries all the builds.
 2. Create and push a tag equal to the version in `pubspec.yaml`, for example `v1.0.1`:
 
    ```bash

@@ -160,7 +160,7 @@ flutter test test/notes_page_test.dart --plain-name 'group opens notes'</code></
         <li>Update the documentation after every change.</li>
         <li>Write commit messages in English, in the Conventional Commits format.</li>
       </ul>
-      <p>GitHub Actions runs analysis and tests at every push to <code>develop</code> and <code>main</code> and for every pull request. On <code>main</code> it also tries the builds of the four platforms.</p>
+      <p>GitHub Actions runs analysis and tests at every push to <code>develop</code> and <code>main</code> and for every pull request. On <code>main</code> it also tries the builds of the four platforms, if the app has changed.</p>
       <p>Signing and releasing are described in <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/docs/RELEASE.md">RELEASE.md</a>, the features of the app in the <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/docs/README.md">specification</a>, the use cases step by step in the <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/docs/SEQUENCE_DIAGRAMS.md">sequence diagrams</a>.</p>
       <h3>Update this site</h3>
       <p>The pages are HTML files: Italian in <code>site</code>, English in <code>site/en</code>. Update both languages together. The first command recreates the screenshots with invented data, the second prepares the site in <code>build/site</code>:</p>
