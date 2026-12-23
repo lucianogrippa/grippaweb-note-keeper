@@ -80,6 +80,36 @@ git check-ignore -v android/key.properties
 4. Open `Settings`, then `Pages`, and choose `GitHub Actions` as `Source`. The `Pages` workflow needs it to publish the site, at every push to `main` that changes it.
 5. If the `Pages` workflow had already failed, run it again from the `Actions` tab. Then check that https://lucianogrippa.github.io/grippaweb-note-keeper/ opens.
 
+### 4. Configure signing on GitHub
+
+The `Release` workflow signs the Android package with the key of step 1. The key is stored in the encrypted secrets of an environment that only the tags `v*` can use.
+
+> **Important:** whoever controls the GitHub account can use the key. Turn on two-factor authentication.
+
+1. On GitHub open `Settings`, then `Environments`, press `New environment` and name it `release`.
+2. Select `Required reviewers`, add your own account and leave `Prevent self-review` off. Save the protection rules.
+3. In `Deployment branches and tags` choose `Selected branches and tags` and add a rule of type **tag** with the pattern `v*`.
+4. Convert the key to text, in a file that only you can read:
+
+   ```bash
+   (umask 077 && base64 -w0 ~/note-keeper.jks > ~/note-keeper.b64)
+   ```
+
+5. In `Environment secrets` add these two secrets:
+
+   | Name | Value |
+   | --- | --- |
+   | `ANDROID_KEYSTORE_BASE64` | The whole content of `~/note-keeper.b64` |
+   | `ANDROID_KEYSTORE_PASSWORD` | The password of the key, exactly as typed: here `\` is not doubled |
+
+6. Delete the temporary file:
+
+   ```bash
+   rm ~/note-keeper.b64
+   ```
+
+Check: the `release` environment lists both secrets, the reviewer and the tag rule. Add them to the environment, not to the secrets of the repository, which every workflow can read.
+
 ## Releasing a version
 
 ### 1. Update the version
@@ -127,7 +157,7 @@ Each desktop platform must be built on its own operating system.
 
 For Linux and Windows, distribute the whole folder, not only the executable.
 
-The Linux and Windows packages do not have to be built by hand: the `Release` workflow (`.github/workflows/release.yml`) creates them when a tag is pushed, see [Publish](#6-publish).
+The Linux, Windows and Android packages do not have to be built by hand: the `Release` workflow (`.github/workflows/release.yml`) creates them when a tag is pushed, see [Publish](#6-publish).
 
 ### 4. Check the Android signature
 
@@ -168,9 +198,9 @@ Expected result: `Success`. Then check, using only test data:
    git switch main && git pull && git tag v1.0.1 && git push origin v1.0.1
    ```
 
-3. In the `Actions` tab wait for the `Release` workflow to end. It runs the tests, creates the Linux and Windows packages and prepares a draft release with the file `SHA256SUMS.txt`, used to check them.
-4. Open the draft in the `Releases` page, download the packages and try them. Users cannot see the draft.
-5. On your own computer, create the signed Android package from the same tag and attach it to the draft with the name `note-keeper-v<version>-android.apk`. Also attach its checksum, created with `sha256sum`: `SHA256SUMS.txt` covers only the Linux and Windows packages.
+3. In the `Actions` tab open the `Release` workflow. It runs the tests and creates the Linux, Windows and Android packages.
+4. When the workflow waits for a review, check that the tag is the one just created, press `Review deployments`, select `release` and approve. The workflow signs the Android package and prepares a draft release with the file `SHA256SUMS.txt`, used to check all the packages. If the key is not the one of the previous versions, it stops.
+5. Open the draft in the `Releases` page, download the packages and try them. Users cannot see the draft.
 6. Write the release notes in English, then press `Publish release`.
 
 The Linux and Windows packages are for 64-bit computers (x64) and are not signed: Windows may show a SmartScreen warning. The Linux package is built on Ubuntu 24.04 and may not start on older systems.
@@ -207,6 +237,7 @@ Android may prevent the new installation from reading files created by the previ
 | `Missing '...' in key.properties` | An entry is missing in the file | Add the entry shown |
 | `Keystore file ... not found` | Wrong path in `storeFile` | Use the correct absolute path |
 | `keystore password was incorrect` | Wrong password, or `\` not doubled | Correct `storePassword` and `keyPassword` |
+| `The signing secrets are missing` in the `Release` workflow | Secrets missing, or not in the `release` environment | Follow [Configure signing on GitHub](#4-configure-signing-on-github) |
 | `INSTALL_PARSE_FAILED_NO_CERTIFICATES` | Unsigned package | Create `android/key.properties` and build again |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | App installed with another signature | Follow [Moving from the debug signature](#moving-from-the-debug-signature) |
 | `INSTALL_FAILED_VERSION_DOWNGRADE` | Number after the `+` too low | Increase it in `pubspec.yaml` and build again |

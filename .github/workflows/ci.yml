@@ -71,7 +71,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Not signed: the signing key never leaves the developer's computer
+          # Not signed: only the Release workflow has access to the signing key
           - { target: apk, os: ubuntu-latest }
           - { target: linux, os: ubuntu-latest }
           - { target: macos, os: macos-latest }
