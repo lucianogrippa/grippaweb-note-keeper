@@ -47,15 +47,23 @@ Ogni backup contiene il database, la chiave del database e il salt. La chiave è
 Il ripristino funziona anche su un altro dispositivo: sostituisce tutti i dati, profilo compreso. Se il profilo ripristinato ha un'email o una password diversa, l'app chiede di nuovo il login.
 I backup creati dalle versioni precedenti non contengono il salt: si possono ripristinare solo sul dispositivo di origine.
 
-L'utente può inviare categorie, gruppi e note a un altro dispositivo con un file criptato. La funzione è nei settings, alla voce "Trasferimento tra dispositivi". A differenza del ripristino di un backup, l'importazione aggiunge e aggiorna i dati senza sostituire quelli già presenti.
+L'utente può inviare categorie, gruppi e note a un altro dispositivo con un file criptato o via Wi-Fi. La funzione è nei settings, alla voce "Trasferimento tra dispositivi". A differenza del ripristino di un backup, l'importazione aggiunge e aggiorna i dati senza sostituire quelli già presenti.
 
-Per esportare:
+Per esportare su file:
 - l'utente seleziona una o più categorie, gruppi o note, inserisce la password attuale e sceglie una cartella;
 - l'app crea un file `.nktransfer` e mostra il codice per aprirlo. Il codice è casuale, viene mostrato una sola volta e non va inviato insieme al file;
 - una nota viene sempre esportata con il nome del suo gruppo e della sua categoria.
 
+Per inviare via Wi-Fi, con i due dispositivi sulla stessa rete:
+- chi invia seleziona gli elementi, sceglie "Invia via Wi-Fi" e inserisce la password attuale. L'app mostra un indirizzo e un codice;
+- chi riceve sceglie "Ricevi via Wi-Fi" e inserisce indirizzo e codice;
+- i dati sono disponibili finché la finestra di chi invia è aperta, per un massimo di 10 minuti.
+
+I dati passano direttamente tra i due dispositivi, già criptati come nel file, senza server esterni. L'app accetta solo indirizzi della rete locale.
+Chi invia riceve la connessione sulla porta TCP 47821 (se è occupata, l'app ne usa un'altra e la mostra nell'indirizzo). Se un firewall la blocca, bisogna aprirla sul dispositivo che invia. Alcune reti, come quelle per gli ospiti, non permettono ai dispositivi di comunicare tra loro: in questo caso si usa il file.
+
 Per importare:
-- l'utente sceglie il file e inserisce il codice;
+- l'utente sceglie il file e inserisce il codice, oppure riceve i dati via Wi-Fi;
 - l'app mostra un'anteprima e salva i dati solo dopo la conferma;
 - i dati vengono collegati al profilo del dispositivo e le note criptate vengono criptate di nuovo con la sua chiave. I due profili possono essere diversi.
 
@@ -65,7 +73,7 @@ Regole dell'importazione:
 - una nota nuova con un titolo già usato nel gruppo viene rinominata, ad esempio "PIN (2)";
 - le eliminazioni non vengono trasferite: è un invio, non una sincronizzazione.
 
-Il file è criptato con AES-GCM. La chiave è derivata dal codice con Argon2id e un salt casuale salvato nel file.
+Il contenuto è criptato con AES-GCM. La chiave è derivata dal codice con Argon2id e un salt casuale salvato insieme ai dati.
 
 L'applicazione è multilingue. Le lingue disponibili sono italiano e inglese.
 L'utente sceglie la lingua dai settings e la modifica è immediata. Di default l'app usa la lingua principale del dispositivo. Se questa non è disponibile, usa l'inglese.

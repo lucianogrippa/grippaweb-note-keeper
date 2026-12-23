@@ -1133,7 +1133,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferHelp.
   ///
   /// In en, this message translates to:
-  /// **'Send categories, groups and notes to another device with an encrypted file.'**
+  /// **'Send categories, groups and notes to another device with an encrypted file or via Wi-Fi.'**
   String get transferHelp;
 
   /// No description provided for @transferOpen.
@@ -1157,7 +1157,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportHelp.
   ///
   /// In en, this message translates to:
-  /// **'Choose what to export, then the folder where the file is saved.'**
+  /// **'Choose what to send, then save it to an encrypted file or send it via Wi-Fi.'**
   String get exportHelp;
 
   /// No description provided for @exportPasswordMessage.
@@ -1241,7 +1241,7 @@ abstract class AppLocalizations {
   /// No description provided for @importHelp.
   ///
   /// In en, this message translates to:
-  /// **'Choose a file created by the export on another device. You can check the changes before saving them.'**
+  /// **'Choose a file created on another device, or receive the data via Wi-Fi. You can check the changes before saving them.'**
   String get importHelp;
 
   /// No description provided for @importChooseFile.
@@ -1355,8 +1355,92 @@ abstract class AppLocalizations {
   /// No description provided for @importCodeInvalid.
   ///
   /// In en, this message translates to:
-  /// **'The code is wrong or the file is damaged'**
+  /// **'The code is wrong or the data is damaged'**
   String get importCodeInvalid;
+
+  /// No description provided for @exportToFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to file'**
+  String get exportToFile;
+
+  /// No description provided for @networkSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send via Wi-Fi'**
+  String get networkSend;
+
+  /// No description provided for @networkReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive via Wi-Fi'**
+  String get networkReceive;
+
+  /// No description provided for @networkSendHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'On the other device, connected to the same network, open this page and choose \"Receive via Wi-Fi\". Then enter these values. Keep this window open.'**
+  String get networkSendHelp;
+
+  /// No description provided for @networkReceiveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the address and the code shown on the other device.'**
+  String get networkReceiveHelp;
+
+  /// No description provided for @networkAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get networkAddress;
+
+  /// No description provided for @networkManyAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'If the first address does not work, try the next one.'**
+  String get networkManyAddresses;
+
+  /// No description provided for @networkFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get networkFieldRequired;
+
+  /// No description provided for @networkWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the other device...'**
+  String get networkWaiting;
+
+  /// No description provided for @networkDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Data sent. Complete the import on the other device, then close this window.'**
+  String get networkDelivered;
+
+  /// No description provided for @networkExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is up: close this window and send the data again.'**
+  String get networkExpired;
+
+  /// No description provided for @networkUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No local network found. Connect the device to the Wi-Fi and try again.'**
+  String get networkUnavailable;
+
+  /// No description provided for @networkAddressInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The address is not valid. Copy it exactly as shown on the other device.'**
+  String get networkAddressInvalid;
+
+  /// No description provided for @networkUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The other device does not answer. Check that both are on the same network, that the window on the other device is open and that no firewall blocks the connection.'**
+  String get networkUnreachable;
 }
 
 class _AppLocalizationsDelegate

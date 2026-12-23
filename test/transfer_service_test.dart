@@ -1,3 +1,7 @@
+// Every transfer derives two keys with Argon2, slow on purpose
+@Timeout(Duration(minutes: 2))
+library;
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';

@@ -9,15 +9,18 @@ import 'package:note_keeper/app/domain/auth_state.dart';
 import 'package:note_keeper/app/domain/transfer.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/app/services/account_service.dart';
+import 'package:note_keeper/app/services/network_transfer_service.dart';
 import 'package:note_keeper/app/services/transfer_codec.dart';
 import 'package:note_keeper/app/services/transfer_service.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
 import 'package:note_keeper/features/settings/password_dialog.dart';
+import 'package:note_keeper/features/transfer/network_dialogs.dart';
 import 'package:note_keeper/features/transfer/transfer_dialogs.dart';
 import 'package:note_keeper/features/transfer/transfer_selector.dart';
 import 'package:note_keeper/l10n/l10n.dart';
 
-/// Exports and imports categories, groups and notes with an encrypted file.
+/// Exports and imports categories, groups and notes with an encrypted file
+/// or through the local network.
 class TransferPage extends StatefulWidget {
   const TransferPage({super.key});
 
@@ -26,14 +29,15 @@ class TransferPage extends StatefulWidget {
 }
 
 class _TransferPageState extends State<TransferPage> {
-  /// A file with only texts is much smaller: avoids loading a wrong one
-  static const _maxFileSize = 64 * 1024 * 1024;
-
   final _transferService = locator<ITransferService>();
+  final _networkService = locator<INetworkTransferService>();
   final _accountService = locator<IAccountService>();
   List<TransferCategory> _items = [];
   Set<String> _selected = {};
   bool _busy = true;
+
+  /// Kept to correct a typing error without writing everything again
+  NetworkSource? _lastSource;
   String? _error;
 
   @override
@@ -83,11 +87,15 @@ class _TransferPageState extends State<TransferPage> {
     });
   }
 
-  Future<void> _export() async {
+  /// Asks for the password, then runs [export] on the selected items.
+  Future<void> _export(
+    String title,
+    Future<void> Function(List<TransferCategory> items) export,
+  ) async {
     final password = await showDialog<String>(
       context: context,
       builder: (context) => PasswordDialog(
-        title: context.l10n.exportItems,
+        title: title,
         message: context.l10n.exportPasswordMessage,
         passwordLabel: context.l10n.currentPassword,
         confirmLabel: context.l10n.importContinue,
@@ -96,32 +104,38 @@ class _TransferPageState extends State<TransferPage> {
     if (password == null || !mounted) return;
     final l10n = context.l10n;
 
-    TransferExport? result;
     await _run(
       () async {
         await _requireUserId();
         if (!await _accountService.verifyCurrentPassword(password)) {
           throw LocalizedException(l10n.invalidPassword);
         }
-        final directory = await getDirectoryPath(
-          confirmButtonText: l10n.select,
-        );
-        if (directory == null) return;
-        result = await _transferService.exportItems(
+        await export(
           _items.map((item) => item.select(_selected)).nonNulls.toList(),
-          directory: directory,
         );
       },
       (l10n, error) => switch (error) {
         UnreadableNoteException(:final title) => l10n.exportNoteUnreadable(
           title,
         ),
+        NoLocalNetworkException() => l10n.networkUnavailable,
+        SocketException() => l10n.networkUnavailable,
         // Android cannot give a path for every folder, such as cloud ones
         FileSystemException() ||
         PlatformException() => l10n.exportLocationUnavailable,
         _ => l10n.exportFailed,
       },
     );
+  }
+
+  Future<void> _exportToFile() async {
+    final l10n = context.l10n;
+    TransferExport? result;
+    await _export(l10n.exportToFile, (items) async {
+      final directory = await getDirectoryPath(confirmButtonText: l10n.select);
+      if (directory == null) return;
+      result = await _transferService.exportItems(items, directory: directory);
+    });
     final completed = result;
     if (completed == null || !mounted) return;
     await showDialog<void>(
@@ -130,6 +144,28 @@ class _TransferPageState extends State<TransferPage> {
       barrierDismissible: false,
       builder: (context) => ExportCompletedDialog(result: completed),
     );
+  }
+
+  Future<void> _sendToNetwork() async {
+    NetworkShare? started;
+    String? code;
+    await _export(context.l10n.networkSend, (items) async {
+      final transfer = await _transferService.encryptItems(items);
+      code = transfer.code;
+      started = await _networkService.share(transfer.content);
+    });
+    final share = started;
+    if (share == null) return;
+    try {
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => NetworkShareDialog(share: share, code: code!),
+      );
+    } finally {
+      await share.close();
+    }
   }
 
   Future<XFile?> _chooseFile() => openFile(
@@ -149,15 +185,17 @@ class _TransferPageState extends State<TransferPage> {
         InvalidTransferFileException() => l10n.importFileInvalid,
         UnsupportedTransferVersionException() => l10n.importFileUnsupported,
         InvalidTransferCodeException() => l10n.importCodeInvalid,
+        InvalidDeviceAddressException() => l10n.networkAddressInvalid,
+        DeviceUnreachableException() => l10n.networkUnreachable,
         _ => l10n.importFailed,
       };
 
-  Future<void> _import() async {
+  Future<void> _importFromFile() async {
     Uint8List? content;
     await _run(() async {
       final file = await _chooseFile();
       if (file == null) return;
-      if (await file.length() > _maxFileSize) {
+      if (await file.length() > TransferCodec.maxFileSize) {
         throw const InvalidTransferFileException();
       }
       content = await file.readAsBytes();
@@ -175,7 +213,29 @@ class _TransferPageState extends State<TransferPage> {
       ),
     );
     if (code == null || !mounted) return;
+    await _import(bytes, code);
+  }
 
+  Future<void> _receiveFromNetwork() async {
+    final source = await showDialog<NetworkSource>(
+      context: context,
+      builder: (context) => NetworkReceiveDialog(initial: _lastSource),
+    );
+    if (source == null || !mounted) return;
+    _lastSource = source;
+
+    Uint8List? content;
+    await _run(() async {
+      await _requireUserId();
+      content = await _networkService.receive(source.address);
+    }, _describeImportError);
+    final bytes = content;
+    if (bytes == null || !mounted) return;
+    await _import(bytes, source.code);
+  }
+
+  /// Opens the content, then saves it if the user accepts the preview.
+  Future<void> _import(Uint8List bytes, String code) async {
     ImportPlan? prepared;
     await _run(() async {
       prepared = await _transferService.prepareImport(
@@ -246,13 +306,21 @@ class _TransferPageState extends State<TransferPage> {
                   ),
                 const SizedBox(height: 12),
                 _card(l10n.importItems, l10n.importHelp, [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: FilledButton.icon(
-                      onPressed: _busy ? null : _import,
-                      icon: const Icon(Icons.file_open_outlined),
-                      label: Text(l10n.importChooseFile),
-                    ),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: _busy ? null : _importFromFile,
+                        icon: const Icon(Icons.file_open_outlined),
+                        label: Text(l10n.importChooseFile),
+                      ),
+                      FilledButton.icon(
+                        onPressed: _busy ? null : _receiveFromNetwork,
+                        icon: const Icon(Icons.wifi),
+                        label: Text(l10n.networkReceive),
+                      ),
+                    ],
                   ),
                 ]),
                 const SizedBox(height: 12),
@@ -283,9 +351,18 @@ class _TransferPageState extends State<TransferPage> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       FilledButton.icon(
-                        onPressed: _busy || _selected.isEmpty ? null : _export,
-                        icon: const Icon(Icons.lock_outline),
-                        label: Text(l10n.exportItems),
+                        onPressed: _busy || _selected.isEmpty
+                            ? null
+                            : _exportToFile,
+                        icon: const Icon(Icons.save_outlined),
+                        label: Text(l10n.exportToFile),
+                      ),
+                      FilledButton.icon(
+                        onPressed: _busy || _selected.isEmpty
+                            ? null
+                            : _sendToNetwork,
+                        icon: const Icon(Icons.wifi),
+                        label: Text(l10n.networkSend),
                       ),
                       Text(l10n.exportSelected(_selected.length)),
                     ],

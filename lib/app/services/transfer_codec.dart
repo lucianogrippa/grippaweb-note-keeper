@@ -30,6 +30,9 @@ class TransferCodec {
   static const _format = 'note-keeper-transfer';
   static const _version = 1;
 
+  /// Transfers only contain texts: a bigger one is certainly not valid
+  static const maxFileSize = 64 * 1024 * 1024;
+
   /// 32 symbols, without the ones that look alike: I, L, O and U
   static const _codeAlphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   static const _codeGroups = 5;

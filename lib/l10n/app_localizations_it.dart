@@ -608,7 +608,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get transferHelp =>
-      'Invia categorie, gruppi e note a un altro dispositivo con un file criptato.';
+      'Invia categorie, gruppi e note a un altro dispositivo con un file criptato o via Wi-Fi.';
 
   @override
   String get transferOpen => 'Esporta o importa';
@@ -622,7 +622,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get exportHelp =>
-      'Scegli cosa esportare, poi la cartella in cui salvare il file.';
+      'Scegli cosa inviare, poi salvalo in un file criptato o invialo via Wi-Fi.';
 
   @override
   String get exportPasswordMessage =>
@@ -681,7 +681,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get importHelp =>
-      'Scegli un file creato con l\'esportazione su un altro dispositivo. Puoi controllare le modifiche prima di salvarle.';
+      'Scegli un file creato su un altro dispositivo o ricevi i dati via Wi-Fi. Puoi controllare le modifiche prima di salvarle.';
 
   @override
   String get importChooseFile => 'Scegli file';
@@ -774,5 +774,56 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il file è stato creato da una versione più recente. Aggiorna l\'applicazione.';
 
   @override
-  String get importCodeInvalid => 'Il codice è errato o il file è danneggiato';
+  String get importCodeInvalid =>
+      'Il codice è errato o i dati sono danneggiati';
+
+  @override
+  String get exportToFile => 'Salva su file';
+
+  @override
+  String get networkSend => 'Invia via Wi-Fi';
+
+  @override
+  String get networkReceive => 'Ricevi via Wi-Fi';
+
+  @override
+  String get networkSendHelp =>
+      'Sull\'altro dispositivo, collegato alla stessa rete, apri questa pagina e scegli \"Ricevi via Wi-Fi\". Poi inserisci questi valori. Tieni aperta questa finestra.';
+
+  @override
+  String get networkReceiveHelp =>
+      'Inserisci l\'indirizzo e il codice mostrati sull\'altro dispositivo.';
+
+  @override
+  String get networkAddress => 'Indirizzo';
+
+  @override
+  String get networkManyAddresses =>
+      'Se il primo indirizzo non funziona, prova il successivo.';
+
+  @override
+  String get networkFieldRequired => 'Questo campo è obbligatorio';
+
+  @override
+  String get networkWaiting => 'In attesa dell\'altro dispositivo...';
+
+  @override
+  String get networkDelivered =>
+      'Dati inviati. Completa l\'importazione sull\'altro dispositivo, poi chiudi questa finestra.';
+
+  @override
+  String get networkExpired =>
+      'Tempo scaduto: chiudi questa finestra e ripeti l\'invio.';
+
+  @override
+  String get networkUnavailable =>
+      'Nessuna rete locale trovata. Collega il dispositivo al Wi-Fi e riprova.';
+
+  @override
+  String get networkAddressInvalid =>
+      'L\'indirizzo non è valido. Copialo come appare sull\'altro dispositivo.';
+
+  @override
+  String get networkUnreachable =>
+      'L\'altro dispositivo non risponde. Controlla che siano sulla stessa rete, che la finestra sull\'altro dispositivo sia aperta e che nessun firewall blocchi la connessione.';
 }

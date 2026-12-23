@@ -56,6 +56,14 @@ class TransferPackage {
   final List<TransferCategory> categories;
 }
 
+/// Encrypted content, ready to be sent, and the [code] that opens it.
+class EncryptedTransfer {
+  const EncryptedTransfer({required this.content, required this.code});
+
+  final String content;
+  final String code;
+}
+
 /// File created by an export. The [code] is not stored anywhere else.
 class TransferExport {
   const TransferExport({required this.path, required this.code});

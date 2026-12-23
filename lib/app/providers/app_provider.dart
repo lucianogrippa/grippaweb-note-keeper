@@ -9,6 +9,7 @@ import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/app/services/backup_service.dart';
 import 'package:note_keeper/app/services/database_service.dart';
+import 'package:note_keeper/app/services/network_transfer_service.dart';
 import 'package:note_keeper/app/services/registration_service.dart';
 import 'package:note_keeper/app/services/settings_service.dart';
 import 'package:note_keeper/app/services/storage_service.dart';
@@ -113,6 +114,8 @@ Future<void> openRepositories() async {
 }
 
 void registerServices() {
+  locator.registerSingleton<INetworkTransferService>(NetworkTransferService());
+
   locator.registerSingletonWithDependencies<IBackupService>(
     () => BackupService(
       storageService: locator<IStorageService>(),

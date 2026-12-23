@@ -1,6 +1,5 @@
-import 'dart:typed_data';
-
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:note_keeper/app/domain/categories.dart';
@@ -9,6 +8,7 @@ import 'package:note_keeper/app/domain/notes.dart';
 import 'package:note_keeper/app/domain/transfer.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/app/services/account_service.dart';
+import 'package:note_keeper/app/services/network_transfer_service.dart';
 import 'package:note_keeper/app/services/transfer_codec.dart';
 import 'package:note_keeper/app/services/transfer_service.dart';
 import 'package:note_keeper/app/theme/theme_controller.dart';
@@ -64,6 +64,12 @@ class FakeTransfers implements ITransferService {
   ];
 
   @override
+  Future<EncryptedTransfer> encryptItems(List<TransferCategory> items) async {
+    exported = items;
+    return const EncryptedTransfer(content: 'encrypted', code: 'AAAA-BBBB');
+  }
+
+  @override
   Future<TransferExport> exportItems(
     List<TransferCategory> items, {
     required String directory,
@@ -105,7 +111,40 @@ class FakeTransfers implements ITransferService {
   Future<void> applyImport(ImportPlan plan) async => imported++;
 }
 
+class FakeShare implements NetworkShare {
+  bool closed = false;
+
+  @override
+  final addresses = ['192.168.1.20', '10.0.0.5'];
+
+  @override
+  final ValueNotifier<ShareStatus> status = ValueNotifier(ShareStatus.waiting);
+
+  @override
+  Future<void> close() async => closed = true;
+}
+
+class FakeNetwork implements INetworkTransferService {
+  final current = FakeShare();
+  bool connected = true;
+  String? shared;
+
+  @override
+  Future<NetworkShare> share(String encryptedContent) async {
+    if (!connected) throw const NoLocalNetworkException();
+    shared = encryptedContent;
+    return current;
+  }
+
+  @override
+  Future<Uint8List> receive(String address) async =>
+      address == '192.168.1.20'
+      ? Uint8List(3)
+      : throw const DeviceUnreachableException();
+}
+
 void main() {
+  late FakeNetwork network;
   late FakeTransfers transfers;
   late TransferFileSelector files;
 
@@ -113,6 +152,8 @@ void main() {
     transfers = FakeTransfers();
     files = TransferFileSelector();
     FileSelectorPlatform.instance = files;
+    network = FakeNetwork();
+    locator.registerSingleton<INetworkTransferService>(network);
     locator.registerSingleton<ITransferService>(transfers);
     locator.registerSingleton<IAccountService>(PasswordAccount());
   });
@@ -154,7 +195,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder exportButton() => find.widgetWithText(FilledButton, 'Export');
+  Finder exportButton() => find.widgetWithText(FilledButton, 'Save to file');
 
   testWidgets('exports only the selected items', (tester) async {
     files.selected = '/folder';
@@ -213,7 +254,7 @@ void main() {
     await chooseFile();
     await confirm(tester, 'wrong');
     expect(
-      find.text('The code is wrong or the file is damaged'),
+      find.text('The code is wrong or the data is damaged'),
       findsOneWidget,
     );
 
@@ -240,6 +281,81 @@ void main() {
     await tester.pumpAndSettle();
     expect(transfers.imported, 1);
     expect(find.text('Import completed'), findsOneWidget);
+  });
+
+  testWidgets('sends via Wi-Fi only while the dialog is open', (tester) async {
+    await openPage(tester);
+    await tester.tap(checkbox('Work'));
+    await tester.pumpAndSettle();
+    final send = find.widgetWithText(FilledButton, 'Send via Wi-Fi');
+
+    network.connected = false;
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    await confirm(tester, 'Password1!');
+    expect(find.textContaining('No local network found'), findsOneWidget);
+
+    network.connected = true;
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Password1!');
+    await tester.tap(find.text('Continue'));
+    // The progress bar never settles while waiting
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(network.shared, 'encrypted');
+    expect(find.text('192.168.1.20'), findsOneWidget);
+    expect(find.text('AAAA-BBBB'), findsOneWidget);
+    expect(find.text('Waiting for the other device...'), findsOneWidget);
+    expect(network.current.closed, isFalse);
+
+    network.current.status.value = ShareStatus.delivered;
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Data sent.'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(network.current.closed, isTrue);
+  });
+
+  testWidgets('receives via Wi-Fi and keeps the typed values', (tester) async {
+    await openPage(tester);
+    Future<void> receive(String address) async {
+      await tester.tap(find.text('Receive via Wi-Fi'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Address'),
+        address,
+      );
+    }
+
+    await receive('192.168.1.99');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('This field is required'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Code'),
+      'AAAA-BBBB',
+    );
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('The other device does not answer'),
+      findsOneWidget,
+    );
+
+    await receive('192.168.1.20');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Import preview'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, 'Import'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(transfers.imported, 1);
   });
 
   testWidgets('fits a phone screen in Italian', (tester) async {

@@ -346,11 +346,11 @@
   "backupAutomatic": "Automatic",
   "backupManual": "Manual",
   "transfer": "Transfer between devices",
-  "transferHelp": "Send categories, groups and notes to another device with an encrypted file.",
+  "transferHelp": "Send categories, groups and notes to another device with an encrypted file or via Wi-Fi.",
   "transferOpen": "Export or import",
   "transferLoadFailed": "Could not load the items to export",
   "exportItems": "Export",
-  "exportHelp": "Choose what to export, then the folder where the file is saved.",
+  "exportHelp": "Choose what to send, then save it to an encrypted file or send it via Wi-Fi.",
   "exportPasswordMessage": "Enter your current password to export the selected items.",
   "exportSelected": "{count, plural, =0{Nothing selected} =1{1 item selected} other{{count} items selected}}",
   "@exportSelected": {
@@ -385,7 +385,7 @@
     }
   },
   "importItems": "Import",
-  "importHelp": "Choose a file created by the export on another device. You can check the changes before saving them.",
+  "importHelp": "Choose a file created on another device, or receive the data via Wi-Fi. You can check the changes before saving them.",
   "importChooseFile": "Choose file",
   "importCodeMessage": "Enter the code shown when the file was created.",
   "importCode": "Code",
@@ -459,5 +459,19 @@
   "importIncomplete": "The import stopped before the end. Import the file again to complete it.",
   "importFileInvalid": "The file is not a valid export",
   "importFileUnsupported": "The file was created by a more recent version. Update the application.",
-  "importCodeInvalid": "The code is wrong or the file is damaged"
+  "importCodeInvalid": "The code is wrong or the data is damaged",
+  "exportToFile": "Save to file",
+  "networkSend": "Send via Wi-Fi",
+  "networkReceive": "Receive via Wi-Fi",
+  "networkSendHelp": "On the other device, connected to the same network, open this page and choose \"Receive via Wi-Fi\". Then enter these values. Keep this window open.",
+  "networkReceiveHelp": "Enter the address and the code shown on the other device.",
+  "networkAddress": "Address",
+  "networkManyAddresses": "If the first address does not work, try the next one.",
+  "networkFieldRequired": "This field is required",
+  "networkWaiting": "Waiting for the other device...",
+  "networkDelivered": "Data sent. Complete the import on the other device, then close this window.",
+  "networkExpired": "Time is up: close this window and send the data again.",
+  "networkUnavailable": "No local network found. Connect the device to the Wi-Fi and try again.",
+  "networkAddressInvalid": "The address is not valid. Copy it exactly as shown on the other device.",
+  "networkUnreachable": "The other device does not answer. Check that both are on the same network, that the window on the other device is open and that no firewall blocks the connection."
 }

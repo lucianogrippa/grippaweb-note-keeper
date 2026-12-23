@@ -60,6 +60,8 @@ Hive adapters are written by hand, so `../build-runner.sh` and `hive_ce_generato
 
 ### Transfer between devices
 
+`NetworkTransferService` moves the same encrypted content over plain HTTP in the local network: the sender runs the server while its dialog is open. Only pass it content from `TransferService.encryptItems`, and keep it limited to private addresses.
+
 `TransferService` exports selected items to a `.nktransfer` file and merges it on another device. `TransferCodec` handles the format and encryption (Argon2id key from a random code, UTC dates): increase its version when the format changes in an incompatible way. `ImportPlanner` decides what to add, replace, merge or rename without saving anything, so the page can show a preview first.
 
 Repositories' `saveAll` is only for imports: it keeps ids and dates and skips the usual validation. `NoteRepository.saveAll` expects plaintext and encrypts it with the local key.

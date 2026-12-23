@@ -19,18 +19,21 @@ class UnreadableNoteException implements Exception {
   final String title;
 }
 
-/// Sends categories, groups and notes to another device with an encrypted file.
+/// Exports categories, groups and notes for another device, and imports them.
 abstract class ITransferService {
   /// Everything the user can export. Encrypted contents are masked.
   Future<List<TransferCategory>> loadItems(String userId);
 
-  /// Writes [items] in a new file inside [directory].
+  /// Encrypts [items] with a new code.
+  Future<EncryptedTransfer> encryptItems(List<TransferCategory> items);
+
+  /// Writes [items] in a new encrypted file inside [directory].
   Future<TransferExport> exportItems(
     List<TransferCategory> items, {
     required String directory,
   });
 
-  /// Opens the file and compares it with the local data, without saving.
+  /// Opens the encrypted content and compares it with the local data, without saving.
   Future<ImportPlan> prepareImport(
     Uint8List file, {
     required String code,
@@ -70,13 +73,9 @@ class TransferService implements ITransferService {
   ];
 
   @override
-  Future<TransferExport> exportItems(
-    List<TransferCategory> items, {
-    required String directory,
-  }) async {
-    final now = DateTime.now();
+  Future<EncryptedTransfer> encryptItems(List<TransferCategory> items) async {
     final package = TransferPackage(
-      exportedAt: now,
+      exportedAt: DateTime.now(),
       categories: [
         for (final item in items)
           TransferCategory(
@@ -94,14 +93,24 @@ class TransferService implements ITransferService {
       ],
     );
     final code = TransferCodec.generateCode();
-    final content = await _encode(package, code);
+    return EncryptedTransfer(
+      content: await _encode(package, code),
+      code: code,
+    );
+  }
 
-    final timestamp = DateFormat('yyyyMMdd_HHmmss').format(now);
+  @override
+  Future<TransferExport> exportItems(
+    List<TransferCategory> items, {
+    required String directory,
+  }) async {
+    final transfer = await encryptItems(items);
+    final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
     final file = File(
       path.join(directory, 'note-keeper_$timestamp.$fileExtension'),
     );
-    await file.writeAsString(content, flush: true);
-    return TransferExport(path: file.path, code: code);
+    await file.writeAsString(transfer.content, flush: true);
+    return TransferExport(path: file.path, code: transfer.code);
   }
 
   Future<Notes> _readable(Notes note) async {
