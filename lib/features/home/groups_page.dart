@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:note_keeper/app/domain/auth_state.dart';
 import 'package:note_keeper/app/domain/categories.dart';
 import 'package:note_keeper/app/domain/groups.dart';
@@ -10,7 +9,9 @@ import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
 import 'package:note_keeper/features/home/note_search.dart';
+import 'package:note_keeper/features/widgets/modified_date_text.dart';
 import 'package:note_keeper/features/widgets/responsive_grid.dart';
+import 'package:note_keeper/l10n/l10n.dart';
 
 class GroupsPage extends StatefulWidget {
   final String categoryId;
@@ -81,10 +82,10 @@ class _GroupsPageState extends State<GroupsPage> {
           ? await _groupsNotifier.addGroup(edited)
           : await _groupsNotifier.updateGroup(edited);
       if (result == null && mounted) {
-        _showError('Failed to save group.');
+        _showError(context.l10n.groupNotSaved);
       }
     } catch (error) {
-      if (mounted) _showError('Failed to save group: $error');
+      if (mounted) _showError(context.l10n.groupSaveFailed(error));
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -94,18 +95,18 @@ class _GroupsPageState extends State<GroupsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Group'),
-        content: const Text(
-          'Are you sure you want to delete this group? Groups containing notes cannot be deleted.',
+        title: Text(context.l10n.deleteGroupTitle),
+        content: Text(
+          context.l10n.deleteGroupMessage,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -115,12 +116,12 @@ class _GroupsPageState extends State<GroupsPage> {
     setState(() => _isSaving = true);
     try {
       if (await _notesRepository.hasNotes(group.id)) {
-        if (mounted) _showError('Cannot delete a group containing notes.');
+        if (mounted) _showError(context.l10n.groupHasNotes);
       } else if (!await _groupsNotifier.deleteGroup(group)) {
-        if (mounted) _showError('Failed to delete group.');
+        if (mounted) _showError(context.l10n.groupNotDeleted);
       }
     } catch (error) {
-      if (mounted) _showError('Failed to delete group: $error');
+      if (mounted) _showError(context.l10n.groupDeleteFailed(error));
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -147,7 +148,7 @@ class _GroupsPageState extends State<GroupsPage> {
             return HomeScaffold(
               title: Text(
                 category == null
-                    ? 'Groups'
+                    ? context.l10n.groups
                     : '${category.name} (${allGroups.length})',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -157,7 +158,7 @@ class _GroupsPageState extends State<GroupsPage> {
                 NoteSearchButton(categoryId: widget.categoryId, enabled: ready),
                 IconButton(
                   onPressed: !ready || _isSaving ? null : () => _editGroup(),
-                  tooltip: 'Add group',
+                  tooltip: context.l10n.addGroup,
                   icon: const Icon(Icons.add),
                 ),
               ],
@@ -165,12 +166,12 @@ class _GroupsPageState extends State<GroupsPage> {
                   ? const Center(child: CircularProgressIndicator())
                   : snapshot.hasError
                   ? Center(
-                      child: Text('Failed to load groups: ${snapshot.error}'),
+                      child: Text(context.l10n.groupsLoadFailed(snapshot.error!)),
                     )
                   : category == null
-                  ? const Center(child: Text('Category not found.'))
+                  ? Center(child: Text(context.l10n.categoryNotFound))
                   : groups.isEmpty
-                  ? const Center(child: Text('Use add button to add groups.'))
+                  ? Center(child: Text(context.l10n.emptyGroups))
                   : ResponsiveGrid(
                       itemHeight: 136,
                       scaledTextLines: 2,
@@ -199,11 +200,7 @@ class _GroupsPageState extends State<GroupsPage> {
                                           padding: const EdgeInsets.only(
                                             left: 16,
                                           ),
-                                          child: Text(
-                                            'Create at: ${DateFormat.yMMMMEEEEd().format(group.createdAt)}',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
+                                          child: ModifiedDateText(group.updatedAt),
                                         ),
                                       ),
                                       IconButton(
@@ -211,14 +208,14 @@ class _GroupsPageState extends State<GroupsPage> {
                                             ? null
                                             : () => _editGroup(group),
                                         icon: const Icon(Icons.edit),
-                                        tooltip: 'Edit group',
+                                        tooltip: context.l10n.editGroup,
                                       ),
                                       IconButton(
                                         onPressed: _isSaving
                                             ? null
                                             : () => _deleteGroup(group),
                                         icon: const Icon(Icons.delete),
-                                        tooltip: 'Delete group',
+                                        tooltip: context.l10n.deleteGroup,
                                       ),
                                     ],
                                   ),
@@ -261,7 +258,7 @@ class _GroupDialogState extends State<_GroupDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.group == null ? 'New Group' : 'Edit Group'),
+      title: Text(widget.group == null ? context.l10n.newGroup : context.l10n.editGroupTitle),
       content: SizedBox(
         width: 500,
         child: SingleChildScrollView(
@@ -270,9 +267,9 @@ class _GroupDialogState extends State<_GroupDialog> {
             child: TextFormField(
               controller: _nameController,
               autofocus: true,
-              decoration: const InputDecoration(labelText: 'Name'),
+              decoration: InputDecoration(labelText: context.l10n.name),
               validator: (value) => value == null || value.trim().isEmpty
-                  ? 'Group name cannot be empty'
+                  ? context.l10n.groupNameRequired
                   : null,
             ),
           ),
@@ -281,7 +278,7 @@ class _GroupDialogState extends State<_GroupDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         ElevatedButton(
           onPressed: () {
@@ -289,7 +286,7 @@ class _GroupDialogState extends State<_GroupDialog> {
               Navigator.pop(context, _nameController.text.trim());
             }
           },
-          child: const Text('Save'),
+          child: Text(context.l10n.save),
         ),
       ],
     );

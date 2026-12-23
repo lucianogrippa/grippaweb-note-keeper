@@ -21,6 +21,7 @@ import 'package:note_keeper/features/login/login_page.dart';
 import 'package:note_keeper/features/registration/registration_page.dart';
 import 'package:note_keeper/features/widgets/responsive_grid.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:note_keeper/l10n/l10n.dart';
 
 import 'groups_page_test.dart' show FakeAccountService;
 import 'note_search_test.dart' show SearchAuth, SearchCategories, SearchGroups;
@@ -116,6 +117,8 @@ void main() {
         ThemeControllerScope(
           controller: themeController,
           child: MaterialApp.router(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             routerConfig: router,
             theme: AppTheme.create(Brightness.light),
             darkTheme: AppTheme.create(Brightness.dark),
@@ -151,6 +154,45 @@ void main() {
     });
   }
 
+  testWidgets('Italian texts fit a small phone', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      ThemeControllerScope(
+        controller: themeController,
+        child: MaterialApp.router(
+          locale: const Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    for (final (path, dialogTitle) in [
+      ('/home', 'Nuova categoria'),
+      ('/groups/a', 'Nuovo gruppo'),
+      ('/notes/0', 'Nuova nota'),
+    ]) {
+      router.go(path);
+      await tester.pumpAndSettle(const Duration(milliseconds: 400));
+      expect(find.textContaining('Modificato:'), findsWidgets);
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpAndSettle();
+      expect(find.text(dialogTitle), findsOneWidget);
+      await tester.tap(find.text('Annulla'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: path);
+    }
+    for (final path in ['/login', '/registration']) {
+      router.go(path);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: path);
+    }
+  });
+
   testWidgets('dialogs and login scroll with enlarged text and keyboard', (
     tester,
   ) async {
@@ -164,6 +206,8 @@ void main() {
       ThemeControllerScope(
         controller: themeController,
         child: MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
           theme: AppTheme.create(Brightness.light),
           darkTheme: AppTheme.create(Brightness.dark),

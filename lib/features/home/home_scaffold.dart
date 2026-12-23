@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:note_keeper/app/notifiers/auth_notifier.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/features/widgets/theme_mode_selector.dart';
+import 'package:note_keeper/l10n/l10n.dart';
 
 class HomeScaffold extends StatelessWidget {
   const HomeScaffold({
@@ -28,9 +29,11 @@ class HomeScaffold extends StatelessWidget {
         actions: [
           ...actions,
           // settings button
-          IconButton(onPressed: () {
-              context.go('/settings');
-          }, icon: const Icon(Icons.settings)),
+          IconButton(
+            onPressed: () => context.go('/settings'),
+            tooltip: context.l10n.settings,
+            icon: const Icon(Icons.settings),
+          ),
           
           // theme selector
           const ThemeModeSelector(),
@@ -41,7 +44,7 @@ class HomeScaffold extends StatelessWidget {
                 context.go('/login');
               }
             },
-            tooltip: 'Logout',
+            tooltip: context.l10n.logout,
             icon: const Icon(Icons.logout),
           ),
         ],

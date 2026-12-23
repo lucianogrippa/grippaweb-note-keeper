@@ -1,6 +1,12 @@
 class Settings {
-  int maxDurationSessionInHH = 24;
-  int maxBackupDays = 30;
+  static const defaultSessionInHH = 30 * 24;
+  static const defaultBackupDays = 30;
+
+  /// 0 means that the login is required every time the application starts
+  int maxDurationSessionInHH = defaultSessionInHH;
+
+  /// 0 means that backups are never deleted automatically
+  int maxBackupDays = defaultBackupDays;
   bool automaticBackupEnabled = false;
   String backupLocation = '';
 
@@ -11,7 +17,8 @@ class Settings {
     this.backupLocation,
   );
 
-  factory Settings.defaults() => Settings(1, 30, false, '');
+  factory Settings.defaults() =>
+      Settings(defaultSessionInHH, defaultBackupDays, false, '');
 
   Map<String, dynamic> toJson() {
     return {
@@ -24,8 +31,8 @@ class Settings {
 
   static Settings fromJson(Map<String, dynamic> json) {
     return Settings(
-      (json["maxDurationSessionInHH"] as num?)?.toInt() ?? 1,
-      (json["maxBackupDays"] as num?)?.toInt() ?? 30,
+      (json["maxDurationSessionInHH"] as num?)?.toInt() ?? defaultSessionInHH,
+      (json["maxBackupDays"] as num?)?.toInt() ?? defaultBackupDays,
       json["automaticBackupEnabled"] as bool? ?? false,
       json["backupLocation"] as String? ?? '',
     );

@@ -9,9 +9,9 @@ L'applicazione che si vuole sviluppare:
 Quando l'applicazione viene lanciata per la prima volta, deve verificare se il file del database è presente nel sistema o meno,
 
 se non presente:
-- genera una master password con algoritmo di hashing SHA-256
-- memorizza la master password nel secure storage del dispositivo. Questa sarà utilizzata per criptare il database e per derivare la password dell'utente.
-- crea il database (file) impostando una password derivata dalla master password. (Argon2 https://en.wikipedia.org/wiki/Argon.)
+- chiede all'utente, nel form di registrazione, di creare la master password (con conferma). Deve essere diversa dalla password utente.
+- deriva una chiave dalla master password (SHA-256 e Argon2 https://en.wikipedia.org/wiki/Argon2) e la memorizza nel secure storage del dispositivo.
+- crea il database (file) criptato con questa chiave.
 
 se presente e anche dopo aver creato un nuovo db:
 verifica se nel database esiste il profilo utente

@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:note_keeper/app/domain/auth_state.dart';
+import 'package:note_keeper/app/notifiers/auth_notifier.dart';
+import 'package:note_keeper/app/notifiers/loading_notifier.dart';
+import 'package:note_keeper/app/providers/app_provider.dart';
+import 'package:note_keeper/app/services/account_service.dart';
+import 'package:note_keeper/app/services/storage_service.dart';
+import 'package:note_keeper/app/theme/theme_controller.dart';
+import 'package:note_keeper/features/login/login_page.dart';
+import 'package:note_keeper/features/settings/settings_page.dart';
+import 'package:note_keeper/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:note_keeper/app/localization/locale_controller.dart';
+
+import 'groups_page_test.dart' show FakeAccountService;
+import 'theme_test.dart' show ThemeStorage;
+
+class SignedOutAccount extends FakeAccountService {
+  @override
+  Future<bool> isAccountExists() async => true;
+
+  @override
+  Future<AuthState> checkSessionFromStoredToken() async =>
+      AuthState.unauthenticated();
+}
+
+void main() {
+  testWidgets('settings require a valid session', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    locator.registerSingleton<IStorageService>(ThemeStorage());
+    locator.registerSingleton<IAccountService>(SignedOutAccount());
+    locator.registerSingleton(LoadingNotifier());
+    locator.registerSingleton(AuthNotifier());
+    locator.registerSingleton(
+      ThemeController(await SharedPreferences.getInstance()),
+    );
+    locator.registerSingleton(
+      LocaleController(await SharedPreferences.getInstance()),
+    );
+    addTearDown(() async => locator.reset());
+
+    await tester.pumpWidget(const MainApp());
+    await tester.pumpAndSettle();
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    (app.routerConfig! as GoRouter).go('/settings');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SettingsPage), findsNothing);
+    expect(find.byType(LoginPage), findsOneWidget);
+  });
+}

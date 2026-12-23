@@ -1,0 +1,6 @@
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+# The first locale is the fallback when the device language is not available
+preferred-supported-locales: [en]
+nullable-getter: false

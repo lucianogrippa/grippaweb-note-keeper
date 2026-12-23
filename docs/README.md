@@ -26,7 +26,7 @@ Banche & Finanziamenti >> Unicredit >
 L'utente deve poter creare sia i gruppi che le categorie inserendo un nome e una descrizione per la categoria. Solo il nome per il gruppo.
 In questo modo nella prima schermata dell'applicazione si vedrà l'elenco delle categorie e selezionata la categoria, l'elenco dei gruppi associati alla categoria.
 Selezionato il Gruppo vedrò un elenco di note associate a quel gruppo specifico.
-Inoltre per entrambi verrà mostrata la data di ultima modifica.
+Inoltre per categorie, gruppi e note verrà mostrata la data di ultima modifica.
 
 Le note saranno rappresentate sottoforma di card con un titolo, breve descrizione max 255 caratteri e il contenuto.
 Se l'utente ha scelto di criptare il contenuto la card lo nasconde e verrà visualizzato decriptato dopo che avrà cliccato su una icona a forma di occhio o lucchetto.
@@ -38,26 +38,48 @@ L'utente ha quindi la possibilità di inserire le note e decidere se il contenut
 La ricerca avverrà per titolo, contenuto (se non criptato) e descrizione.
 
 L’applicazione deve permettere all’utente di effettuare il backup sia del database che della master password.
-Inoltre deve permettere anche il ripristino da un backup. Pertanto deve memorizzare lo storico e mantenere i backup per almeno 30 giorni (configurabile dai settings).
+Inoltre deve permettere anche il ripristino da un backup. Pertanto deve memorizzare lo storico e mantenere i backup per almeno 30 giorni (configurabile dai settings, anche senza scadenza).
 L’utente nella fase di ripristino, sceglie se ripristinare l’ultimo backup oppure dallo storico.
 L’utente, dai settings può scegliere se il backup avviene in automatico.
-Il backup automatico avviene ogni giorno.
+Il backup automatico avviene ogni giorno. L'app controlla se è necessario all'avvio e poi ogni ora.
 
-Quando l'applicazione viene lanciata per la prima volta, deve verificare se il file del database è presente nel sistema.
+Ogni backup contiene il database, la chiave del database e il salt. La chiave è criptata con l'hash Argon2 della password utente, quindi per il ripristino serve la password del profilo salvato nel backup.
+Il ripristino funziona anche su un altro dispositivo: sostituisce tutti i dati, profilo compreso. Se il profilo ripristinato ha un'email o una password diversa, l'app chiede di nuovo il login.
+I backup creati dalle versioni precedenti non contengono il salt: si possono ripristinare solo sul dispositivo di origine.
 
-Se il file non è presente, l’applicazione:
-- Genera una master password con algoritmo di hashing SHA-256
-- Memorizza la master password nel secure storage del dispositivo. Questa sarà utilizzata successivamente per criptare il database e per derivare la password dell'utente.
-- Crea il database (file) impostando una password derivata dalla master password. (Argon2 https://en.wikipedia.org/wiki/Argon.)
+L'applicazione è multilingue. Le lingue disponibili sono italiano e inglese.
+L'utente sceglie la lingua dai settings e la modifica è immediata. Di default l'app usa la lingua principale del dispositivo. Se questa non è disponibile, usa l'inglese.
+Categorie, gruppi e note scritti dall'utente non vengono tradotti.
 
-Se il file è presente e anche dopo aver creato un nuovo database:
-L’applicazione verifica se nel database esiste il profilo utente:
+Per aggiungere una lingua:
+- creare `lib/l10n/app_<codice>.arb` con gli stessi testi di `app_en.arb`, compreso `languageName` (il nome della lingua mostrato nei settings);
+- eseguire `flutter pub get`, che genera il codice;
+- per macOS, aggiungere il codice a `CFBundleLocalizations` in `macos/Runner/Info.plist`.
 
-- se il profilo utente non esiste, mostra un form di registrazione che permette di creare il profilo. (nome cognome email, password e conferma password).
-  Prima di salvare verifica la validità dei campi che non contengano stringhe tipo parentesi angolari ecc. e che l'email abbia un formato corretto.
-  Al salvataggio, nel db crea il profilo utente.
+Quando l'applicazione viene lanciata, verifica se nel secure storage del dispositivo è presente la master password e se nel database esiste il profilo utente.
 
-- se il profilo esiste e non è mai stato effettuato un login allora mostra il form di login (email e password), il login crea un token con una validità di 30 gg (ma è configurabile).
+Se manca la master password (primo avvio) o il profilo utente, l'applicazione mostra il form di registrazione. L'applicazione non genera mai la master password: è l'utente a sceglierla. Il form chiede:
+- nome, cognome, email, password e conferma password;
+- master password e conferma master password.
+
+Prima di salvare, il form verifica che:
+- i campi siano compilati, senza i caratteri `<`, `>`, `{` e `}`, e l'email abbia un formato corretto;
+- la password e la master password abbiano almeno 8 caratteri, con una maiuscola, una minuscola, un numero e un carattere speciale;
+- la master password sia diversa dalla password utente;
+- le conferme coincidano.
+
+Al salvataggio, l'applicazione:
+- elimina un eventuale database rimasto senza profilo utente;
+- deriva una chiave dalla master password (SHA-256 e poi [Argon2](https://en.wikipedia.org/wiki/Argon2)) e memorizza solo la chiave nel secure storage, mai la master password in chiaro;
+- crea il database criptato con questa chiave;
+- crea il profilo utente nel database.
+
+Se un passaggio fallisce, database e chiave vengono rimossi e l'utente può ripetere la registrazione.
+La master password viene chiesta solo in fase di registrazione. Agli avvii successivi l'applicazione legge la chiave dal secure storage.
+
+Se il profilo utente esiste:
+
+- se il profilo esiste e non è mai stato effettuato un login allora mostra il form di login (email e password), il login crea un token con una validità di 30 gg (ma è configurabile dai settings). Se la durata è "Login a ogni avvio", la sessione termina alla chiusura dell'app. Il token è firmato con l'hash della password utente: se viene modificato, l'app chiede di nuovo il login.
 
 -  se è stato effettuato il login o nel secure storage è presente il  token, verifica validità per poter visualizzare la prima pagina delle categorie.
 
@@ -103,6 +125,10 @@ Per il progetto sono stati utilizzati i seguenti packages.
 - [hive_flutter](https://pub.dev/packages/hive_ce) per la gestione del database locale
 - [argon2](https://pub.dev/packages/argon2) per la gestione della password dell'utente
 - [shared_preferences](https://pub.dev/packages/shared_preferences) per la gestione delle preferenze dell'applicazione
+
+# Rilascio
+
+La procedura per firmare, controllare e pubblicare una versione è descritta in [RELEASE.md](RELEASE.md).
 
 # Regole da seguire
 

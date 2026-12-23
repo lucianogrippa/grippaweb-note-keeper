@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:intl/intl.dart';
 import 'package:note_keeper/app/domain/global_containts.dart';
+import 'package:note_keeper/app/repositories/account_repository.dart';
 import 'package:note_keeper/app/services/database_service.dart';
 import 'package:note_keeper/app/services/security_service.dart';
 import 'package:note_keeper/app/services/settings_service.dart';
@@ -14,26 +16,44 @@ import 'package:path_provider/path_provider.dart';
 
 class BackupEntry {
   BackupEntry({
-    required this.name,
     required this.createdAt,
     required this.path,
-    required this.mode,
+    required this.automatic,
     required this.archiveName,
   });
 
-  final String name;
   final DateTime createdAt;
   final String path;
-  final String mode;
+  final bool automatic;
   final String archiveName;
+}
+
+/// The password does not match the account stored in the backup.
+class InvalidBackupPasswordException implements Exception {
+  const InvalidBackupPasswordException();
+}
+
+/// Backup and restore cannot run at the same time.
+class BackupInProgressException implements Exception {
+  const BackupInProgressException();
 }
 
 abstract class IBackupService {
   Future<void> initialize();
-  Future<BackupEntry> createBackup({String? password, bool automatic = false});
+
+  /// Copies the database, which stays usable afterwards. The user password is
+  /// required to restore the backup.
+  Future<BackupEntry> createBackup({bool automatic = false});
   Future<List<BackupEntry>> listBackups();
+
+  /// Replaces the current database, account included. [password] is the one of
+  /// the account stored in the backup.
   Future<void> restoreBackup(BackupEntry backup, {required String password});
   Future<void> deleteBackup(BackupEntry backup);
+
+  /// Whether backups can be written in [location]: the system can deny access
+  /// even to a folder chosen by the user.
+  Future<bool> isLocationWritable(String location);
   Future<void> cleanupExpiredBackups();
   Future<void> dispose();
 }
@@ -42,12 +62,26 @@ class BackupService implements IBackupService {
   BackupService({
     required this._storageService,
     required this._settingsService,
+    required this._accountRepository,
+    required this._openDatabase,
   });
+
+  static const _masterPasswordFile = 'master-password.enc';
+  static const _legacyMasterPasswordFile = 'master-password.txt';
+  static const _manifestFile = 'manifest.json';
+
+  /// Values stored in the manifest, never shown to the user: do not translate
+  static const _automaticMode = 'Automatico';
+  static const _manualMode = 'Manuale';
 
   final IStorageService _storageService;
   final ISettingsService _settingsService;
+  final IAccountRepository _accountRepository;
+
+  /// Opens every repository again after the boxes have been closed
+  final Future<void> Function() _openDatabase;
   Timer? _timer;
-  String? _sessionBackupSecret;
+  bool _running = false;
 
   Future<String> get _rootPath async {
     final configuredLocation = _settingsService
@@ -63,12 +97,40 @@ class BackupService implements IBackupService {
 
   @override
   Future<void> initialize() async {
-    await cleanupExpiredBackups();
-    _timer ??= Timer.periodic(const Duration(hours: 1), (_) async {
+    try {
+      await cleanupExpiredBackups();
+    } catch (error) {
+      // The folder may be unavailable: the application must start anyway
+      debugPrint('Backup cleanup failed: $error');
+    }
+    await _tryAutomaticBackup();
+    _timer ??= Timer.periodic(
+      const Duration(hours: 1),
+      (_) => _tryAutomaticBackup(),
+    );
+  }
+
+  Future<void> _tryAutomaticBackup() async {
+    try {
+      await _runAutomaticBackupIfDue();
+    } catch (error) {
+      debugPrint('Automatic backup failed: $error');
+    }
+  }
+
+  @override
+  Future<bool> isLocationWritable(String location) async {
+    try {
+      final probe = await Directory(location).createTemp('.note-keeper-');
       try {
-        await _runAutomaticBackupIfDue();
-      } catch (_) {}
-    });
+        await File(path.join(probe.path, 'probe')).writeAsString('');
+      } finally {
+        await probe.delete(recursive: true);
+      }
+      return true;
+    } on FileSystemException {
+      return false;
+    }
   }
 
   @override
@@ -79,7 +141,9 @@ class BackupService implements IBackupService {
 
   Future<void> _runAutomaticBackupIfDue() async {
     final settings = _settingsService.getSettings();
-    if (!settings.automaticBackupEnabled) return;
+    if (!settings.automaticBackupEnabled || _running) return;
+    // Nothing to back up before the registration
+    if (!await _storageService.isMasterPasswordExists()) return;
 
     final prefs = await _loadPreferences();
     final last = prefs['lastAutomaticBackup'];
@@ -118,67 +182,81 @@ class BackupService implements IBackupService {
     return File(path.join(root, 'metadata.json'));
   }
 
-  @override
-  Future<BackupEntry> createBackup({
-    String? password,
-    bool automatic = false,
-  }) async {
-    final backupSecret = _resolveBackupSecret(
-      password: password,
-      automatic: automatic,
-    );
-    final root = await _rootPath;
-    await Directory(root).create(recursive: true);
+  /// Backup and restore both close the boxes, so they must never overlap.
+  Future<T> _runExclusive<T>(Future<T> Function() operation) async {
+    if (_running) throw const BackupInProgressException();
+    _running = true;
+    try {
+      return await operation();
+    } finally {
+      _running = false;
+    }
+  }
 
+  /// Runs [operation] on the closed database files, then opens them again.
+  Future<void> _withClosedDatabase(Future<void> Function() operation) async {
+    try {
+      await Hive.close();
+      await operation();
+    } finally {
+      await _openDatabase();
+    }
+  }
+
+  @override
+  Future<BackupEntry> createBackup({bool automatic = false}) =>
+      _runExclusive(() => _createBackup(automatic));
+
+  Future<BackupEntry> _createBackup(bool automatic) async {
+    final passwordHash = await _accountRepository.loadAccountPasswordHash();
+    if (passwordHash.isEmpty) throw StateError('Account not found');
+    final masterPassword = await _storageService.loadMasterPassword();
+    final salt = await _storageService.loadSaltKey();
+
+    final root = await _rootPath;
     final now = DateTime.now();
     final backupFolderName =
         'backup_${DateFormat('yyyyMMdd_HHmmss').format(now)}';
-    final backupPath = path.join(root, backupFolderName);
-    await Directory(backupPath).create(recursive: true);
+    final backupDirectory = Directory(path.join(root, backupFolderName));
+    if (await backupDirectory.exists()) {
+      throw StateError('Backup already exists');
+    }
+    await backupDirectory.create(recursive: true);
 
-    await Hive.close();
-    final databasePath = DatabaseService.databasePath;
-    await _copyDirectory(Directory(databasePath), Directory(backupPath));
-
-    final masterPassword = await _storageService.loadMasterPassword();
-    final encryptedMasterPassword = SecurityService.encryptNoteContent(
-      masterPassword,
-      backupSecret,
-    );
-    await File(
-      path.join(backupPath, 'master-password.enc'),
-    ).writeAsString(encryptedMasterPassword);
-    await File(path.join(backupPath, 'manifest.json')).writeAsString(
-      const JsonEncoder.withIndent('  ').convert({
-        'createdAt': now.toIso8601String(),
-        'database': 'hive',
-        'mode': automatic ? 'Automatico' : 'Manuale',
-      }),
-    );
+    try {
+      await _withClosedDatabase(
+        () => _copyDirectory(
+          Directory(DatabaseService.databasePath),
+          backupDirectory,
+        ),
+      );
+      await File(
+        path.join(backupDirectory.path, _masterPasswordFile),
+      ).writeAsString(
+        SecurityService.encryptNoteContent(masterPassword, passwordHash),
+      );
+      await File(path.join(backupDirectory.path, _manifestFile)).writeAsString(
+        const JsonEncoder.withIndent('  ').convert({
+          'createdAt': now.toIso8601String(),
+          'database': 'hive',
+          'mode': automatic ? _automaticMode : _manualMode,
+          // Not a secret: needed to derive the same hash on another device
+          'salt': salt,
+        }),
+      );
+    } catch (_) {
+      // Do not list an incomplete backup in the history
+      await backupDirectory.delete(recursive: true);
+      rethrow;
+    }
 
     await cleanupExpiredBackups();
 
     return BackupEntry(
-      name: 'Backup ${DateFormat('dd/MM/yyyy HH:mm').format(now)}',
       createdAt: now,
-      path: backupPath,
-      mode: automatic ? 'Automatico' : 'Manuale',
+      path: backupDirectory.path,
+      automatic: automatic,
       archiveName: backupFolderName,
-    );
-  }
-
-  String _resolveBackupSecret({String? password, required bool automatic}) {
-    if (password != null && password.isNotEmpty) {
-      _sessionBackupSecret = SecurityService.sha256Hex(password);
-      return _sessionBackupSecret!;
-    }
-
-    if (automatic && _sessionBackupSecret != null) {
-      return _sessionBackupSecret!;
-    }
-
-    throw StateError(
-      'Backup secret unavailable. Esegui un backup manuale con password prima del backup automatico.',
     );
   }
 
@@ -193,14 +271,14 @@ class BackupService implements IBackupService {
       if (entity is! Directory) continue;
       if (!path.basename(entity.path).startsWith('backup_')) continue;
 
-      final marker = File(path.join(entity.path, 'manifest.json'));
+      final marker = File(path.join(entity.path, _manifestFile));
       DateTime? createdAt;
-      var mode = 'Manuale';
+      var automatic = false;
       if (await marker.exists()) {
         try {
           final manifest = json.decode(await marker.readAsString());
           createdAt = DateTime.tryParse(manifest['createdAt'] as String);
-          mode = (manifest['mode'] as String?) ?? 'Manuale';
+          automatic = manifest['mode'] == _automaticMode;
         } catch (_) {}
       }
       createdAt ??= await entity.stat().then((stat) => stat.modified);
@@ -209,11 +287,9 @@ class BackupService implements IBackupService {
 
       entries.add(
         BackupEntry(
-          name:
-              'Backup ${DateFormat('dd/MM/yyyy HH:mm').format(effectiveCreatedAt)}',
           createdAt: effectiveCreatedAt,
           path: entity.path,
-          mode: mode,
+          automatic: automatic,
           archiveName: path.basename(entity.path),
         ),
       );
@@ -224,66 +300,84 @@ class BackupService implements IBackupService {
   }
 
   @override
-  Future<void> restoreBackup(
-    BackupEntry backup, {
-    required String password,
-  }) async {
+  Future<void> restoreBackup(BackupEntry backup, {required String password}) =>
+      _runExclusive(() => _restoreBackup(backup, password));
+
+  Future<void> _restoreBackup(BackupEntry backup, String password) async {
     final backupDirectory = Directory(backup.path);
     if (!await backupDirectory.exists()) {
       throw StateError('Backup not found');
     }
 
-    final encryptedMasterPasswordFile = File(
-      path.join(backup.path, 'master-password.enc'),
-    );
-    final legacyMasterPasswordFile = File(
-      path.join(backup.path, 'master-password.txt'),
+    final salt = await _loadBackupSalt(backup);
+    final masterPassword = await _loadBackupMasterPassword(
+      backup,
+      password,
+      salt,
     );
 
-    String? masterPassword;
-    if (await encryptedMasterPasswordFile.exists()) {
-      final encrypted = await encryptedMasterPasswordFile.readAsString();
-      masterPassword = SecurityService.decryptNoteContent(
-        encrypted,
-        SecurityService.sha256Hex(password),
+    await _withClosedDatabase(() async {
+      final databaseDirectory = Directory(DatabaseService.databasePath);
+      if (await databaseDirectory.exists()) {
+        await databaseDirectory.delete(recursive: true);
+      }
+      await _copyDirectory(backupDirectory, databaseDirectory);
+      for (final name in [
+        _masterPasswordFile,
+        _legacyMasterPasswordFile,
+        _manifestFile,
+      ]) {
+        final file = File(path.join(databaseDirectory.path, name));
+        if (await file.exists()) await file.delete();
+      }
+
+      await _storageService.restoreMasterPassword(masterPassword);
+      if (salt != null) await _storageService.restoreSaltKey(salt);
+    });
+  }
+
+  /// Returns null for backups created before the salt was included.
+  Future<String?> _loadBackupSalt(BackupEntry backup) async {
+    final manifestFile = File(path.join(backup.path, _manifestFile));
+    if (!await manifestFile.exists()) return null;
+    final manifest = json.decode(await manifestFile.readAsString());
+    final salt = manifest is Map ? manifest['salt'] : null;
+    return salt is String && salt.isNotEmpty ? salt : null;
+  }
+
+  Future<String> _loadBackupMasterPassword(
+    BackupEntry backup,
+    String password,
+    String? salt,
+  ) async {
+    final hashedPassword = SecurityService.sha256Hex(password);
+
+    final encryptedFile = File(path.join(backup.path, _masterPasswordFile));
+    if (await encryptedFile.exists()) {
+      final secret = salt == null
+          ? hashedPassword
+          : SecurityService.initV13FixedSalt(salt).deriveKey(hashedPassword);
+      final masterPassword = SecurityService.decryptNoteContent(
+        await encryptedFile.readAsString(),
+        secret,
       );
       if (masterPassword == null) {
-        throw StateError('Password non valida per decriptare il backup');
+        throw const InvalidBackupPasswordException();
       }
-    } else if (await legacyMasterPasswordFile.exists()) {
-      masterPassword = await legacyMasterPasswordFile.readAsString();
-    } else {
-      throw StateError('Backup master password not found');
+      return masterPassword;
     }
 
-    await Hive.close();
-    final databasePath = DatabaseService.databasePath;
-    final databaseDirectory = Directory(databasePath);
-    if (await databaseDirectory.exists()) {
-      await databaseDirectory.delete(recursive: true);
+    final legacyFile = File(path.join(backup.path, _legacyMasterPasswordFile));
+    if (await legacyFile.exists()) {
+      // Plain text: nothing to decrypt, so check the current account instead
+      if (_storageService.deriveSignKeyFromPassword(password) !=
+          await _accountRepository.loadAccountPasswordHash()) {
+        throw const InvalidBackupPasswordException();
+      }
+      return legacyFile.readAsString();
     }
 
-    await _copyDirectory(backupDirectory, databaseDirectory);
-    final copiedEncryptedMasterPasswordFile = File(
-      path.join(databaseDirectory.path, 'master-password.enc'),
-    );
-    if (await copiedEncryptedMasterPasswordFile.exists()) {
-      await copiedEncryptedMasterPasswordFile.delete();
-    }
-    final copiedLegacyMasterPasswordFile = File(
-      path.join(databaseDirectory.path, 'master-password.txt'),
-    );
-    if (await copiedLegacyMasterPasswordFile.exists()) {
-      await copiedLegacyMasterPasswordFile.delete();
-    }
-    final copiedManifest = File(
-      path.join(databaseDirectory.path, 'manifest.json'),
-    );
-    if (await copiedManifest.exists()) {
-      await copiedManifest.delete();
-    }
-
-    await _storageService.restoreMasterPassword(masterPassword);
+    throw StateError('Backup master password not found');
   }
 
   @override
@@ -297,6 +391,7 @@ class BackupService implements IBackupService {
   @override
   Future<void> cleanupExpiredBackups() async {
     final settings = _settingsService.getSettings();
+    if (settings.maxBackupDays == 0) return;
     final backups = await listBackups();
     final cutoff = DateTime.now().subtract(
       Duration(days: settings.maxBackupDays),

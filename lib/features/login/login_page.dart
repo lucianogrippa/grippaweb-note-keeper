@@ -6,6 +6,7 @@ import 'package:note_keeper/app/notifiers/auth_notifier.dart';
 import 'package:note_keeper/app/notifiers/loading_notifier.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/features/widgets/theme_mode_selector.dart';
+import 'package:note_keeper/l10n/l10n.dart';
 
 class LoginPage extends StatefulWidget {
 
@@ -29,7 +30,7 @@ class LoginPageState extends State<LoginPage>{
 
   final ValueNotifier<bool> _obscurePassword = ValueNotifier<bool>(true);
 
-  final ValueNotifier<String> _errorMessage = ValueNotifier<String>('');
+  final ValueNotifier<bool> _loginFailed = ValueNotifier<bool>(false);
   final loadingNotifier = locator<LoadingNotifier>();
 
   @override
@@ -45,6 +46,7 @@ class LoginPageState extends State<LoginPage>{
     _isLoading.dispose();
     _formValid.dispose();
     _obscurePassword.dispose();
+    _loginFailed.dispose();
     super.dispose();
   }
 
@@ -55,7 +57,8 @@ class LoginPageState extends State<LoginPage>{
     var authNotifier = locator<AuthNotifier>();
 
     var actualStatus = authNotifier.state;
-    _errorMessage.value = actualStatus.authError;
+    _loginFailed.value =
+        actualStatus.status == AuthStatus.authenticationError;
 
 
     return Scaffold(
@@ -80,14 +83,14 @@ class LoginPageState extends State<LoginPage>{
                 spacing: 25,
                 children: [
 
-                  Text("Login into account",style: TextStyle(fontSize: 22)),
+                  Text(context.l10n.loginTitle,style: TextStyle(fontSize: 22)),
 
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 16.0),
                         child: TextFormField(
                           key: Key('usernameField'),
                           keyboardType: TextInputType.emailAddress,
-                          decoration: const InputDecoration(hintText: 'Enter your email'),
+                          decoration: InputDecoration(hintText: context.l10n.emailHint),
                           controller: _emailController,
                           validator: _validateEmail,
                           onChanged:  (value) => _validateForm(),
@@ -115,7 +118,7 @@ class LoginPageState extends State<LoginPage>{
                             );
                           }
                         ),
-                        hintText: 'Enter your password',
+                        hintText: context.l10n.passwordHint,
                       ),
                       key: Key('passwordField'),
                       validator: _validatePassword,
@@ -136,16 +139,16 @@ class LoginPageState extends State<LoginPage>{
                           });
 
                         } : null,
-                        child: const Text('Login'),
+                        child: Text(context.l10n.login),
                       );
                     }
                   ),
                   ValueListenableBuilder(
-                    valueListenable: _errorMessage,
+                    valueListenable: _loginFailed,
                     builder: (context, value, child) {
-                      if (value.isNotEmpty) {
+                      if (value) {
                         return Text(
-                          value,
+                          context.l10n.invalidCredentials,
                           style: TextStyle(color: Theme.of(context).colorScheme.error),
                         );
                       }
@@ -169,12 +172,12 @@ class LoginPageState extends State<LoginPage>{
   }
   String? _validateEmail(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter your email';
+      return context.l10n.emailRequired;
     }
 
     // validate email
     if (!EmailValidator.validate(value)) {
-      return 'Please enter a valid email address';
+      return context.l10n.emailInvalid;
     }
     // Add more email validation logic if needed
     return null;
@@ -182,7 +185,7 @@ class LoginPageState extends State<LoginPage>{
 
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter your password';
+      return context.l10n.passwordRequired;
     }
     // Add more password validation logic if needed
     return null;
@@ -220,7 +223,7 @@ class LoginPageState extends State<LoginPage>{
     }
 
     loadingNotifier.hide();
-    _errorMessage.value = authNotifier.state.authError;
+    _loginFailed.value = authStatus == AuthStatus.authenticationError;
 
     // reset form
     _formKey.currentState?.reset();

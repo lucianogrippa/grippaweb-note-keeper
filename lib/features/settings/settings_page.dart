@@ -1,16 +1,19 @@
+import 'dart:io';
+
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:note_keeper/app/domain/settings.dart';
+import 'package:note_keeper/app/notifiers/auth_notifier.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
-import 'package:note_keeper/app/repositories/account_repository.dart';
-import 'package:note_keeper/app/repositories/category_repository.dart';
-import 'package:note_keeper/app/repositories/groups_repository.dart';
-import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/app/services/backup_service.dart';
 import 'package:note_keeper/app/services/settings_service.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
+import 'package:note_keeper/features/settings/language_card.dart';
+import 'package:note_keeper/features/settings/password_dialog.dart';
+import 'package:note_keeper/l10n/l10n.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -33,27 +36,42 @@ class _SettingsPageState extends State<SettingsPage> {
     _loadBackups();
   }
 
+  String _backupDate(BackupEntry backup) =>
+      context.l10n.backupDate(backup.createdAt, backup.createdAt);
+
+  String _backupMode(BackupEntry backup) => backup.automatic
+      ? context.l10n.backupAutomatic
+      : context.l10n.backupManual;
+
   Future<void> _loadBackups() async {
-    final backups = await locator<IBackupService>().listBackups();
-    if (mounted) {
-      setState(() => _backups = backups);
+    try {
+      final backups = await locator<IBackupService>().listBackups();
+      if (mounted) setState(() => _backups = backups);
+    } on FileSystemException {
+      if (!mounted) return;
+      setState(() {
+        _backups = [];
+        _error = context.l10n.backupLocationUnavailable;
+      });
     }
   }
 
   Future<void> _chooseBackupLocation() async {
-    final selected = await getDirectoryPath(confirmButtonText: 'Seleziona');
-    if (selected == null || !mounted) return;
+    String? selected;
+    var writable = false;
+    try {
+      selected = await getDirectoryPath(confirmButtonText: context.l10n.select);
+      if (selected == null) return;
+      writable = await locator<IBackupService>().isLocationWritable(selected);
+    } on PlatformException {
+      // Android cannot give a path for every folder, such as cloud ones
+      writable = false;
+    }
+    if (!mounted) return;
     setState(() {
-      _draft.backupLocation = selected;
-      _error = null;
+      if (writable) _draft.backupLocation = selected!;
+      _error = writable ? null : context.l10n.backupLocationUnavailable;
     });
-  }
-
-  Future<void> _reopenDatabase() async {
-    await locator<IAccountRepository>().open();
-    await locator<INoteCategoryRepository>().open();
-    await locator<INoteGroupRepository>().open();
-    await locator<INoteRepository>().open();
   }
 
   Future<void> _save() async {
@@ -68,11 +86,11 @@ class _SettingsPageState extends State<SettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Impostazioni salvate')));
+        ).showSnackBar(SnackBar(content: Text(context.l10n.settingsSaved)));
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Impossibile salvare le impostazioni');
+        setState(() => _error = context.l10n.settingsSaveFailed);
       }
     } finally {
       if (mounted) {
@@ -83,9 +101,9 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<void> _createBackup() async {
     final password = await _requestPasswordConfirmation(
-      title: 'Esegui Backup',
-      message: 'Conferma e inserisci la password attuale per creare il backup.',
-      confirmLabel: 'Esegui Backup',
+      title: context.l10n.createBackup,
+      message: context.l10n.createBackupMessage,
+      confirmLabel: context.l10n.createBackup,
     );
     if (password == null) return;
 
@@ -93,11 +111,11 @@ class _SettingsPageState extends State<SettingsPage> {
         .verifyCurrentPassword(password);
     if (!isPasswordValid) {
       if (mounted) {
-        const message = 'Password non valida';
+        final message = context.l10n.invalidPassword;
         setState(() => _error = message);
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text(message)));
+        ).showSnackBar(SnackBar(content: Text(message)));
       }
       return;
     }
@@ -108,19 +126,17 @@ class _SettingsPageState extends State<SettingsPage> {
       _error = null;
     });
     try {
-      await locator<IBackupService>().createBackup(password: password);
-      await _reopenDatabase();
+      await locator<IBackupService>().createBackup();
       await _loadBackups();
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Backup creato')));
+        ).showSnackBar(SnackBar(content: Text(context.l10n.backupCreated)));
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Impossibile creare il backup');
+        setState(() => _error = context.l10n.backupCreationFailed);
       }
-      await _reopenDatabase();
     } finally {
       if (mounted) {
         setState(() => _backingUp = false);
@@ -130,25 +146,12 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<void> _restoreBackup(BackupEntry backup) async {
     final password = await _requestPasswordConfirmation(
-      title: 'Ripristina Backup',
-      message:
-          'Ripristina il backup del ${backup.name.replaceFirst('Backup ', '')}.\nInserisci la password attuale per confermare.',
-      confirmLabel: 'Conferma',
+      title: context.l10n.restoreBackup,
+      message: context.l10n.restoreBackupMessage(_backupDate(backup)),
+      passwordLabel: context.l10n.backupPassword,
+      confirmLabel: context.l10n.confirm,
     );
     if (password == null) return;
-
-    final isPasswordValid = await locator<IAccountService>()
-        .verifyCurrentPassword(password);
-    if (!isPasswordValid) {
-      if (mounted) {
-        const message = 'Password non valida';
-        setState(() => _error = message);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text(message)));
-      }
-      return;
-    }
 
     setState(() {
       _backingUp = true;
@@ -156,24 +159,32 @@ class _SettingsPageState extends State<SettingsPage> {
     });
     try {
       await locator<IBackupService>().restoreBackup(backup, password: password);
-      await _reopenDatabase();
+      // The restored account can differ from the signed-in one
+      final auth = locator<AuthNotifier>();
+      await auth.checkSession();
+      if (auth.state.account.id.isEmpty) {
+        await auth.logout();
+        if (mounted) context.go('/login');
+        return;
+      }
       await _loadBackups();
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Backup ripristinato')));
+        ).showSnackBar(SnackBar(content: Text(context.l10n.backupRestored)));
       }
     } catch (error) {
-      final message = error is StateError
-          ? error.message.toString()
-          : 'Impossibile ripristinare il backup';
       if (mounted) {
+        final message = switch (error) {
+          InvalidBackupPasswordException() => context.l10n.invalidPassword,
+          BackupInProgressException() => context.l10n.backupInProgress,
+          _ => context.l10n.backupRestoreFailed,
+        };
         setState(() => _error = message);
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(message)));
       }
-      await _reopenDatabase();
     } finally {
       if (mounted) {
         setState(() => _backingUp = false);
@@ -185,73 +196,31 @@ class _SettingsPageState extends State<SettingsPage> {
     required String title,
     required String message,
     required String confirmLabel,
-  }) async {
-    final controller = TextEditingController();
-    var obscure = true;
-    final result = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setLocalState) => AlertDialog(
-          title: Text(title),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(message),
-              const SizedBox(height: 12),
-              TextField(
-                controller: controller,
-                obscureText: obscure,
-                autofocus: true,
-                decoration: InputDecoration(
-                  labelText: 'Password attuale',
-                  suffixIcon: IconButton(
-                    onPressed: () {
-                      setLocalState(() => obscure = !obscure);
-                    },
-                    icon: Icon(
-                      obscure ? Icons.visibility_off : Icons.visibility,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Annulla'),
-            ),
-            FilledButton(
-              onPressed: () {
-                final value = controller.text.trim();
-                if (value.isEmpty) return;
-                Navigator.pop(dialogContext, value);
-              },
-              child: Text(confirmLabel),
-            ),
-          ],
-        ),
-      ),
-    );
-    controller.dispose();
-    return result;
-  }
+    String? passwordLabel,
+  }) => showDialog<String>(
+    context: context,
+    builder: (context) => PasswordDialog(
+      title: title,
+      message: message,
+      passwordLabel: passwordLabel ?? context.l10n.currentPassword,
+      confirmLabel: confirmLabel,
+    ),
+  );
 
   Future<void> _deleteBackup(BackupEntry backup) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Elimina backup'),
-        content: Text('Eliminare definitivamente ${backup.archiveName}?'),
+        title: Text(context.l10n.deleteBackup),
+        content: Text(context.l10n.deleteBackupMessage(backup.archiveName)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Annulla'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Elimina'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -262,7 +231,7 @@ class _SettingsPageState extends State<SettingsPage> {
       await _loadBackups();
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Impossibile eliminare il backup');
+        setState(() => _error = context.l10n.backupDeleteFailed);
       }
     }
   }
@@ -273,11 +242,11 @@ class _SettingsPageState extends State<SettingsPage> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Storico backup'),
+        title: Text(context.l10n.backupHistory),
         content: SizedBox(
           width: 540,
           child: _backups.isEmpty
-              ? const Text('Nessun backup disponibile')
+              ? Text(context.l10n.noBackups)
               : ListView.separated(
                   shrinkWrap: true,
                   itemCount: _backups.length,
@@ -286,14 +255,16 @@ class _SettingsPageState extends State<SettingsPage> {
                     final backup = _backups[index];
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: Text(backup.name.replaceFirst('Backup ', '')),
-                      subtitle: Text('${backup.archiveName} · ${backup.mode}'),
+                      title: Text(_backupDate(backup)),
+                      subtitle: Text(
+                        '${backup.archiveName} · ${_backupMode(backup)}',
+                      ),
                       trailing: TextButton(
                         onPressed: () {
                           Navigator.pop(dialogContext);
                           _restoreBackup(backup);
                         },
-                        child: const Text('Ripristina'),
+                        child: Text(context.l10n.restore),
                       ),
                     );
                   },
@@ -302,7 +273,7 @@ class _SettingsPageState extends State<SettingsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Chiudi'),
+            child: Text(context.l10n.close),
           ),
         ],
       ),
@@ -313,7 +284,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     return HomeScaffold(
       onBack: () => context.go('/home'),
-      title: const Text('Impostazioni'),
+      title: Text(context.l10n.settings),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -321,6 +292,8 @@ class _SettingsPageState extends State<SettingsPage> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                const LanguageCard(),
+                const SizedBox(height: 12),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(20),
@@ -328,7 +301,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Sessione',
+                          context.l10n.session,
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         const SizedBox(height: 16),
@@ -336,38 +309,27 @@ class _SettingsPageState extends State<SettingsPage> {
                           children: [
                             Expanded(
                               child: DropdownButtonFormField<int>(
+                                isExpanded: true,
                                 initialValue: _draft.maxDurationSessionInHH,
-                                decoration: const InputDecoration(
-                                  labelText:
-                                      'Durata Massima della sessione Utente espressa in ore',
-                                  helperText:
-                                      'Se impostato a 0 il valore viene letto dalle impostazioni di default',
+                                decoration: InputDecoration(
+                                  labelText: context.l10n.sessionDuration,
+                                  helperText: context.l10n.sessionDurationHelp,
                                 ),
-                                items: const [
+                                items: [
                                   DropdownMenuItem(
-                                    value: 1,
-                                    child: Text('1 ora'),
+                                    value: 0,
+                                    child: Text(context.l10n.loginAtEveryStart),
                                   ),
-                                  DropdownMenuItem(
-                                    value: 6,
-                                    child: Text('6 ore'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 12,
-                                    child: Text('12 ore'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 24,
-                                    child: Text('24 ore'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 72,
-                                    child: Text('3 giorni'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 168,
-                                    child: Text('7 giorni'),
-                                  ),
+                                  for (final hours in [1, 6, 12, 24])
+                                    DropdownMenuItem(
+                                      value: hours,
+                                      child: Text(context.l10n.hours(hours)),
+                                    ),
+                                  for (final days in [3, 7, 30])
+                                    DropdownMenuItem(
+                                      value: days * 24,
+                                      child: Text(context.l10n.days(days)),
+                                    ),
                                 ],
                                 onChanged: (value) {
                                   if (value != null) {
@@ -381,7 +343,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             const SizedBox(width: 12),
                             FilledButton(
                               onPressed: _saving ? null : _save,
-                              child: const Text('Salva'),
+                              child: Text(context.l10n.save),
                             ),
                           ],
                         ),
@@ -399,7 +361,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Impostazioni',
+                              context.l10n.backup,
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
                             const SizedBox(height: 12),
@@ -407,32 +369,21 @@ class _SettingsPageState extends State<SettingsPage> {
                               children: [
                                 Expanded(
                                   child: DropdownButtonFormField<int>(
+                                    isExpanded: true,
                                     initialValue: _draft.maxBackupDays,
-                                    decoration: const InputDecoration(
-                                      labelText:
-                                          'Giorni di permanenza del Backup nello storico',
+                                    decoration: InputDecoration(
+                                      labelText: context.l10n.backupRetention,
                                     ),
-                                    items: const [
+                                    items: [
                                       DropdownMenuItem(
-                                        value: 7,
-                                        child: Text('7 giorni'),
+                                        value: 0,
+                                        child: Text(context.l10n.neverDeleted),
                                       ),
-                                      DropdownMenuItem(
-                                        value: 14,
-                                        child: Text('14 giorni'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value: 30,
-                                        child: Text('30 giorni'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value: 60,
-                                        child: Text('60 giorni'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value: 90,
-                                        child: Text('90 giorni'),
-                                      ),
+                                      for (final days in [7, 14, 30, 60, 90])
+                                        DropdownMenuItem(
+                                          value: days,
+                                          child: Text(context.l10n.days(days)),
+                                        ),
                                     ],
                                     onChanged: (value) {
                                       if (value != null) {
@@ -446,17 +397,15 @@ class _SettingsPageState extends State<SettingsPage> {
                                 const SizedBox(width: 12),
                                 FilledButton(
                                   onPressed: _saving ? null : _save,
-                                  child: const Text('Salva'),
+                                  child: Text(context.l10n.save),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 12),
                             SwitchListTile(
                               contentPadding: EdgeInsets.zero,
-                              title: const Text('Backup Automatico'),
-                              subtitle: const Text(
-                                'Se ON verrà abilitato il backup giornaliero',
-                              ),
+                              title: Text(context.l10n.automaticBackup),
+                              subtitle: Text(context.l10n.automaticBackupHelp),
                               value: _draft.automaticBackupEnabled,
                               onChanged: (value) {
                                 setState(() {
@@ -466,7 +415,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              'Posizione sul disco del Backup',
+                              context.l10n.backupLocation,
                               style: Theme.of(context).textTheme.labelLarge,
                             ),
                             const SizedBox(height: 8),
@@ -475,7 +424,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 Expanded(
                                   child: Text(
                                     _draft.backupLocation.isEmpty
-                                        ? 'Cartella predefinita'
+                                        ? context.l10n.defaultFolder
                                         : _draft.backupLocation,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
@@ -484,7 +433,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 const SizedBox(width: 8),
                                 OutlinedButton(
                                   onPressed: _chooseBackupLocation,
-                                  child: const Text('Cambia'),
+                                  child: Text(context.l10n.change),
                                 ),
                               ],
                             ),
@@ -495,7 +444,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                     _draft.backupLocation = '';
                                   });
                                 },
-                                child: const Text('Usa posizione predefinita'),
+                                child: Text(context.l10n.useDefaultLocation),
                               ),
                             const SizedBox(height: 16),
                             Wrap(
@@ -504,17 +453,17 @@ class _SettingsPageState extends State<SettingsPage> {
                               children: [
                                 FilledButton(
                                   onPressed: _backingUp ? null : _createBackup,
-                                  child: const Text('Esegui Backup'),
+                                  child: Text(context.l10n.createBackup),
                                 ),
                                 OutlinedButton(
                                   onPressed: () => context.go('/home'),
-                                  child: const Text('Chiudi'),
+                                  child: Text(context.l10n.close),
                                 ),
                                 OutlinedButton(
                                   onPressed: _backingUp || _backups.isEmpty
                                       ? null
                                       : () => _restoreBackup(_backups.first),
-                                  child: const Text('Ripristina Backup'),
+                                  child: Text(context.l10n.restoreBackup),
                                 ),
                               ],
                             ),
@@ -530,7 +479,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Ripristino Backup',
+                              context.l10n.restoreBackup,
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
                             const SizedBox(height: 12),
@@ -538,9 +487,9 @@ class _SettingsPageState extends State<SettingsPage> {
                               const LinearProgressIndicator(minHeight: 8),
                             if (_backingUp) const SizedBox(height: 12),
                             if (_backups.isEmpty)
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.symmetric(vertical: 24),
-                                child: Text('Nessun backup disponibile'),
+                                child: Text(context.l10n.noBackups),
                               )
                             else
                               ..._backups
@@ -555,64 +504,80 @@ class _SettingsPageState extends State<SettingsPage> {
                                         ).colorScheme.surface,
                                         borderRadius: BorderRadius.circular(8),
                                       ),
-                                      child: Row(
+                                      child: Wrap(
+                                        alignment: WrapAlignment.spaceBetween,
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                        spacing: 12,
                                         children: [
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  'Data: ${backup.name.replaceFirst('Backup ', '')}',
+                                          Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                context.l10n.backupDateLabel(
+                                                  _backupDate(backup),
                                                 ),
-                                                Text(
-                                                  'Archivio: ${backup.archiveName}',
-                                                  style: Theme.of(
-                                                    context,
-                                                  ).textTheme.bodySmall,
+                                              ),
+                                              Text(
+                                                context.l10n.backupArchive(
+                                                  backup.archiveName,
                                                 ),
-                                              ],
-                                            ),
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.bodySmall,
+                                              ),
+                                            ],
                                           ),
-                                          SizedBox(
-                                            width: 100,
-                                            child: Text(
-                                              backup.mode,
-                                              textAlign: TextAlign.center,
-                                            ),
-                                          ),
-                                          TextButton(
-                                            onPressed: _backingUp
-                                                ? null
-                                                : () => _restoreBackup(backup),
-                                            child: const Text('Ripristina'),
-                                          ),
-                                          TextButton(
-                                            onPressed: _backingUp
-                                                ? null
-                                                : () => _deleteBackup(backup),
-                                            child: const Text('Elimina'),
+                                          Text(_backupMode(backup)),
+                                          Wrap(
+                                            children: [
+                                              TextButton(
+                                                onPressed: _backingUp
+                                                    ? null
+                                                    : () => _restoreBackup(
+                                                        backup,
+                                                      ),
+                                                child: Text(
+                                                  context.l10n.restore,
+                                                ),
+                                              ),
+                                              TextButton(
+                                                onPressed: _backingUp
+                                                    ? null
+                                                    : () =>
+                                                          _deleteBackup(backup),
+                                                child: Text(
+                                                  context.l10n.delete,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ],
                                       ),
                                     ),
                                   ),
                             const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                OutlinedButton.icon(
-                                  onPressed: _backingUp
-                                      ? null
-                                      : _showBackupHistory,
-                                  icon: const Icon(Icons.history),
-                                  label: const Text('Storico'),
-                                ),
-                                const Spacer(),
-                                OutlinedButton(
-                                  onPressed: () => context.go('/home'),
-                                  child: const Text('Chiudi'),
-                                ),
-                              ],
+                            SizedBox(
+                              width: double.infinity,
+                              child: Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  OutlinedButton.icon(
+                                    onPressed: _backingUp
+                                        ? null
+                                        : _showBackupHistory,
+                                    icon: const Icon(Icons.history),
+                                    label: Text(context.l10n.history),
+                                  ),
+                                  OutlinedButton(
+                                    onPressed: () => context.go('/home'),
+                                    child: Text(context.l10n.close),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),

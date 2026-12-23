@@ -14,6 +14,9 @@ class FakeBox<T> implements Box<T> {
   Iterable<T> get values => entries.values;
 
   @override
+  T? get(dynamic key, {T? defaultValue}) => entries[key] ?? defaultValue;
+
+  @override
   Future<void> put(dynamic key, T value) async {
     entries[key] = value;
   }

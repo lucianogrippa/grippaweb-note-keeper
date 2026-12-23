@@ -26,8 +26,8 @@ class SettingsService extends ChangeNotifier implements ISettingsService {
   Future<Settings> load() async {
     _preferences ??= await SharedPreferences.getInstance();
     _settings = Settings(
-      _preferences!.getInt(_sessionDurationKey) ?? 1,
-      _preferences!.getInt(_backupDaysKey) ?? 30,
+      _preferences!.getInt(_sessionDurationKey) ?? Settings.defaultSessionInHH,
+      _preferences!.getInt(_backupDaysKey) ?? Settings.defaultBackupDays,
       _preferences!.getBool(_automaticBackupKey) ?? false,
       _preferences!.getString(_backupLocationKey) ?? '',
     );

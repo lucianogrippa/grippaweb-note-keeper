@@ -6,6 +6,7 @@ import 'package:note_keeper/app/notifiers/loading_notifier.dart';
 import 'package:note_keeper/app/notifiers/note_category_notifier.dart';
 import 'package:note_keeper/app/notifiers/note_groups_notifier.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
+import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/app/services/storage_service.dart';
@@ -15,6 +16,8 @@ import 'package:note_keeper/features/home/home_scaffold.dart';
 import 'package:note_keeper/features/widgets/theme_mode_selector.dart';
 import 'package:note_keeper/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:note_keeper/l10n/l10n.dart';
+import 'package:note_keeper/app/localization/locale_controller.dart';
 
 import 'groups_page_test.dart' show FakeAccountService;
 import 'note_search_test.dart' show SearchCategories, SearchGroups;
@@ -87,6 +90,10 @@ void main() {
       )..db = NotesBox(),
     );
     locator.registerSingleton(controller);
+    locator.registerSingleton(
+      LocaleController(await SharedPreferences.getInstance()),
+    );
+    locator.registerSingleton<INoteGroupRepository>(groups);
     addTearDown(() async {
       await locator.reset();
       controller.dispose();
@@ -174,6 +181,8 @@ void main() {
       ThemeControllerScope(
         controller: controller,
         child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: Center(child: ThemeModeSelector())),
         ),
       ),

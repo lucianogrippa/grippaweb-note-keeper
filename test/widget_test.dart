@@ -1,30 +1,50 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:note_keeper/app/localization/locale_controller.dart';
+import 'package:note_keeper/app/notifiers/auth_notifier.dart';
+import 'package:note_keeper/app/notifiers/loading_notifier.dart';
+import 'package:note_keeper/app/providers/app_provider.dart';
+import 'package:note_keeper/app/services/account_service.dart';
+import 'package:note_keeper/app/services/storage_service.dart';
+import 'package:note_keeper/app/theme/theme_controller.dart';
 import 'package:note_keeper/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'router_test.dart' show SignedOutAccount;
+import 'theme_test.dart' show ThemeStorage;
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MainApp());
+  for (final (device, saved, title) in [
+    ([const Locale('it', 'IT')], null, 'Accedi al tuo account'),
+    ([const Locale('en', 'US')], null, 'Login into account'),
+    (
+      [const Locale('fr', 'FR'), const Locale('it', 'IT')],
+      null,
+      'Login into account',
+    ),
+    ([const Locale('en', 'US')], 'it', 'Accedi al tuo account'),
+  ]) {
+    testWidgets('starts with device $device and saved language $saved', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({'language_code': ?saved});
+      final preferences = await SharedPreferences.getInstance();
+      locator.registerSingleton<IStorageService>(ThemeStorage());
+      locator.registerSingleton<IAccountService>(SignedOutAccount());
+      locator.registerSingleton(LoadingNotifier());
+      locator.registerSingleton(AuthNotifier());
+      locator.registerSingleton(ThemeController(preferences));
+      locator.registerSingleton(LocaleController(preferences));
+      tester.platformDispatcher.localesTestValue = device;
+      addTearDown(() async {
+        tester.platformDispatcher.clearLocalesTestValue();
+        await locator.reset();
+      });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
-  });
+      await tester.pumpWidget(const MainApp());
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

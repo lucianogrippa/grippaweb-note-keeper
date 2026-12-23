@@ -20,6 +20,7 @@ final Map<String, bool> routesAuthList = {
   '/home': true,
   '/groups': true,
   '/notes': true,
+  '/settings': true,
 };
 
 /// define route for entire application

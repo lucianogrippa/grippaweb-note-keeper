@@ -13,6 +13,9 @@ abstract class IAccountRepository {
 
   Future<String> loadDerivedPassword(String username);
 
+  /// Password hash of the only account, or an empty string if there is none
+  Future<String> loadAccountPasswordHash();
+
   Future<void> createAccount(RegistrationData data);
 
   Future<void> updateLastAccess(String username, DateTime lastAccess);
@@ -67,6 +70,10 @@ class AccountRepository extends BaseRepository<UserProfile>
 
     return '';
   }
+
+  @override
+  Future<String> loadAccountPasswordHash() async =>
+      db.values.firstOrNull?.passwordHash ?? '';
 
   @override
   Future<void> createAccount(RegistrationData data) async {

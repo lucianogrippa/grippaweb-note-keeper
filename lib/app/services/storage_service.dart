@@ -7,7 +7,7 @@ import 'package:note_keeper/app/services/security_service.dart';
 
 abstract class IStorageService {
   // ignore: unused_field
-  late final SecurityService _securityService;
+  late SecurityService _securityService;
 
   FutureOr<StorageState> build();
 
@@ -29,6 +29,10 @@ abstract class IStorageService {
     String signKey,
   );
 
+  /// Whether [token] was created by [storeAuthToken] with the same [signKey]
+  /// and has not been changed since
+  bool isAuthTokenAuthentic(String token, String signKey);
+
   String deriveSignKeyFromPassword(String password);
 
   Future<void> removeAuthToken();
@@ -39,14 +43,15 @@ abstract class IStorageService {
 
   Future<void> restoreMasterPassword(String password);
 
-  Future<String?> generateAndStoreMasterPassword();
+  /// Replaces the salt, so that the password hashes in a restored database match
+  Future<void> restoreSaltKey(String salt);
 
   StorageState state();
 }
 
 class StorageService implements IStorageService {
   @override
-  late final SecurityService _securityService;
+  late SecurityService _securityService;
 
   late final FlutterSecureStorage _storage;
 
@@ -85,6 +90,8 @@ class StorageService implements IStorageService {
         requireBiometricsPerOperation: false,
       ),
       lOptions: LinuxOptions.defaultOptions,
+      // The data protection keychain would need a provisioning profile
+      mOptions: const MacOsOptions(usesDataProtectionKeychain: false),
     );
 
     /// read salt value from secure storage
@@ -134,8 +141,6 @@ class StorageService implements IStorageService {
     DateTime expirationTime,
     String signKey,
   ) async {
-    final secret = '$username|${expirationTime.toIso8601String()}|$signKey';
-
     final jwt = JWT({
       'sub': username,
       'name': name,
@@ -143,9 +148,27 @@ class StorageService implements IStorageService {
       'exp': expirationTime.millisecondsSinceEpoch,
     });
 
-    final token = jwt.sign(SecretKey(secret));
+    final token = jwt.sign(
+      _tokenSecret(username, expirationTime.millisecondsSinceEpoch, signKey),
+    );
 
     await _storage.write(key: _authTokenKey, value: token);
+  }
+
+  static SecretKey _tokenSecret(Object? username, Object? exp, String signKey) =>
+      SecretKey('$username|$exp|$signKey');
+
+  @override
+  bool isAuthTokenAuthentic(String token, String signKey) {
+    final payload = JWT.tryDecode(token)?.payload;
+    if (payload is! Map || signKey.isEmpty) return false;
+    final verified = JWT.tryVerify(
+      token,
+      _tokenSecret(payload['sub'], payload['exp'], signKey),
+      // 'exp' is in milliseconds, while the library expects seconds
+      checkExpiresIn: false,
+    );
+    return verified != null;
   }
 
   @override
@@ -185,12 +208,8 @@ class StorageService implements IStorageService {
   }
 
   @override
-  Future<String?> generateAndStoreMasterPassword() async {
-    var password = SecurityService.generateUniqueKeySalt();
-
-    var hashPassword = SecurityService.sha256Hex(password);
-
-    await storeMasterPassword(hashPassword);
-    return password;
+  Future<void> restoreSaltKey(String salt) async {
+    await _storage.write(key: _saltKey, value: salt);
+    _securityService = SecurityService.initV13FixedSalt(salt);
   }
 }

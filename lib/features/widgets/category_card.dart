@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../app/domain/categories.dart';
+import 'modified_date_text.dart';
+import 'package:note_keeper/l10n/l10n.dart';
 
 class CategoryCard extends StatelessWidget {
   final void Function(NoteCategory category) onViewClick;
@@ -59,22 +60,18 @@ class CategoryCard extends StatelessWidget {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(left: 16),
-                    child: Text(
-                      'Create at: ${DateFormat.yMMMMEEEEd().format(category.createdAt)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    child: ModifiedDateText(category.updatedAt),
                   ),
                 ),
                 IconButton(
                   onPressed: () => onEditClick(category),
                   icon: const Icon(Icons.edit),
-                  tooltip: 'Edit category',
+                  tooltip: context.l10n.editCategory,
                 ),
                 IconButton(
                   onPressed: () => onDeleteClick(category),
                   icon: const Icon(Icons.delete),
-                  tooltip: 'Delete category',
+                  tooltip: context.l10n.deleteCategory,
                 ),
               ],
             ),

@@ -9,6 +9,7 @@ import 'package:note_keeper/app/repositories/category_repository.dart';
 import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
+import 'package:note_keeper/l10n/l10n.dart';
 
 class NoteSearchButton extends StatelessWidget {
   const NoteSearchButton({
@@ -27,7 +28,11 @@ class NoteSearchButton extends StatelessWidget {
   Future<void> _open(BuildContext context) async {
     final result = await showSearch<_SearchResult?>(
       context: context,
-      delegate: _NoteSearchDelegate(categoryId: categoryId, groupId: groupId),
+      delegate: _NoteSearchDelegate(
+        context.l10n,
+        categoryId: categoryId,
+        groupId: groupId,
+      ),
     );
     if (!context.mounted || result == null) return;
     if (onSelected != null && result.group.id == groupId) {
@@ -44,7 +49,7 @@ class NoteSearchButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-    tooltip: 'Search notes',
+    tooltip: context.l10n.searchNotes,
     onPressed: !enabled ? null : () => _open(context),
     icon: const Icon(Icons.search),
   );
@@ -58,9 +63,10 @@ class _SearchResult {
 }
 
 class _NoteSearchDelegate extends SearchDelegate<_SearchResult?> {
-  _NoteSearchDelegate({this.categoryId, this.groupId})
-    : super(searchFieldLabel: 'Search titles and descriptions');
+  _NoteSearchDelegate(this._l10n, {this.categoryId, this.groupId})
+    : super(searchFieldLabel: _l10n.searchFieldLabel);
 
+  final AppLocalizations _l10n;
   final String? categoryId;
   final String? groupId;
 
@@ -69,7 +75,7 @@ class _NoteSearchDelegate extends SearchDelegate<_SearchResult?> {
         .checkSessionFromStoredToken();
     if (session.status != AuthStatus.authenticated ||
         session.account.id.isEmpty) {
-      throw StateError('Session expired. Please sign in again.');
+      throw LocalizedException(_l10n.sessionExpired);
     }
     final categories = await locator<INoteCategoryRepository>().findByUserId(
       session.account.id,
@@ -87,7 +93,7 @@ class _NoteSearchDelegate extends SearchDelegate<_SearchResult?> {
         final notes = await locator<INoteRepository>().searchWithTitleOrContent(
           group.id,
           text,
-          '',
+          text,
         );
         results.addAll(
           notes.map((note) => _SearchResult(note, group, category)),
@@ -105,7 +111,7 @@ class _NoteSearchDelegate extends SearchDelegate<_SearchResult?> {
   List<Widget> buildActions(BuildContext context) => [
     if (query.isNotEmpty)
       IconButton(
-        tooltip: 'Clear search',
+        tooltip: context.l10n.clearSearch,
         icon: const Icon(Icons.clear),
         onPressed: () => query = '',
       ),
@@ -113,22 +119,22 @@ class _NoteSearchDelegate extends SearchDelegate<_SearchResult?> {
 
   @override
   Widget buildLeading(BuildContext context) => IconButton(
-    tooltip: 'Close search',
+    tooltip: context.l10n.closeSearch,
     icon: const Icon(Icons.arrow_back),
     onPressed: () => close(context, null),
   );
 
   @override
-  Widget buildResults(BuildContext context) => _buildMatches();
+  Widget buildResults(BuildContext context) => _buildMatches(context);
 
   @override
-  Widget buildSuggestions(BuildContext context) => _buildMatches();
+  Widget buildSuggestions(BuildContext context) => _buildMatches(context);
 
-  Widget _buildMatches() {
+  Widget _buildMatches(BuildContext context) {
     final text = query.trim();
     if (text.isEmpty) {
-      return const Center(
-        child: Text('Enter a note title or description to search.'),
+      return Center(
+        child: Text(context.l10n.searchPrompt),
       );
     }
     return FutureBuilder<List<_SearchResult>>(
@@ -139,12 +145,12 @@ class _NoteSearchDelegate extends SearchDelegate<_SearchResult?> {
         }
         if (snapshot.hasError) {
           return Center(
-            child: Text('Failed to search notes: ${snapshot.error}'),
+            child: Text(context.l10n.searchFailed(snapshot.error!)),
           );
         }
         final results = snapshot.requireData;
         if (results.isEmpty) {
-          return const Center(child: Text('No notes match your search.'));
+          return Center(child: Text(context.l10n.searchNoResults));
         }
         return Center(
           child: ConstrainedBox(

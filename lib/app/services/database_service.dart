@@ -63,11 +63,14 @@ class DatabaseService extends IDatabaseService {
     String? password,
   }) async {
     try {
-      password = await setupMasterPassword(password);
-
       if (password == null || password.isEmpty) {
-        debugPrint("Failed to setup master password");
-        throw ArgumentError("Failed to setup master password");
+        password = await _storageService.loadMasterPassword();
+      }
+
+      // The user chooses the master password during registration: never
+      // generate one here, or the boxes would be bound to an unknown key.
+      if (password.isEmpty) {
+        throw StateError("Master password not configured");
       }
 
       final rawKey = _generateEncryptionKey(password);
@@ -141,18 +144,6 @@ class DatabaseService extends IDatabaseService {
       debugPrint("Error opening database: $e");
       throw ArgumentError("Failed to open database: $e");
     }
-  }
-
-  Future<String?> setupMasterPassword(String? password) async {
-    if (password == null || password.isEmpty) {
-      // generate password and store it in master password
-      password = await _storageService.loadMasterPassword();
-
-      if (password.isEmpty) {
-        password = await _storageService.generateAndStoreMasterPassword();
-      }
-    }
-    return password;
   }
 
   Future<String> getDatabasesPath() async {

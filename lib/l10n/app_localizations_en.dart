@@ -1,0 +1,601 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get languageName => 'English';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get content => 'Content';
+
+  @override
+  String get title => 'Title';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get logout => 'Logout';
+
+  @override
+  String modifiedOn(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Modified: $dateString';
+  }
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String themeSaveFailed(Object error) {
+    return 'Could not save theme: $error';
+  }
+
+  @override
+  String get loginTitle => 'Login into account';
+
+  @override
+  String get login => 'Login';
+
+  @override
+  String get emailHint => 'Enter your email';
+
+  @override
+  String get passwordHint => 'Enter your password';
+
+  @override
+  String get emailRequired => 'Please enter your email';
+
+  @override
+  String get emailInvalid => 'Please enter a valid email address';
+
+  @override
+  String get passwordRequired => 'Please enter your password';
+
+  @override
+  String get invalidCredentials => 'Invalid username or password';
+
+  @override
+  String get registrationTitle => 'Registration Page';
+
+  @override
+  String get profileInformation => 'Profile Information';
+
+  @override
+  String get firstNameHint => 'Enter your first name';
+
+  @override
+  String get lastNameHint => 'Enter your last name';
+
+  @override
+  String get firstNameRequired => 'Please enter your first name';
+
+  @override
+  String get lastNameRequired => 'Please enter your last name';
+
+  @override
+  String get confirmPasswordHint => 'Confirm your password';
+
+  @override
+  String get masterPassword => 'Master Password';
+
+  @override
+  String get masterPasswordInfo =>
+      'It encrypts the database on this device and must differ from your account password.';
+
+  @override
+  String get masterPasswordHint => 'Create your master password';
+
+  @override
+  String get confirmMasterPasswordHint => 'Confirm your master password';
+
+  @override
+  String get register => 'Register';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String forbiddenCharacters(String characters) {
+    return 'The characters $characters are not allowed';
+  }
+
+  @override
+  String get passwordCriteria =>
+      'The password does not meet the criteria. 8 characters, 1 uppercase, 1 lowercase, 1 number, 1 special character.';
+
+  @override
+  String get confirmPasswordRequired => 'Please confirm your password';
+
+  @override
+  String get passwordsMismatch => 'Passwords do not match';
+
+  @override
+  String get masterPasswordRequired => 'Please enter your master password';
+
+  @override
+  String get masterPasswordMustDiffer =>
+      'The master password must differ from your password';
+
+  @override
+  String get confirmMasterPasswordRequired =>
+      'Please confirm your master password';
+
+  @override
+  String get masterPasswordsMismatch => 'Master passwords do not match';
+
+  @override
+  String get formHasErrors => 'Please correct the errors in the form';
+
+  @override
+  String get processingData => 'Processing Data';
+
+  @override
+  String get accountCreated => 'Account successfully created';
+
+  @override
+  String get accountCreationFailed => 'Failed to create account';
+
+  @override
+  String genericError(Object error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String get sessionExpired => 'Session expired. Please sign in again.';
+
+  @override
+  String get emptyCategories => 'Use add button to add categories.';
+
+  @override
+  String get newCategory => 'New Category';
+
+  @override
+  String get addCategory => 'Add category';
+
+  @override
+  String get editCategoryTitle => 'Edit Category';
+
+  @override
+  String get editCategory => 'Edit category';
+
+  @override
+  String get deleteCategoryTitle => 'Delete Category';
+
+  @override
+  String get deleteCategory => 'Delete category';
+
+  @override
+  String get deleteCategoryMessage =>
+      'Are you sure you want to delete this category? Categories containing groups cannot be deleted.';
+
+  @override
+  String get categoryHasGroups => 'Cannot delete a category containing groups.';
+
+  @override
+  String get categoryNotSaved =>
+      'Could not save category: the name may already exist';
+
+  @override
+  String categorySaveFailed(Object error) {
+    return 'Failed to save category: $error';
+  }
+
+  @override
+  String get categoryNameRequired => 'Category name cannot be empty';
+
+  @override
+  String categoryNameTooLong(int max) {
+    return 'Category name cannot exceed $max characters';
+  }
+
+  @override
+  String get categoryDescriptionRequired =>
+      'Category description cannot be empty';
+
+  @override
+  String categoryDescriptionTooLong(int max) {
+    return 'Category description cannot exceed $max characters';
+  }
+
+  @override
+  String get categoryNotFound => 'Category not found.';
+
+  @override
+  String get groups => 'Groups';
+
+  @override
+  String get emptyGroups => 'Use add button to add groups.';
+
+  @override
+  String get newGroup => 'New Group';
+
+  @override
+  String get addGroup => 'Add group';
+
+  @override
+  String get editGroupTitle => 'Edit Group';
+
+  @override
+  String get editGroup => 'Edit group';
+
+  @override
+  String get deleteGroupTitle => 'Delete Group';
+
+  @override
+  String get deleteGroup => 'Delete group';
+
+  @override
+  String get deleteGroupMessage =>
+      'Are you sure you want to delete this group? Groups containing notes cannot be deleted.';
+
+  @override
+  String get groupHasNotes => 'Cannot delete a group containing notes.';
+
+  @override
+  String get groupNameRequired => 'Group name cannot be empty';
+
+  @override
+  String get groupNotSaved => 'Failed to save group.';
+
+  @override
+  String groupSaveFailed(Object error) {
+    return 'Failed to save group: $error';
+  }
+
+  @override
+  String get groupNotDeleted => 'Failed to delete group.';
+
+  @override
+  String groupDeleteFailed(Object error) {
+    return 'Failed to delete group: $error';
+  }
+
+  @override
+  String groupsLoadFailed(Object error) {
+    return 'Failed to load groups: $error';
+  }
+
+  @override
+  String get groupNotFound => 'Group not found.';
+
+  @override
+  String get groupClosed => 'The group is no longer open.';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get emptyNotes => 'Use add button to add notes.';
+
+  @override
+  String get newNote => 'New Note';
+
+  @override
+  String get addNote => 'Add note';
+
+  @override
+  String get editNoteTitle => 'Edit Note';
+
+  @override
+  String get editNote => 'Edit note';
+
+  @override
+  String get deleteNoteTitle => 'Delete Note';
+
+  @override
+  String get deleteNote => 'Delete note';
+
+  @override
+  String get deleteNoteMessage => 'Are you sure you want to delete this note?';
+
+  @override
+  String get noteNotDeleted => 'Could not delete note.';
+
+  @override
+  String noteDeleteFailed(Object error) {
+    return 'Could not delete note: $error';
+  }
+
+  @override
+  String get noteNotFound => 'Note not found.';
+
+  @override
+  String get noteUnavailable => 'Note is no longer available.';
+
+  @override
+  String notesLoadFailed(Object error) {
+    return 'Failed to load notes: $error';
+  }
+
+  @override
+  String noteSavedReloadFailed(Object error) {
+    return 'Note saved, but could not reload notes: $error';
+  }
+
+  @override
+  String noteSaveFailed(Object error) {
+    return 'Could not save note: $error';
+  }
+
+  @override
+  String get noteRejected => 'Check the title and encryption settings.';
+
+  @override
+  String get noteNotDecrypted => 'Unable to decrypt note.';
+
+  @override
+  String noteDecryptFailed(Object error) {
+    return 'Unable to decrypt note: $error';
+  }
+
+  @override
+  String get showContent => 'Show content';
+
+  @override
+  String get hideContent => 'Hide content';
+
+  @override
+  String get copyNote => 'Copy note';
+
+  @override
+  String get copyTitle => 'Copy title';
+
+  @override
+  String get copyContent => 'Copy content';
+
+  @override
+  String get titleCopied => 'Title copied to clipboard.';
+
+  @override
+  String get contentCopied => 'Content copied to clipboard.';
+
+  @override
+  String copyFailed(Object error) {
+    return 'Could not copy to clipboard: $error';
+  }
+
+  @override
+  String get clipboardUnavailable => 'Clipboard is not available.';
+
+  @override
+  String get titleRequired => 'Title is required';
+
+  @override
+  String get encryptNote => 'Encrypt note';
+
+  @override
+  String get searchNotes => 'Search notes';
+
+  @override
+  String get searchFieldLabel => 'Search titles, descriptions and content';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get closeSearch => 'Close search';
+
+  @override
+  String get searchPrompt => 'Enter a title, description or content to search.';
+
+  @override
+  String searchFailed(Object error) {
+    return 'Failed to search notes: $error';
+  }
+
+  @override
+  String get searchNoResults => 'No notes match your search.';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageLabel => 'Application language';
+
+  @override
+  String get languageDevice => 'Device language';
+
+  @override
+  String get languageSaveFailed => 'Could not save the language';
+
+  @override
+  String get session => 'Session';
+
+  @override
+  String get sessionDuration => 'Maximum session duration';
+
+  @override
+  String get sessionDurationHelp => 'Applies from the next login';
+
+  @override
+  String get loginAtEveryStart => 'Login at every start';
+
+  @override
+  String hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsSaved => 'Settings saved';
+
+  @override
+  String get settingsSaveFailed => 'Could not save the settings';
+
+  @override
+  String get backup => 'Backup';
+
+  @override
+  String get backupRetention => 'Days to keep backups in the history';
+
+  @override
+  String get neverDeleted => 'Never deleted';
+
+  @override
+  String get automaticBackup => 'Automatic backup';
+
+  @override
+  String get automaticBackupHelp => 'When on, a backup is created every day';
+
+  @override
+  String get backupLocation => 'Backup location on disk';
+
+  @override
+  String get backupLocationUnavailable =>
+      'The backup folder is not accessible. Choose another one.';
+
+  @override
+  String get defaultFolder => 'Default folder';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get select => 'Select';
+
+  @override
+  String get useDefaultLocation => 'Use default location';
+
+  @override
+  String get createBackup => 'Create backup';
+
+  @override
+  String get createBackupMessage =>
+      'Enter your current password to create the backup.';
+
+  @override
+  String get backupCreated => 'Backup created';
+
+  @override
+  String get backupCreationFailed => 'Could not create the backup';
+
+  @override
+  String get backupInProgress => 'Another backup operation is in progress';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get backupPassword => 'Backup password';
+
+  @override
+  String get invalidPassword => 'Invalid password';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String get restoreBackup => 'Restore backup';
+
+  @override
+  String restoreBackupMessage(String date) {
+    return 'Restore the backup of $date.\nEnter the password of the profile stored in the backup.';
+  }
+
+  @override
+  String get backupRestored => 'Backup restored';
+
+  @override
+  String get backupRestoreFailed => 'Could not restore the backup';
+
+  @override
+  String get deleteBackup => 'Delete backup';
+
+  @override
+  String deleteBackupMessage(String name) {
+    return 'Permanently delete $name?';
+  }
+
+  @override
+  String get backupDeleteFailed => 'Could not delete the backup';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get backupHistory => 'Backup history';
+
+  @override
+  String get noBackups => 'No backups available';
+
+  @override
+  String backupDate(DateTime date, DateTime time) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+    final intl.DateFormat timeDateFormat = intl.DateFormat.Hm(localeName);
+    final String timeString = timeDateFormat.format(time);
+
+    return '$dateString $timeString';
+  }
+
+  @override
+  String backupDateLabel(String date) {
+    return 'Date: $date';
+  }
+
+  @override
+  String backupArchive(String name) {
+    return 'Archive: $name';
+  }
+
+  @override
+  String get backupAutomatic => 'Automatic';
+
+  @override
+  String get backupManual => 'Manual';
+}

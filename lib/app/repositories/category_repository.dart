@@ -92,6 +92,16 @@ class NoteCategoryRepository extends BaseRepository<NoteCategory>
       return null;
     }
 
+    final nameExists = db.values.any(
+      (row) =>
+          row.id != category.id &&
+          row.userId == category.userId &&
+          row.name == category.name,
+    );
+    if (nameExists) {
+      return null;
+    }
+
     category.updatedAt = DateTime.now();
 
     await db.put(category.id, category);

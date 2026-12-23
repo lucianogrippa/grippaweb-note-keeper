@@ -16,7 +16,7 @@ class NoteCategoryNotifier extends ChangeNotifier {
 
   Future<NoteCategory?> addCategory(NoteCategory category) async {
     var cat = await _categoryRepo.add(category);
-    loadCategories(category.userId);
+    if (cat != null) await loadCategories(category.userId);
     return cat;
   }
 
@@ -25,9 +25,10 @@ class NoteCategoryNotifier extends ChangeNotifier {
     loadCategories(category.userId);
   }
 
-  Future<void> updateCategory(NoteCategory category) async {
-    await _categoryRepo.edit(category);
-    loadCategories(category.userId);
+  Future<NoteCategory?> updateCategory(NoteCategory category) async {
+    final result = await _categoryRepo.edit(category);
+    if (result != null) await loadCategories(category.userId);
+    return result;
   }
 
   NoteCategory getCategoryById(String categoryId) {

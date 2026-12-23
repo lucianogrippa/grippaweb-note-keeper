@@ -8,6 +8,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   provider: ^6.1.5+1
   go_router: ^18.0.1
@@ -33,6 +35,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  file_selector_platform_interface: any
 
   hive_ce_generator: any
 
@@ -41,3 +44,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Generates the translations in lib/l10n, see l10n.yaml
+  generate: true

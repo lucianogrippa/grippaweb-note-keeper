@@ -13,6 +13,7 @@ import 'package:note_keeper/features/home/note_search.dart';
 import 'package:note_keeper/features/widgets/category_card.dart';
 import 'package:note_keeper/features/widgets/category_dialog.dart';
 import 'package:note_keeper/features/widgets/responsive_grid.dart';
+import 'package:note_keeper/l10n/l10n.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -27,7 +28,6 @@ class _HomePageState extends State<HomePage> {
   final groupsRepository = locator<INoteGroupRepository>();
 
   final noteCategoryNotifier = locator<NoteCategoryNotifier>();
-  ValueNotifier<String> outputMessage = ValueNotifier('');
 
   @override
   void initState() {
@@ -53,6 +53,7 @@ class _HomePageState extends State<HomePage> {
         const NoteSearchButton(),
         IconButton(
           onPressed: () => _showAddCategory(context),
+          tooltip: context.l10n.addCategory,
           icon: const Icon(Icons.add),
         ),
       ],
@@ -63,7 +64,7 @@ class _HomePageState extends State<HomePage> {
             var totalCategories = noteCategoryNotifier.categoryList.length;
 
             if (totalCategories == 0) {
-              return Text('Use add button to add categories.');
+              return Text(context.l10n.emptyCategories);
             }
 
             return ResponsiveGrid(
@@ -95,26 +96,81 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _showEditDialog(BuildContext context, NoteCategory category) {
+    _showCategoryDialog(
+      context,
+      title: context.l10n.editCategoryTitle,
+      category: category,
+      save: (edited) => noteCategoryNotifier.updateCategory(
+        // The dialog only returns the id and the editable fields
+        edited
+          ..userId = category.userId
+          ..createdAt = category.createdAt,
+      ),
+    );
+  }
+
+  void _showAddCategory(BuildContext context) {
+    _showCategoryDialog(
+      context,
+      title: context.l10n.newCategory,
+      save: (category) => noteCategoryNotifier.addCategory(
+        category..userId = authNotifier.state.account.id,
+      ),
+    );
+  }
+
+  /// Keeps the dialog open, with its content, until [save] succeeds.
+  void _showCategoryDialog(
+    BuildContext context, {
+    required String title,
+    required Future<NoteCategory?> Function(NoteCategory category) save,
+    NoteCategory? category,
+  }) {
     showDialog(
       context: context,
-      builder: (context) {
-        return NoteCategoryDialog(
-          title: 'Edit Category',
-          category: category,
-          onSubmit: (NoteCategory categoryItem) {
+      builder: (context) => NoteCategoryDialog(
+        title: title,
+        category: category,
+        onSubmit: (NoteCategory categoryItem) async {
+          var error = _validateCategory(categoryItem);
+          if (error == null) {
             loadNotifier.show();
-
-            Future.delayed(Duration(milliseconds: 300), () async {
-              if (!context.mounted) return;
-
-              await _confirmEditCategory(context, categoryItem);
+            try {
+              if (await save(categoryItem) == null) {
+                error = context.l10n.categoryNotSaved;
+              }
+            } catch (e) {
+              error = context.l10n.categorySaveFailed(e);
+            } finally {
               loadNotifier.hide();
-              Navigator.of(context).pop(true);
-            });
-          },
-        );
-      },
+            }
+          }
+          if (!context.mounted) return;
+          if (error == null) {
+            Navigator.of(context).pop();
+            return;
+          }
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(error)));
+        },
+      ),
     );
+  }
+
+  /// Returns the error to show, or null if the category is valid.
+  String? _validateCategory(NoteCategory category) {
+    if (category.name.isEmpty) return context.l10n.categoryNameRequired;
+    if (category.name.length > 150) {
+      return context.l10n.categoryNameTooLong(150);
+    }
+    if (category.description.isEmpty) {
+      return context.l10n.categoryDescriptionRequired;
+    }
+    if (category.description.length > 300) {
+      return context.l10n.categoryDescriptionTooLong(300);
+    }
+    return null;
   }
 
   Future<void> _showDeleteDialog(
@@ -125,22 +181,22 @@ class _HomePageState extends State<HomePage> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Delete Category'),
-          content: const Text(
-            'Are you sure you want to delete this category? Categories containing groups cannot be deleted.',
+          title: Text(context.l10n.deleteCategoryTitle),
+          content: Text(
+            context.l10n.deleteCategoryMessage,
           ),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop(false);
               },
-              child: const Text('Cancel'),
+              child: Text(context.l10n.cancel),
             ),
             ElevatedButton(
               onPressed: () {
                 Navigator.of(context).pop(true);
               },
-              child: const Text('Delete'),
+              child: Text(context.l10n.delete),
             ),
           ],
         );
@@ -154,84 +210,13 @@ class _HomePageState extends State<HomePage> {
     context.go('/groups/${category.id}');
   }
 
-  void _showAddCategory(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return NoteCategoryDialog(
-          title: 'New Category',
-          onSubmit: (NoteCategory categoryItem) {
-            loadNotifier.show();
-
-            Future.delayed(Duration(milliseconds: 300), () async {
-              if (!context.mounted) return;
-              await _confirmAddCategory(
-                context,
-                categoryItem.name,
-                categoryItem.description,
-              );
-              loadNotifier.hide();
-            });
-          },
-        );
-      },
-    );
-  }
-
-  Future<void> _confirmAddCategory(
-    BuildContext context,
-    String categoryName,
-    String categoryDescription,
-  ) async {
-    outputMessage.value = '';
-
-    if (categoryName.isNotEmpty) {
-      if (categoryName.isEmpty) {
-        outputMessage.value = 'Category name cannot be empty';
-      }
-
-      // max 150 characters for category name
-      if (categoryName.length > 150) {
-        outputMessage.value = 'Category name cannot exceed 150 characters';
-      }
-
-      if (categoryDescription.isEmpty) {
-        outputMessage.value = 'Category description cannot be empty';
-      }
-
-      // max 300 characters for category description
-      if (categoryDescription.length > 300) {
-        outputMessage.value =
-            'Category description cannot exceed 300 characters';
-      }
-
-      NoteCategory category = NoteCategory()
-        ..id = ''
-        ..name = categoryName
-        ..description = categoryDescription
-        ..userId = authNotifier.state.account.id;
-
-      // Add the new category using the notifier
-      var newCategory = await noteCategoryNotifier.addCategory(category);
-
-      if (newCategory == null) {
-        outputMessage.value = 'Failed to add category';
-        return;
-      }
-
-      if (!context.mounted) return;
-
-      Navigator.of(context).pop();
-    }
-  }
-
   Future<void> _confirmDelete(NoteCategory category) async {
     final groups = await groupsRepository.getAllGroups(category.id);
     if (groups.isNotEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Cannot delete a category containing groups.'),
+        SnackBar(
+          content: Text(context.l10n.categoryHasGroups),
         ),
       );
       return;
@@ -239,9 +224,4 @@ class _HomePageState extends State<HomePage> {
 
     await noteCategoryNotifier.deleteCategory(category);
   }
-
-  Future<void> _confirmEditCategory(
-    BuildContext context,
-    NoteCategory categoryItem,
-  ) async {}
 }
