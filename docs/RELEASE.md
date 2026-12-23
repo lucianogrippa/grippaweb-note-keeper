@@ -168,7 +168,7 @@ Risultato atteso: `Success`. Poi controllare, usando solo dati di prova:
 
 3. Nella scheda `Actions` attendere la fine del workflow `Release`. Esegue i test, crea i pacchetti Linux e Windows e prepara una release in bozza con il file `SHA256SUMS.txt`, che serve a controllarli.
 4. Aprire la bozza nella pagina `Releases`, scaricare i pacchetti e provarli. La bozza non è visibile agli utenti.
-5. Allegare a mano gli altri pacchetti verificati, ad esempio quello Android firmato.
+5. Creare sul proprio computer il pacchetto Android firmato, dallo stesso tag, e allegarlo alla bozza con il nome `note-keeper-v<versione>-android.apk`. Allegare anche il suo codice di controllo, creato con `sha256sum`: `SHA256SUMS.txt` contiene solo i pacchetti Linux e Windows.
 6. Premere `Publish release`.
 
 I pacchetti Linux e Windows sono per computer a 64 bit (x64) e non sono firmati: Windows può mostrare un avviso di SmartScreen. Il pacchetto Linux è compilato su Ubuntu 24.04 e può non avviarsi su sistemi più vecchi.
