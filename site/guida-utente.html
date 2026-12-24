@@ -61,8 +61,12 @@
       <h3>Linux</h3>
       <ol>
         <li>Scarica il file <code>.tar.gz</code> per Linux ed estrailo. È compilato su Ubuntu 24.04 e può non avviarsi su sistemi più vecchi.</li>
-        <li>Avvia <code>note_keeper</code> dalla cartella estratta.</li>
+        <li>Sposta la cartella estratta dove vuoi conservarla.</li>
+        <li>Apri il terminale in quella cartella e avvia <code>./install.sh</code>, senza <code>sudo</code>.</li>
+        <li>Apri <strong>Note Keeper</strong> dal menu delle applicazioni.</li>
       </ol>
+      <p>Lo script aggiunge solo la voce con l'icona nel menu del tuo utente. Se sposti la cartella, avvialo di nuovo. Per togliere la voce usa <code>./uninstall.sh</code>: le note non vengono cancellate.</p>
+      <p>Puoi anche avviare <code>note_keeper</code> dalla cartella, senza lo script. Il file ha un simbolo generico, perché su Linux un eseguibile non può contenere un'icona.</p>
       <p>Servono le librerie GTK 3 e libsecret e un portachiavi di sistema, come GNOME Keyring, dove l'app conserva la chiave del database.</p>
       <h3>Se non ci sono pacchetti</h3>
       <p>L'app si può compilare dal codice: i passaggi sono nella <a href="guida-sviluppatore.html#avvio">guida sviluppatore</a>.</p>
@@ -152,7 +156,7 @@
       <p>Una volta al giorno l'app controlla su GitHub se c'è una nuova versione e, se la trova, la propone nella pagina iniziale. Con <strong>Più tardi</strong> l'avviso torna il giorno dopo.</p>
       <ul>
         <li><strong>Android:</strong> premi <strong>Aggiorna</strong>. L'app scarica la nuova versione, la controlla e fa un backup. Poi Android chiede la conferma e, la prima volta, il permesso di installare app. Alla fine riapri l'app.</li>
-        <li><strong>Windows e Linux:</strong> premi <strong>Apri la pagina di download</strong>. Fai un backup, chiudi l'app, scarica il pacchetto ed estrailo in una nuova cartella. I dati restano, perché sono salvati altrove.</li>
+        <li><strong>Windows e Linux:</strong> premi <strong>Apri la pagina di download</strong>. Fai un backup, chiudi l'app, scarica il pacchetto ed estrailo in una nuova cartella. Su Linux avvia anche <code>./install.sh</code> dalla nuova cartella. I dati restano, perché sono salvati altrove.</li>
       </ul>
       <p>In <strong>Impostazioni &gt; Aggiornamenti</strong> trovi la versione installata, puoi controllare subito o spegnere il controllo automatico. GitHub vede solo l'indirizzo IP, come per qualsiasi pagina web: le note non vengono mai inviate.</p>
       <div class="note"><p>La versione 1.0.1 e le precedenti non hanno questa funzione: la versione successiva va installata a mano.</p></div>

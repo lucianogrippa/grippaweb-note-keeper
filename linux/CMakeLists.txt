@@ -98,6 +98,13 @@ install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/runner/resources/app_icon.png"
   DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   COMPONENT Runtime)
 
+# Scripts that add the application to the menu, or remove it
+install(PROGRAMS
+  "${CMAKE_CURRENT_SOURCE_DIR}/packaging/install.sh"
+  "${CMAKE_CURRENT_SOURCE_DIR}/packaging/uninstall.sh"
+  DESTINATION "${CMAKE_INSTALL_PREFIX}"
+  COMPONENT Runtime)
+
 install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   COMPONENT Runtime)
 

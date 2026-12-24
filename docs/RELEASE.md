@@ -157,6 +157,8 @@ Each desktop platform must be built on its own operating system.
 
 For Linux and Windows, distribute the whole folder, not only the executable.
 
+A Linux executable cannot contain an icon. The folder includes `install.sh` and `uninstall.sh` (from `linux/packaging`), which add the app with its icon to the applications menu of the user, or remove it.
+
 The Linux, Windows and Android packages do not have to be built by hand: the `Release` workflow (`.github/workflows/release.yml`) creates them when a tag is pushed, see [Publish](#6-publish).
 
 ### 4. Check the Android signature

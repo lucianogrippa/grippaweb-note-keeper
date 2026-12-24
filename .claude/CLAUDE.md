@@ -36,7 +36,7 @@ Hive adapters are written by hand, so `../build-runner.sh` and `hive_ce_generato
 
 **Look.** `app/theme/app_theme.dart` holds colors, shapes and the bundled Roboto font: pages use the theme, never fixed colors. Reuse the shared widgets in `lib/features/widgets` (`ItemCard`, `SectionCard`, `AuthScaffold`, `AddButton`, `EmptyState`, `confirmDelete`).
 
-**Icon.** `tool/build_icons.py` (Python, Pillow) draws the icon and writes every platform file: edit the script, never the images. The Linux window icon is loaded from `data/app_icon.png` next to the executable.
+**Icon.** `tool/build_icons.py` (Python, Pillow) draws the icon and writes every platform file: edit the script, never the images. The Linux window icon is loaded from `data/app_icon.png` next to the executable; the menu entry with the icon is created by `linux/packaging/install.sh`, and its file name must be `APPLICATION_ID`.
 
 **Translations.** Every text shown to the user comes from `context.l10n` (`lib/l10n/l10n.dart`) and must be in both `app_en.arb` (the template) and `app_it.arb`. Services and repositories never return texts for the user: they throw typed exceptions that the page translates. `LocaleController` stores the chosen language; without a choice, the main device language is used, or English if it isn't available.
 
