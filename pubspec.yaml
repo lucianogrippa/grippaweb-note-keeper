@@ -1,6 +1,6 @@
 name: note_keeper
 description: "Keep your notes safe and secure with Note Keeper, All data are stored in local device in secure storage and not shared to any other server or cloud storage. Note Keeper is a simple and easy to use note taking app that allows you to create, edit and delete notes. You can also set a password to protect your notes."
-version: 1.0.1+2
+version: 1.1.0+3
 
 environment:
   sdk: ^3.12.2
