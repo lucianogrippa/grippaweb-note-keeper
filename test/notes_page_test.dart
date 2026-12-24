@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:note_keeper/app/services/clipboard_service.dart';
 import 'package:note_keeper/app/domain/groups.dart';
 import 'package:note_keeper/app/domain/notes.dart';
 import 'package:note_keeper/app/notifiers/note_groups_notifier.dart';
@@ -18,6 +19,7 @@ import 'groups_page_test.dart'
     show FakeAccountService, FakeCategories, FakeGroups;
 import 'notes_repository_test.dart'
     show NoteTestDatabase, NoteTestStorage, NotesBox;
+import 'clipboard_service_test.dart' show FakeClipboard;
 
 class PageGroups extends FakeGroups {
   @override
@@ -52,6 +54,7 @@ void main() {
     locator.registerSingleton<INoteGroupRepository>(groups);
     locator.registerSingleton<INoteRepository>(repository);
     locator.registerSingleton<IAccountService>(account);
+    locator.registerSingleton<IClipboardService>(FakeClipboard());
     router = GoRouter(
       initialLocation: '/groups/category',
       routes: [

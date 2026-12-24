@@ -157,6 +157,8 @@ Each desktop platform must be built on its own operating system.
 
 For Linux and Windows, distribute the whole folder, not only the executable.
 
+A Linux executable cannot contain an icon. The folder includes `install.sh` and `uninstall.sh` (from `linux/packaging`), which add the app with its icon to the applications menu of the user, or remove it.
+
 The Linux, Windows and Android packages do not have to be built by hand: the `Release` workflow (`.github/workflows/release.yml`) creates them when a tag is pushed, see [Publish](#6-publish).
 
 ### 4. Check the Android signature
@@ -202,6 +204,14 @@ Expected result: `Success`. Then check, using only test data:
 4. When the workflow waits for a review, check that the tag is the one just created, press `Review deployments`, select `release` and approve. The workflow signs the Android package and prepares a draft release with the file `SHA256SUMS.txt`, used to check all the packages. If the key is not the one of the previous versions, it stops.
 5. Open the draft in the `Releases` page, download the packages and try them. Users cannot see the draft.
 6. Write the release notes in English, then press `Publish release`.
+
+As soon as the release is published, the installed apps offer it to their users, within a day. For this reason:
+
+- publish only packages that have been tried: the app offers the release marked as `Latest`, never drafts or pre-releases;
+- do not rename the packages: the app looks for `note-keeper-v<version>-android.apk`;
+- the release notes are shown in the app as plain text: keep them short.
+
+Version 1.0.1 and earlier do not look for updates: their users must install the next version by hand.
 
 The Linux and Windows packages are for 64-bit computers (x64) and are not signed: Windows may show a SmartScreen warning. The Linux package is built on Ubuntu 24.04 and may not start on older systems.
 

@@ -3,6 +3,8 @@
 These diagrams show how Note Keeper handles its main use cases. The rules behind them are in the [functional specification](README.md).
 
 - [Startup and access](#startup-and-access)
+- [Automatic lock](#automatic-lock)
+- [Recovery](#recovery)
 - [Registration](#registration)
 - [Login](#login)
 - [Encrypted notes](#encrypted-notes)
@@ -11,6 +13,7 @@ These diagrams show how Note Keeper handles its main use cases. The rules behind
 - [Transfer with a file](#transfer-with-a-file)
 - [Transfer over Wi-Fi](#transfer-over-wi-fi)
 - [Import](#import)
+- [Update](#update)
 
 Some names are shortened: "Secure storage" is `StorageService`, which wraps the secure storage of the platform, and "Database" is the Hive database with its repositories. The "database key" is the key derived from the master password.
 
@@ -28,7 +31,9 @@ sequenceDiagram
 
     User->>Router: Open a page
     Router->>Storage: Is there a database key?
-    alt No key (first launch)
+    alt Storage not readable, or a database without its key
+        Router-->>User: Recovery page
+    else No key and no database (first launch)
         Router-->>User: Registration page
     else Key found
         Router->>Account: Is there an account?
@@ -49,6 +54,72 @@ sequenceDiagram
     end
 ```
 
+## Automatic lock
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Lock as InactivityLock
+    participant Service as AutoLockService
+    participant Account as AccountService
+
+    loop While the app is used
+        User->>Lock: Touch, key, mouse or typed text
+        Lock->>Service: Record the activity
+    end
+    Note over Lock,Service: Every 5 seconds the time of the last activity is saved
+    Lock->>Service: Has the time of the settings passed?
+    Lock-->>User: Hide the pages and ask for the password
+    User->>Lock: Account password
+    Lock->>Account: Check the session and the password
+    alt Correct
+        Lock-->>User: Pages as they were
+    else Wrong password
+        Lock-->>User: Error, still locked
+    else Session expired, or logout
+        Lock->>Account: Log out
+        Lock-->>User: Login page
+    end
+```
+
+If the app was closed, `AccountService` compares the saved time at the next start and ends the session when needed.
+
+## Recovery
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Page as Recovery page
+    participant Recovery as RecoveryService
+    participant Storage as Secure storage
+    participant DB as Database
+
+    alt Try again
+        User->>Page: Try again
+        Page->>Recovery: Retry
+        Recovery->>Storage: Read the key again
+        Recovery->>DB: If there is a key, open the boxes
+    else Master password
+        User->>Page: Master password
+        Page->>Recovery: Recover
+        Recovery->>DB: Read the copy of the salt
+        Recovery->>Recovery: Derive the key
+        Recovery->>DB: Does the key open the profile?
+        alt Wrong master password
+            Page-->>User: Error, nothing has changed
+        else Correct
+            Recovery->>Storage: Delete everything, then store the salt and the key
+            Recovery->>DB: Open the boxes
+            Page-->>User: Login page
+        end
+    else Start over
+        User->>Page: Start over and confirm
+        Recovery->>Storage: Delete everything
+        Recovery->>DB: Move the database to another folder
+        Page-->>User: Registration page
+    end
+```
+
 ## Registration
 
 ```mermaid
@@ -62,11 +133,12 @@ sequenceDiagram
     User->>Page: Profile, password and master password
     Page->>Page: Validate the fields
     Page->>Registration: Register the account
-    Registration->>DB: Delete any database without an account
+    Registration->>DB: Set aside a database with a profile, delete an empty one
     Registration->>Storage: Store the master password
     Storage->>Storage: Derive the key (SHA-256, then Argon2id with the salt)
     Note over Storage: Only the derived key is saved
     Registration->>DB: Open the boxes, encrypted with the key
+    Registration->>DB: Save a copy of the salt
     Registration->>DB: Create the account with the password hash
     alt Success
         Registration-->>Page: Account created
@@ -196,10 +268,13 @@ sequenceDiagram
         Backup-->>Page: Error, nothing has changed
         Page-->>User: Invalid password
     else Correct password
+        Backup->>Folder: Copy the backup to a temporary folder
         Backup->>DB: Close the boxes
-        Backup->>DB: Delete the current database files
-        Backup->>DB: Copy the files from the backup
-        Backup->>Storage: Replace the database key and the salt
+        Backup->>Backup: Check that the key opens the copy
+        Backup->>DB: Put the copy in place of the database, which is kept
+        Backup->>Storage: Replace the salt and the database key
+        Note over Backup,Storage: If a step fails, the previous database, key and salt come back
+        Backup->>DB: Delete the previous database
         Backup->>DB: Open the boxes again
         Page->>Auth: Check the session
         alt The session is still valid
@@ -299,6 +374,46 @@ sequenceDiagram
             Transfer->>DB: Save categories, then groups, then notes
             Note over Transfer,DB: Encrypted notes are encrypted again with the key of this device
             Page-->>User: Import completed
+        end
+    end
+```
+
+## Update
+
+The check starts when the page of the categories opens, at most once a day. Without a connection nothing is shown.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Page as Categories page
+    participant Update as UpdateService
+    participant GitHub
+    participant Backup as BackupService
+    participant System as Android or browser
+
+    Page->>Update: Is there an update to offer?
+    opt Check turned on, and a day has passed
+        Update->>GitHub: Latest published release
+        GitHub-->>Update: Version, notes and packages
+    end
+    opt Newer version
+        Update-->>Page: Update
+        Page-->>User: Version and release notes
+        alt Later
+            User->>Page: Later
+            Page->>Update: Offer it again after a day
+        else Update, on Android
+            User->>Page: Update
+            Page->>Update: Install
+            Update->>GitHub: Download the package
+            Update->>Update: Check size and SHA-256 digest
+            Update->>Backup: Create a backup
+            Update->>System: Install the package
+            System-->>User: Confirmation
+            Note over System: Checks the signature, then closes and replaces the app
+        else Open the download page, on the other platforms
+            User->>Page: Open the download page
+            Page->>System: Open the page in the browser
         end
     end
 ```

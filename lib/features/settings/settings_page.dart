@@ -13,6 +13,7 @@ import 'package:note_keeper/app/services/settings_service.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
 import 'package:note_keeper/features/settings/language_card.dart';
 import 'package:note_keeper/features/settings/password_dialog.dart';
+import 'package:note_keeper/features/settings/updates_card.dart';
 import 'package:note_keeper/features/widgets/section_card.dart';
 import 'package:note_keeper/l10n/l10n.dart';
 
@@ -341,6 +342,32 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<int>(
+                      isExpanded: true,
+                      initialValue: _draft.autoLockMinutes,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.autoLock,
+                        helperText: context.l10n.autoLockHelp,
+                        helperMaxLines: 3,
+                      ),
+                      items: [
+                        for (final minutes in [1, 5, 15, 30, 60])
+                          DropdownMenuItem(
+                            value: minutes,
+                            child: Text(context.l10n.minutes(minutes)),
+                          ),
+                        DropdownMenuItem(
+                          value: 0,
+                          child: Text(context.l10n.autoLockNever),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() => _draft.autoLockMinutes = value);
+                        }
+                      },
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -585,6 +612,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                const UpdatesCard(),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   Text(

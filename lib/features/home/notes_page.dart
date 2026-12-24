@@ -9,6 +9,7 @@ import 'package:note_keeper/app/repositories/category_repository.dart';
 import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
+import 'package:note_keeper/app/services/clipboard_service.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
 import 'package:note_keeper/features/home/note_search.dart';
 import 'package:note_keeper/features/widgets/add_button.dart';
@@ -450,7 +451,11 @@ class _CopyNoteMenu extends StatelessWidget {
     final text = field == _CopyNoteField.title ? title : content;
     if (text == null) return;
     try {
-      await Clipboard.setData(ClipboardData(text: text));
+      if (field == _CopyNoteField.title) {
+        await Clipboard.setData(ClipboardData(text: text));
+      } else {
+        await locator<IClipboardService>().copySecret(text);
+      }
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()

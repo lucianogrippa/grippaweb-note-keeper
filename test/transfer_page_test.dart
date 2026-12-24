@@ -2,6 +2,7 @@ import 'package:file_selector_platform_interface/file_selector_platform_interfac
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:note_keeper/app/services/clipboard_service.dart';
 import 'package:note_keeper/app/domain/categories.dart';
 import 'package:note_keeper/app/domain/groups.dart';
 import 'package:note_keeper/app/domain/notes.dart';
@@ -17,6 +18,7 @@ import 'package:note_keeper/l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'settings_page_test.dart' show FakeFileSelector, PasswordAccount;
+import 'clipboard_service_test.dart' show FakeClipboard;
 
 class TransferFileSelector extends FakeFileSelector {
   @override
@@ -156,6 +158,7 @@ void main() {
     locator.registerSingleton<INetworkTransferService>(network);
     locator.registerSingleton<ITransferService>(transfers);
     locator.registerSingleton<IAccountService>(PasswordAccount());
+    locator.registerSingleton<IClipboardService>(FakeClipboard());
   });
 
   tearDown(() async => locator.reset());

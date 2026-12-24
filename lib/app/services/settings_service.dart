@@ -12,6 +12,7 @@ class SettingsService extends ChangeNotifier implements ISettingsService {
   static const _sessionDurationKey = 'settings_max_duration_session_hours';
   static const _backupDaysKey = 'settings_max_backup_days';
   static const _automaticBackupKey = 'settings_automatic_backup';
+  static const _autoLockKey = 'settings_auto_lock_minutes';
   static const _backupLocationKey = 'settings_backup_location';
 
   Settings _settings = Settings.defaults();
@@ -30,6 +31,7 @@ class SettingsService extends ChangeNotifier implements ISettingsService {
       _preferences!.getInt(_backupDaysKey) ?? Settings.defaultBackupDays,
       _preferences!.getBool(_automaticBackupKey) ?? false,
       _preferences!.getString(_backupLocationKey) ?? '',
+      _preferences!.getInt(_autoLockKey) ?? Settings.defaultAutoLockMinutes,
     );
     notifyListeners();
     return _settings;
@@ -43,6 +45,7 @@ class SettingsService extends ChangeNotifier implements ISettingsService {
       settings.maxDurationSessionInHH,
     );
     await _preferences!.setInt(_backupDaysKey, settings.maxBackupDays);
+    await _preferences!.setInt(_autoLockKey, settings.autoLockMinutes);
     await _preferences!.setBool(
       _automaticBackupKey,
       settings.automaticBackupEnabled,

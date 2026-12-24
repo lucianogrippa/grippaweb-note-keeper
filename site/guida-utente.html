@@ -32,6 +32,7 @@
         <li><a href="#backup">Fare e ripristinare un backup</a></li>
         <li><a href="#trasferire">Trasferire note a un altro dispositivo</a></li>
         <li><a href="#aspetto">Cambiare tema e lingua</a></li>
+        <li><a href="#aggiornare">Aggiornare l'app</a></li>
         <li><a href="#problemi">Problemi comuni</a></li>
         </ul>
       </nav>
@@ -44,12 +45,12 @@
       <p>Quando sono disponibili, i pacchetti pronti si trovano nella pagina <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/releases">Releases</a> del progetto.</p>
       <h3>Android</h3>
       <ol>
-        <li>Dal telefono scarica il file <code>.apk</code>. Serve Android 7.0 o successivo.</li>
+        <li>Dal telefono scarica il file <code>.apk</code>. Serve Android 7.0 o successivo, con un blocco schermo: PIN, sequenza o password.</li>
         <li>Apri il file scaricato. Se Android lo chiede, consenti l'installazione di app dal browser o dal gestore file che stai usando.</li>
         <li>Conferma con <strong>Installa</strong>. Dopo puoi togliere il permesso dalle impostazioni di Android.</li>
       </ol>
       <p>L'app non è sul Play Store, quindi Android può mostrare un avviso. Prosegui solo se il file viene dalla pagina del progetto.</p>
-      <p>Per aggiornare, installa la nuova versione sopra quella presente: i dati restano.</p>
+      <p>Per aggiornare, segui <a href="#aggiornare">Aggiornare l'app</a>: i dati restano.</p>
       <div class="note"><p><strong>Non disinstallare l'app per aggiornarla:</strong> perderesti tutti i dati, compresi i backup nella cartella predefinita.</p></div>
       <h3>Windows</h3>
       <ol>
@@ -60,8 +61,12 @@
       <h3>Linux</h3>
       <ol>
         <li>Scarica il file <code>.tar.gz</code> per Linux ed estrailo. È compilato su Ubuntu 24.04 e può non avviarsi su sistemi più vecchi.</li>
-        <li>Avvia <code>note_keeper</code> dalla cartella estratta.</li>
+        <li>Sposta la cartella estratta dove vuoi conservarla.</li>
+        <li>Apri il terminale in quella cartella e avvia <code>./install.sh</code>, senza <code>sudo</code>.</li>
+        <li>Apri <strong>Note Keeper</strong> dal menu delle applicazioni.</li>
       </ol>
+      <p>Lo script aggiunge solo la voce con l'icona nel menu del tuo utente. Se sposti la cartella, avvialo di nuovo. Per togliere la voce usa <code>./uninstall.sh</code>: le note non vengono cancellate.</p>
+      <p>Puoi anche avviare <code>note_keeper</code> dalla cartella, senza lo script. Il file ha un simbolo generico, perché su Linux un eseguibile non può contenere un'icona.</p>
       <p>Servono le librerie GTK 3 e libsecret e un portachiavi di sistema, come GNOME Keyring, dove l'app conserva la chiave del database.</p>
       <h3>Se non ci sono pacchetti</h3>
       <p>L'app si può compilare dal codice: i passaggi sono nella <a href="guida-sviluppatore.html#avvio">guida sviluppatore</a>.</p>
@@ -80,6 +85,11 @@
       <h2 id="accesso">Accedere e uscire</h2>
       <p>Dopo la registrazione si accede con email e password. L'accesso resta valido per 30 giorni.</p>
       <p>La durata si cambia da <strong>Impostazioni &gt; Sessione</strong> e vale dal login successivo. Con <strong>Login a ogni avvio</strong> la password viene chiesta ogni volta che si apre l'app.</p>
+      <h3>Blocco automatico</h3>
+      <p>Se non usi l'app per 5 minuti, le pagine vengono nascoste e serve la password dell'account. Dopo averla inserita riprendi da dove eri, anche con un testo non ancora salvato.</p>
+      <p>Il tempo si cambia da <strong>Impostazioni &gt; Sessione &gt; Blocco automatico</strong>, poi si preme <strong>Salva</strong>. Con <strong>Mai</strong> il blocco è disattivato.</p>
+      <p>Se chiudi l'app e la riapri dopo questo tempo, devi fare di nuovo il login.</p>
+      <h3>Uscire</h3>
       <p>Per uscire subito si usa l'icona con la freccia, in alto a destra.</p>
 
       <h2 id="organizzare">Creare categorie, gruppi e note</h2>
@@ -104,7 +114,7 @@
       <h2 id="cercare">Cercare e copiare</h2>
       <p>La lente in alto cerca per titolo, descrizione e contenuto. Il contenuto delle note criptate è escluso. Dalla pagina iniziale la ricerca riguarda tutte le note, dentro una categoria o un gruppo solo quelle presenti lì.</p>
       <p>L'icona con i due fogli copia il titolo o il contenuto. Per copiare il contenuto di una nota criptata bisogna prima mostrarlo.</p>
-      <div class="note"><p>Il testo copiato resta negli appunti del dispositivo finché non viene sostituito.</p></div>
+      <div class="note"><p>Il contenuto copiato viene tolto dagli appunti dopo un minuto. Se chiudi prima l'app, resta negli appunti. Il titolo non viene tolto, e una cronologia degli appunti, come quella di Windows, può conservare una copia.</p></div>
 
       <h2 id="backup">Fare e ripristinare un backup</h2>
       <p>Da <strong>Impostazioni &gt; Backup</strong> si sceglie:</p>
@@ -142,7 +152,25 @@
       <p>L'icona a forma di tavolozza cambia il tema: chiaro, scuro o uguale a quello del sistema.</p>
       <p>La lingua si sceglie nelle impostazioni e cambia subito. Senza una scelta, l'app usa la lingua del dispositivo, oppure l'inglese se non è disponibile. I testi scritti da te non vengono tradotti.</p>
 
+      <h2 id="aggiornare">Aggiornare l'app</h2>
+      <p>Una volta al giorno l'app controlla su GitHub se c'è una nuova versione e, se la trova, la propone nella pagina iniziale. Con <strong>Più tardi</strong> l'avviso torna il giorno dopo.</p>
+      <ul>
+        <li><strong>Android:</strong> premi <strong>Aggiorna</strong>. L'app scarica la nuova versione, la controlla e fa un backup. Poi Android chiede la conferma e, la prima volta, il permesso di installare app. Alla fine riapri l'app.</li>
+        <li><strong>Windows e Linux:</strong> premi <strong>Apri la pagina di download</strong>. Fai un backup, chiudi l'app, scarica il pacchetto ed estrailo in una nuova cartella. Su Linux avvia anche <code>./install.sh</code> dalla nuova cartella. I dati restano, perché sono salvati altrove.</li>
+      </ul>
+      <p>In <strong>Impostazioni &gt; Aggiornamenti</strong> trovi la versione installata, puoi controllare subito o spegnere il controllo automatico. GitHub vede solo l'indirizzo IP, come per qualsiasi pagina web: le note non vengono mai inviate.</p>
+      <div class="note"><p>La versione 1.0.1 e le precedenti non hanno questa funzione: la versione successiva va installata a mano.</p></div>
+
       <h2 id="problemi">Problemi comuni</h2>
+      <h3>L'app dice che le note sono bloccate</h3>
+      <p>L'app non riesce a leggere la chiave del database. Può succedere se il portachiavi di sistema è bloccato o se hai tolto il blocco schermo del telefono. Le note non sono state cancellate. Se l'app lo chiede, imposta prima un nuovo blocco schermo.</p>
+      <ol>
+        <li>Premi <strong>Riprova</strong> e, se richiesto, sblocca il portachiavi o conferma la tua identità.</li>
+        <li>Se non basta, inserisci la <strong>master password</strong> e premi <strong>Sblocca</strong>. Poi accedi come sempre.</li>
+        <li>Se non la ricordi, <strong>Ricomincia da capo</strong> ti fa registrare di nuovo. Poi puoi ripristinare un backup.</li>
+      </ol>
+      <h3>Gli screenshot sono neri</h3>
+      <p>Su Android l'app li blocca per proteggere le note.</p>
       <h3>L'altro dispositivo non risponde</h3>
       <p>Controlla che i dispositivi siano sulla stessa rete e che la finestra di chi invia sia aperta. Un firewall può bloccare la porta TCP 47821. Le reti per ospiti spesso impediscono il collegamento: in questo caso usa il file.</p>
       <h3>La cartella di backup non è accessibile</h3>

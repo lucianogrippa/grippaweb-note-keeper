@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:note_keeper/app/localization/locale_controller.dart';
+import 'package:note_keeper/app/notifiers/auth_notifier.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/app/providers/router_provider.dart';
 import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/app/services/database_service.dart';
 import 'package:note_keeper/app/services/backup_service.dart';
 import 'package:note_keeper/app/services/settings_service.dart';
+import 'package:note_keeper/app/services/storage_service.dart';
 import 'package:note_keeper/features/common/loading_overlay.dart';
+import 'package:note_keeper/features/lock/inactivity_lock.dart';
 import 'package:note_keeper/app/theme/app_theme.dart';
 import 'package:note_keeper/app/theme/theme_controller.dart';
 import 'package:note_keeper/l10n/l10n.dart';
@@ -25,6 +30,26 @@ class _MainAppState extends State<MainApp> {
   late final _themeController = locator<ThemeController>();
   late final _localeController = locator<LocaleController>();
 
+  bool _isPageProtected() =>
+      isProtectedRoute(_router.routerDelegate.currentConfiguration.uri.path);
+
+  /// Completes when the login page has replaced the protected one.
+  Future<void> _openLogin() async {
+    await locator<AuthNotifier>().logout();
+    final opened = Completer<void>();
+    void check() {
+      if (!_isPageProtected() && !opened.isCompleted) opened.complete();
+    }
+
+    _router.routerDelegate.addListener(check);
+    _router.go('/login');
+    check();
+    await opened.future;
+    _router.routerDelegate.removeListener(check);
+    // The previous page is still visible during the transition
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+
   @override
   Widget build(BuildContext context) {
     return ThemeControllerScope(
@@ -42,7 +67,11 @@ class _MainAppState extends State<MainApp> {
           localeResolutionCallback: LocaleController.resolve,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => LoadingOverlay(child: child!),
+          builder: (context, child) => InactivityLock(
+            isProtected: _isPageProtected,
+            onSessionEnded: _openLogin,
+            child: LoadingOverlay(child: child!),
+          ),
         ),
       ),
     );
@@ -70,7 +99,9 @@ Future<void> _init() async {
   await locator.allReady();
 
   await locator<ISettingsService>().load();
-  await locator<IAccountService>().endSessionIfTemporary();
+  if (locator<IStorageService>().isAvailable) {
+    await locator<IAccountService>().endSessionIfTemporary();
+  }
   await locator<IBackupService>().initialize();
 
   final preferences = await SharedPreferences.getInstance();

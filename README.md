@@ -1,6 +1,6 @@
 # Note Keeper
 
-Note Keeper is an offline app for organizing notes and securely storing sensitive information, such as passwords. Your data stays on your device and is not sent to a server or cloud service. The local database is encrypted, with a key derived from the master password you choose during registration. The key is stored using the platform's secure storage.
+Note Keeper is an offline app for organizing notes and securely storing sensitive information, such as passwords. Your data stays on your device and is not sent to a server or cloud service. The app goes online only to look for a new version, and this can be turned off. The local database is encrypted, with a key derived from the master password you choose during registration. The key is stored using the platform's secure storage.
 
 Organize your notes into categories and groups, and protect access to the app with a local account.
 

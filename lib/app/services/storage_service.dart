@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:note_keeper/app/domain/storage_state.dart';
@@ -10,6 +13,17 @@ abstract class IStorageService {
   late SecurityService _securityService;
 
   FutureOr<StorageState> build();
+
+  /// False if the system did not give access to the secure storage: nothing
+  /// is known about its content, which must not be considered empty.
+  bool get isAvailable;
+
+  /// Android protects the secure storage with the screen lock: without one,
+  /// it can refuse to create the key. Always true on the other platforms.
+  Future<bool> hasScreenLock();
+
+  /// Deletes everything, including a key of the system that no longer works.
+  Future<void> reset();
 
   Future<String> loadSaltKey();
 
@@ -53,21 +67,65 @@ class StorageService implements IStorageService {
   @override
   late SecurityService _securityService;
 
-  late final FlutterSecureStorage _storage;
+  static const _androidOptions = AndroidOptions.biometric(
+    biometricPromptTitle: 'Secure Note keeper',
+    requireBiometricsPerOperation: false,
+    // The default can delete the key of the database after an error, or crash
+    // the application when Android has invalidated its own key
+    resetOnError: false,
+  );
+
+  final _storage = const FlutterSecureStorage(
+    webOptions: WebOptions(dbName: 'note_keeper_storage_db'),
+    aOptions: _androidOptions,
+    lOptions: LinuxOptions.defaultOptions,
+    // The data protection keychain would need a provisioning profile
+    mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+  );
+
+  static const _recoveryChannel = MethodChannel(
+    'com.grippaweb.note_keeper/storage',
+  );
+
+  bool _available = false;
+
+  @override
+  bool get isAvailable => _available;
 
   StorageState _state = StorageState();
 
   @override
   StorageState state() => _state;
 
+  /// Does not ask the user again if the storage was not available at startup.
+  Future<String?> _read(String key) async =>
+      _available ? await _storage.read(key: key) : null;
+
+  @override
+  Future<bool> hasScreenLock() async =>
+      !Platform.isAndroid ||
+      (await _recoveryChannel.invokeMethod<bool>('hasScreenLock') ?? true);
+
+  @override
+  Future<void> reset() async {
+    if (!_available && Platform.isAndroid) {
+      // While the storage works this would leave the library with an old key
+      await _recoveryChannel.invokeMethod<void>('reset');
+    } else {
+      await _storage.deleteAll();
+    }
+    await build();
+    if (!_available) throw StateError('Secure storage not available');
+  }
+
   @override
   Future<String> loadSaltKey() async {
-    return await _storage.read(key: _saltKey) ?? '';
+    return await _read(_saltKey) ?? '';
   }
 
   @override
   Future<bool> isMasterPasswordExists() async {
-    final masterPassword = await _storage.read(key: _masterPwdKey);
+    final masterPassword = await _read(_masterPwdKey);
     return masterPassword != null && masterPassword.isNotEmpty;
   }
 
@@ -82,20 +140,19 @@ class StorageService implements IStorageService {
   @override
   /// Build Storage Service with its dependencies and initial state
   FutureOr<StorageState> build() async {
-    /// create secure storage instance with platform specific options
-    _storage = FlutterSecureStorage(
-      webOptions: WebOptions(dbName: 'note_keeper_storage_db'),
-      aOptions: AndroidOptions.biometric(
-        biometricPromptTitle: 'Secure Note keeper',
-        requireBiometricsPerOperation: false,
-      ),
-      lOptions: LinuxOptions.defaultOptions,
-      // The data protection keychain would need a provisioning profile
-      mOptions: const MacOsOptions(usesDataProtectionKeychain: false),
-    );
-
     /// read salt value from secure storage
-    final saltValue = await _storage.read(key: _saltKey) ?? '';
+    final String saltValue;
+    try {
+      saltValue = await _storage.read(key: _saltKey) ?? '';
+      _available = true;
+    } on PlatformException catch (error) {
+      debugPrint('Secure storage not available: ${error.code}');
+      _available = false;
+      _securityService = SecurityService.initV13Salt();
+      return _state = StorageState()
+        ..hasAuthToken = false
+        ..storedToken = '';
+    }
 
     // if salt value is empty, generate a new salt and store it in secure storage,
     // otherwise use the existing salt value
@@ -119,7 +176,7 @@ class StorageService implements IStorageService {
   /// Load Stored Auth Token from secure storage
   @override
   Future<String> loadStoredAuthToken() async {
-    _state.storedToken = await _storage.read(key: _authTokenKey) ?? '';
+    _state.storedToken = await _read(_authTokenKey) ?? '';
     _state.hasAuthToken = _state.storedToken!.isNotEmpty;
     return _state.storedToken!;
   }
@@ -173,7 +230,7 @@ class StorageService implements IStorageService {
 
   @override
   Future<String> loadMasterPassword() async {
-    return await _storage.read(key: _masterPwdKey) ?? '';
+    return await _read(_masterPwdKey) ?? '';
   }
 
   @override

@@ -36,7 +36,7 @@ Hive adapters are written by hand, so `../build-runner.sh` and `hive_ce_generato
 
 **Look.** `app/theme/app_theme.dart` holds colors, shapes and the bundled Roboto font: pages use the theme, never fixed colors. Reuse the shared widgets in `lib/features/widgets` (`ItemCard`, `SectionCard`, `AuthScaffold`, `AddButton`, `EmptyState`, `confirmDelete`).
 
-**Icon.** `tool/build_icons.py` (Python, Pillow) draws the icon and writes every platform file: edit the script, never the images. The Linux window icon is loaded from `data/app_icon.png` next to the executable.
+**Icon.** `tool/build_icons.py` (Python, Pillow) draws the icon and writes every platform file: edit the script, never the images. The Linux window icon is loaded from `data/app_icon.png` next to the executable; the menu entry with the icon is created by `linux/packaging/install.sh`, and its file name must be `APPLICATION_ID`.
 
 **Translations.** Every text shown to the user comes from `context.l10n` (`lib/l10n/l10n.dart`) and must be in both `app_en.arb` (the template) and `app_it.arb`. Services and repositories never return texts for the user: they throw typed exceptions that the page translates. `LocaleController` stores the chosen language; without a choice, the main device language is used, or English if it isn't available.
 
@@ -54,13 +54,18 @@ Hive adapters are written by hand, so `../build-runner.sh` and `hive_ce_generato
 - Notes flagged `isEncrypted` are also AES-GCM encrypted with the master password, in the format `v1:<iv>:<ciphertext>`. `decryptContent` still accepts the older format without a prefix.
 - `NoteRepository` returns encrypted content masked as `***`; plaintext comes only from `revealContent(id)`. When editing an encrypted note without revealing it, pass `preserveEncryptedContent: true`, otherwise the mask itself is saved as the content.
 
+- The secure storage uses `resetOnError: false`: never turn it on, it would delete the database key. If the storage is not readable, `isAvailable` is false and its content is unknown, not empty. `RecoveryService` handles this case and the router sends to `/recovery` before the registration. Tests that build `MainApp` must register `IRecoveryService`.
+- `StorageRecovery.kt` replaces an Android key that no longer works, and uses the names of the keystore entry and preferences of `flutter_secure_storage` 11: check them, on a device without and then with a screen lock, when the library is updated.
+- `salt.txt`, next to the boxes, is a copy of the salt used to calculate the key again from the master password.
+- `InactivityLock` (`lib/features/lock`), above the router, covers the protected pages after the time in the settings and keeps them alive behind it. `AutoLockService` also saves the last activity, so `endSessionIfTemporary` ends the session if the app was closed for too long. Tests that build `MainApp` must register `IAutoLockService` (`FakeAutoLock`).
+- Copy secrets with `IClipboardService.copySecret`, not with `Clipboard`.
 - App data locations depend on the platform identifiers (`ProductName` and `CompanyName` in `Runner.rc`, `APPLICATION_ID`, bundle id): changing them makes the database key unreachable.
 
 ### Backups
 
 `BackupService` copies the Hive directory together with the salt (in `manifest.json`) and the master password, encrypted with the account's Argon2 password hash. Restoring needs the password of the account stored in the backup and also replaces the master password and salt, so it works on another device. Older backups have no salt and use SHA-256(password) as the key: they only work on the original device.
 
-`createBackup` and `restoreBackup` close the Hive boxes and always reopen them through `openRepositories` (`app_provider.dart`). They must not overlap (`_runExclusive`). The automatic backup is checked at startup and every hour.
+`createBackup` and `restoreBackup` close the Hive boxes and always reopen them through `openRepositories` (`app_provider.dart`). They must not overlap (`_runExclusive`). A restore works on a copy (`.restoring`) and keeps the current database (`.previous`) until the key is saved; `DatabaseService.prepare` completes or undoes an interrupted one at startup. The automatic backup is checked at startup and every hour.
 
 ### Transfer between devices
 
@@ -69,6 +74,10 @@ Hive adapters are written by hand, so `../build-runner.sh` and `hive_ce_generato
 `TransferService` exports selected items to a `.nktransfer` file and merges it on another device. `TransferCodec` handles the format and encryption (Argon2id key from a random code, UTC dates): increase its version when the format changes in an incompatible way. `ImportPlanner` decides what to add, replace, merge or rename without saving anything, so the page can show a preview first.
 
 Repositories' `saveAll` is only for imports: it keeps ids and dates and skips the usual validation. `NoteRepository.saveAll` expects plaintext and encrypts it with the local key.
+
+### Updates
+
+`UpdateService` reads the latest GitHub release and, on Android, installs its package; `UpdatePlatform` holds what differs between platforms and `UpdateInstaller.kt` calls the Android `PackageInstaller`. Download addresses are built from the repository name, never taken from the answer. The installed version comes from `pubspec.yaml`, bundled as an asset. `HomePage` offers the update, so tests that build it must register `IUpdateService` (`FakeUpdates` in `update_dialog_test.dart`). Package names are set in `release.yml`: change them in both places.
 
 ## Documentation site
 

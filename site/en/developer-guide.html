@@ -31,6 +31,7 @@
           <li><a href="#security">Security model</a></li>
           <li><a href="#backup">Backup</a></li>
           <li><a href="#transfer">Transfer between devices</a></li>
+          <li><a href="#updates">Updates</a></li>
           <li><a href="#interface">Interface and texts</a></li>
           <li><a href="#tests">Tests</a></li>
           <li><a href="#contribute">Contribute and publish</a></li>
@@ -78,7 +79,7 @@ flutter test</code></pre>
       <ol>
         <li><code>DatabaseService.init()</code></li>
         <li><code>configureLocators()</code>, then wait for <code>allReady()</code></li>
-        <li>load the settings and end temporary sessions</li>
+        <li>load the settings and end the sessions that are temporary or unused for too long</li>
         <li>start the backups</li>
         <li>register <code>ThemeController</code> and <code>LocaleController</code></li>
       </ol>
@@ -87,10 +88,12 @@ flutter test</code></pre>
       <h2 id="navigation">Navigation</h2>
       <p><code>router_provider.dart</code> checks every page change:</p>
       <ul>
+        <li>if there is a database but its key cannot be read it goes to <code>/recovery</code>;</li>
         <li>without a master password or an account it goes to <code>/registration</code>;</li>
         <li>a protected page without a valid session goes to <code>/login</code>.</li>
       </ul>
       <div class="note"><p>A page is protected only if its path is in <code>routesAuthList</code>. When you add a private page, add it there too.</p></div>
+      <p><code>InactivityLock</code>, in <code>lib/features/lock</code>, is above the router and covers only the protected pages when the time of the automatic lock has passed. The pages stay alive behind it, so unsaved text is not lost.</p>
 
       <h2 id="data">Data and database</h2>
       <p>The entities are <code>UserProfile</code>, <code>NoteCategory</code>, <code>NoteGroups</code> and <code>Notes</code>, linked by id. Each one has its own Hive box and a handwritten adapter, next to the class.</p>
@@ -116,11 +119,12 @@ flutter test</code></pre>
         <li><strong>Token:</strong> always use <code>AccountService.fromToken</code>, which checks signature and expiry. A token that was only decoded cannot be trusted.</li>
         <li><strong>Encrypted notes:</strong> <code>NoteRepository</code> returns <code>***</code> instead of the content. Plain text comes only from <code>revealContent(id)</code>. When a note is edited without showing it, pass <code>preserveEncryptedContent: true</code>, otherwise the mask is saved.</li>
       </ul>
+      <p><code>RecoveryService</code> calculates the key again from the master password and from <code>salt.txt</code>, the copy of the salt next to the database. The secure storage uses <code>resetOnError: false</code>: with the default value an error would delete the key.</p>
       <p>Do not report vulnerabilities with a public issue: follow <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/SECURITY.md">SECURITY.md</a>.</p>
 
       <h2 id="backup">Backup</h2>
       <p><code>BackupService</code> copies the Hive folder, the salt (in <code>manifest.json</code>) and the database key, encrypted with the Argon2 hash of the account password. This is why a backup can also be restored on another device.</p>
-      <p>Backup and restore close the boxes and always reopen them with <code>openRepositories</code>. They cannot run together. The automatic backup is checked at startup and every hour.</p>
+      <p>Backup and restore close the boxes and always reopen them with <code>openRepositories</code>. They cannot run together. A restore works on a copy and keeps the current database until the end, so an error does not lose data. The automatic backup is checked at startup and every hour.</p>
 
       <h2 id="transfer">Transfer between devices</h2>
       <div class="table"><table>
@@ -131,6 +135,10 @@ flutter test</code></pre>
         <tr><td><code>NetworkTransferService</code></td><td>Sends and receives the already encrypted content in the local network</td></tr>
       </table></div>
       <p>The connection is plain HTTP: only content produced by <code>TransferService.encryptItems</code> may pass through it. If the format changes in an incompatible way, increase the version in <code>TransferCodec</code>.</p>
+
+      <h2 id="updates">Updates</h2>
+      <p><code>UpdateService</code> reads the latest release from GitHub, at most once a day. On Android it downloads the package, checks its size and SHA-256, creates a backup and starts the installation. <code>UpdatePlatform</code> holds what changes between platforms, and <code>UpdateInstaller.kt</code> uses the Android <code>PackageInstaller</code>.</p>
+      <p>The installed version is read from <code>pubspec.yaml</code>, bundled as an asset. The names of the packages are set in <code>release.yml</code>: if they change, update the service too.</p>
 
       <h2 id="interface">Interface and texts</h2>
       <p>Colors, shapes and font are all in <code>app_theme.dart</code>. The Roboto font is bundled in <code>assets/fonts</code>, so the app looks the same on every platform, even offline. Pages use the colors of the theme, not fixed values.</p>

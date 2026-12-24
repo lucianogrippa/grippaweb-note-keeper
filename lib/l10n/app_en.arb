@@ -473,5 +473,80 @@
   "networkExpired": "Time is up: close this window and send the data again.",
   "networkUnavailable": "No local network found. Connect the device to the Wi-Fi and try again.",
   "networkAddressInvalid": "The address is not valid. Copy it exactly as shown on the other device.",
-  "networkUnreachable": "The other device does not answer. Check that both are on the same network, that the window on the other device is open and that no firewall blocks the connection."
+  "networkUnreachable": "The other device does not answer. Check that both are on the same network, that the window on the other device is open and that no firewall blocks the connection.",
+  "updates": "Updates",
+  "updateAutomaticCheck": "Check for updates automatically",
+  "updateAutomaticCheckHelp": "Once a day the app asks GitHub for the latest version. No personal data is sent.",
+  "updateInstalledVersion": "Installed version: {version}",
+  "@updateInstalledVersion": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "updateCheckNow": "Check now",
+  "updateNotFound": "The app is up to date",
+  "updateAvailable": "New version available",
+  "updateVersions": "Version {version} is available. You have version {installed}.",
+  "@updateVersions": {
+    "placeholders": {
+      "version": { "type": "String" },
+      "installed": { "type": "String" }
+    }
+  },
+  "updateInstallHelp": "The app downloads the update and backs up your data, then Android asks you to confirm. At the end, open the app again.",
+  "updatePageHelp": "The download page opens in the browser. Create a backup before installing the new version.",
+  "updateNotes": "What's new",
+  "updateLater": "Later",
+  "updateInstall": "Update",
+  "updateOpenPage": "Open the download page",
+  "updateDownloading": "Downloading: {percent}%",
+  "@updateDownloading": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "updateBackingUp": "Backing up your data...",
+  "updateInstalling": "Confirm the installation in the Android window, then wait: the app closes by itself.",
+  "updateUnreachable": "GitHub does not answer. Check the internet connection and try again.",
+  "updateDamaged": "The downloaded file is not the published one and was deleted. Try again.",
+  "updateBackupFailed": "The backup failed, so nothing was installed. Check the backup folder in the settings.",
+  "updateCancelled": "Installation cancelled or blocked by Android",
+  "updateFailed": "The update was not installed. Try again, or download it from this page: {page}",
+  "@updateFailed": {
+    "placeholders": {
+      "page": { "type": "String" }
+    }
+  },
+  "updatePageFailed": "The browser did not open. Go to this page: {page}",
+  "@updatePageFailed": {
+    "placeholders": {
+      "page": { "type": "String" }
+    }
+  },
+  "updateSettingFailed": "Could not save the choice",
+  "recoveryTitle": "Your notes are locked",
+  "recoveryHelp": "The app cannot read the key of the database. This happens if the system keyring is locked, or if the screen lock of the phone was removed. Your notes were not deleted.",
+  "recoveryRetry": "Try again",
+  "recoveryRetryFailed": "The key is still not available",
+  "recoveryMasterPasswordHelp": "If trying again does not work, enter the master password chosen during registration.",
+  "recoveryUnlock": "Unlock",
+  "recoveryWrongPassword": "The master password does not open the database",
+  "recoveryFailed": "Could not complete the operation. Try again.",
+  "recoveryStartOver": "Start over",
+  "recoveryStartOverMessage": "You will register again with an empty database. Then you can restore a backup from the settings. The current database is not deleted: it is moved to another folder.",
+  "recoveryScreenLockTitle": "Screen lock required",
+  "recoveryScreenLockHelp": "Android protects the key of your notes with the screen lock of the phone. Set a PIN, a pattern or a password in the Android settings, then come back here and try again. Notes already saved were not deleted.",
+  "autoLock": "Automatic lock",
+  "autoLockHelp": "Asks for the password after this time without using the app",
+  "autoLockNever": "Never",
+  "minutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lockTitle": "App locked",
+  "lockHelp": "The app was not used for a while. Enter the account password to continue from where you were."
 }

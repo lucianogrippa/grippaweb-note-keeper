@@ -61,6 +61,7 @@ abstract class IBackupService {
 class BackupService implements IBackupService {
   BackupService({
     required this._storageService,
+    required this._databaseService,
     required this._settingsService,
     required this._accountRepository,
     required this._openDatabase,
@@ -75,6 +76,7 @@ class BackupService implements IBackupService {
   static const _manualMode = 'Manuale';
 
   final IStorageService _storageService;
+  final IDatabaseService _databaseService;
   final ISettingsService _settingsService;
   final IAccountRepository _accountRepository;
 
@@ -316,24 +318,58 @@ class BackupService implements IBackupService {
       salt,
     );
 
-    await _withClosedDatabase(() async {
-      final databaseDirectory = Directory(DatabaseService.databasePath);
-      if (await databaseDirectory.exists()) {
-        await databaseDirectory.delete(recursive: true);
-      }
-      await _copyDirectory(backupDirectory, databaseDirectory);
+    // Everything that can fail easily, such as the copy, happens before the
+    // current database is touched
+    final staging = Directory('${DatabaseService.databasePath}.restoring');
+    if (await staging.exists()) await staging.delete(recursive: true);
+    try {
+      await _copyDirectory(backupDirectory, staging);
       for (final name in [
         _masterPasswordFile,
         _legacyMasterPasswordFile,
         _manifestFile,
       ]) {
-        final file = File(path.join(databaseDirectory.path, name));
+        final file = File(path.join(staging.path, name));
         if (await file.exists()) await file.delete();
       }
+      await _databaseService.saveSalt(
+        salt ?? await _storageService.loadSaltKey(),
+        directory: staging.path,
+      );
+      await _withClosedDatabase(
+        () => _replaceDatabase(staging.path, masterPassword, salt),
+      );
+    } finally {
+      if (await staging.exists()) await staging.delete(recursive: true);
+    }
+  }
 
-      await _storageService.restoreMasterPassword(masterPassword);
+  /// Replaces the database and its key together, or neither of them.
+  Future<void> _replaceDatabase(
+    String directory,
+    String masterPassword,
+    String? salt,
+  ) async {
+    if (!await _databaseService.opensWith(
+      masterPassword,
+      directory: directory,
+    )) {
+      throw StateError('Backup damaged');
+    }
+    final previousMasterPassword = await _storageService.loadMasterPassword();
+    final previousSalt = await _storageService.loadSaltKey();
+    try {
+      await _databaseService.replaceWith(directory);
       if (salt != null) await _storageService.restoreSaltKey(salt);
-    });
+      // Last: after an interruption it tells which database to keep
+      await _storageService.restoreMasterPassword(masterPassword);
+    } catch (_) {
+      await _databaseService.undoReplacement();
+      await _storageService.restoreSaltKey(previousSalt);
+      await _storageService.restoreMasterPassword(previousMasterPassword);
+      rethrow;
+    }
+    await _databaseService.confirmReplacement();
   }
 
   /// Returns null for backups created before the salt was included.

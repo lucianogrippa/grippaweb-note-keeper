@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:note_keeper/app/services/update_service.dart';
 import 'package:note_keeper/app/localization/locale_controller.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/app/services/account_service.dart';
@@ -13,6 +14,7 @@ import 'package:note_keeper/l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'groups_page_test.dart' show FakeAccountService;
+import 'update_dialog_test.dart' show FakeUpdates;
 
 class FakeBackups implements IBackupService {
   final entries = [
@@ -85,6 +87,7 @@ void main() {
     backups = FakeBackups();
     locator.registerSingleton<ISettingsService>(settings);
     locator.registerSingleton<IBackupService>(backups);
+    locator.registerSingleton<IUpdateService>(FakeUpdates());
     locator.registerSingleton<IAccountService>(PasswordAccount());
     locator.registerSingleton(locale);
   });
@@ -93,7 +96,7 @@ void main() {
 
   Future<void> openSettings(
     WidgetTester tester, {
-    Size size = const Size(1200, 1400),
+    Size size = const Size(1200, 1700),
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -151,7 +154,8 @@ void main() {
     await openSettings(tester);
     await choose(tester, '30 days', 'Never deleted', index: 1);
     await choose(tester, '30 days', 'Login at every start');
-    await tester.tap(find.byType(Switch));
+    await choose(tester, '5 minutes', '15 minutes');
+    await tester.tap(find.byType(Switch).first);
     await tester.tap(find.text('Save').first);
     await tester.pumpAndSettle();
 
@@ -159,6 +163,7 @@ void main() {
     final saved = await SettingsService().load();
     expect(saved.maxDurationSessionInHH, 0);
     expect(saved.maxBackupDays, 0);
+    expect(saved.autoLockMinutes, 15);
     expect(saved.automaticBackupEnabled, isTrue);
   });
 

@@ -826,4 +826,162 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get networkUnreachable =>
       'L\'altro dispositivo non risponde. Controlla che siano sulla stessa rete, che la finestra sull\'altro dispositivo sia aperta e che nessun firewall blocchi la connessione.';
+
+  @override
+  String get updates => 'Aggiornamenti';
+
+  @override
+  String get updateAutomaticCheck =>
+      'Controlla automaticamente gli aggiornamenti';
+
+  @override
+  String get updateAutomaticCheckHelp =>
+      'Una volta al giorno l\'app chiede a GitHub qual è l\'ultima versione. Non viene inviato nessun dato personale.';
+
+  @override
+  String updateInstalledVersion(String version) {
+    return 'Versione installata: $version';
+  }
+
+  @override
+  String get updateCheckNow => 'Controlla ora';
+
+  @override
+  String get updateNotFound => 'L\'app è aggiornata';
+
+  @override
+  String get updateAvailable => 'Nuova versione disponibile';
+
+  @override
+  String updateVersions(String version, String installed) {
+    return 'È disponibile la versione $version. Stai usando la $installed.';
+  }
+
+  @override
+  String get updateInstallHelp =>
+      'L\'app scarica l\'aggiornamento e fa un backup dei dati, poi Android chiede la conferma. Alla fine riapri l\'app.';
+
+  @override
+  String get updatePageHelp =>
+      'La pagina di download si apre nel browser. Fai un backup prima di installare la nuova versione.';
+
+  @override
+  String get updateNotes => 'Novità';
+
+  @override
+  String get updateLater => 'Più tardi';
+
+  @override
+  String get updateInstall => 'Aggiorna';
+
+  @override
+  String get updateOpenPage => 'Apri la pagina di download';
+
+  @override
+  String updateDownloading(int percent) {
+    return 'Download in corso: $percent%';
+  }
+
+  @override
+  String get updateBackingUp => 'Backup dei dati in corso...';
+
+  @override
+  String get updateInstalling =>
+      'Conferma l\'installazione nella finestra di Android, poi attendi: l\'app si chiude da sola.';
+
+  @override
+  String get updateUnreachable =>
+      'GitHub non risponde. Controlla la connessione a internet e riprova.';
+
+  @override
+  String get updateDamaged =>
+      'Il file scaricato non è quello pubblicato ed è stato eliminato. Riprova.';
+
+  @override
+  String get updateBackupFailed =>
+      'Il backup non è riuscito, quindi non è stato installato nulla. Controlla la cartella dei backup nelle impostazioni.';
+
+  @override
+  String get updateCancelled => 'Installazione annullata o bloccata da Android';
+
+  @override
+  String updateFailed(String page) {
+    return 'L\'aggiornamento non è stato installato. Riprova, oppure scaricalo da questa pagina: $page';
+  }
+
+  @override
+  String updatePageFailed(String page) {
+    return 'Il browser non si è aperto. Vai a questa pagina: $page';
+  }
+
+  @override
+  String get updateSettingFailed => 'Impossibile salvare la scelta';
+
+  @override
+  String get recoveryTitle => 'Le tue note sono bloccate';
+
+  @override
+  String get recoveryHelp =>
+      'L\'app non riesce a leggere la chiave del database. Succede se il portachiavi di sistema è bloccato o se è stato tolto il blocco schermo del telefono. Le note non sono state cancellate.';
+
+  @override
+  String get recoveryRetry => 'Riprova';
+
+  @override
+  String get recoveryRetryFailed => 'La chiave non è ancora disponibile';
+
+  @override
+  String get recoveryMasterPasswordHelp =>
+      'Se riprovare non basta, inserisci la master password scelta durante la registrazione.';
+
+  @override
+  String get recoveryUnlock => 'Sblocca';
+
+  @override
+  String get recoveryWrongPassword => 'La master password non apre il database';
+
+  @override
+  String get recoveryFailed => 'Operazione non riuscita. Riprova.';
+
+  @override
+  String get recoveryStartOver => 'Ricomincia da capo';
+
+  @override
+  String get recoveryStartOverMessage =>
+      'Dovrai registrarti di nuovo con un database vuoto. Poi potrai ripristinare un backup dalle impostazioni. Il database attuale non viene cancellato: viene spostato in un\'altra cartella.';
+
+  @override
+  String get recoveryScreenLockTitle => 'Serve il blocco schermo';
+
+  @override
+  String get recoveryScreenLockHelp =>
+      'Android protegge la chiave delle note con il blocco schermo del telefono. Imposta un PIN, una sequenza o una password nelle impostazioni di Android, poi torna qui e riprova. Le note già salvate non sono state cancellate.';
+
+  @override
+  String get autoLock => 'Blocco automatico';
+
+  @override
+  String get autoLockHelp =>
+      'Chiede la password dopo questo tempo senza usare l\'app';
+
+  @override
+  String get autoLockNever => 'Mai';
+
+  @override
+  String minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minuti',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockTitle => 'App bloccata';
+
+  @override
+  String get lockHelp =>
+      'L\'app non è stata usata per un po\'. Inserisci la password dell\'account per riprendere da dove eri.';
 }

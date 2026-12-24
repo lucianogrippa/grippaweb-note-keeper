@@ -3,6 +3,7 @@ import 'package:note_keeper/app/domain/auth_state.dart';
 import 'package:note_keeper/app/domain/user_account.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/app/repositories/account_repository.dart';
+import 'package:note_keeper/app/services/auto_lock_service.dart';
 import 'package:note_keeper/app/services/settings_service.dart';
 import 'package:note_keeper/app/services/storage_service.dart';
 
@@ -11,7 +12,8 @@ abstract class IAccountService {
   /// You have do it just first time in order to
   Future<Account> login(String username, String password);
 
-  /// Ends the previous session when the settings require a login at every start.
+  /// Ends the previous session when the settings require a login at every start,
+  /// or when the application was unused for longer than the automatic lock.
   /// To be called once, at application startup.
   Future<void> endSessionIfTemporary();
 
@@ -107,7 +109,10 @@ class AccountService implements IAccountService {
   @override
   Future<void> endSessionIfTemporary() async {
     final settings = locator<ISettingsService>().getSettings();
-    if (settings.maxDurationSessionInHH == 0) await logout();
+    if (settings.maxDurationSessionInHH == 0 ||
+        await locator<IAutoLockService>().expiredWhileClosed()) {
+      await logout();
+    }
   }
 
   @override

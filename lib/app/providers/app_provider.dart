@@ -7,13 +7,19 @@ import 'package:note_keeper/app/repositories/account_repository.dart';
 import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
+import 'package:note_keeper/app/services/auto_lock_service.dart';
 import 'package:note_keeper/app/services/backup_service.dart';
+import 'package:note_keeper/app/services/clipboard_service.dart';
 import 'package:note_keeper/app/services/database_service.dart';
 import 'package:note_keeper/app/services/network_transfer_service.dart';
+import 'package:note_keeper/app/services/recovery_service.dart';
 import 'package:note_keeper/app/services/registration_service.dart';
 import 'package:note_keeper/app/services/settings_service.dart';
 import 'package:note_keeper/app/services/storage_service.dart';
 import 'package:note_keeper/app/services/transfer_service.dart';
+import 'package:note_keeper/app/services/update_platform.dart';
+import 'package:note_keeper/app/services/update_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../repositories/category_repository.dart';
 
@@ -22,6 +28,9 @@ final locator = GetIt.instance;
 
 void configureLocators() {
   locator.registerSingleton<ISettingsService>(SettingsService());
+  locator.registerSingleton<IAutoLockService>(
+    AutoLockService(settingsService: locator<ISettingsService>()),
+  );
 
   locator.registerSingletonAsync<IStorageService>(() async {
     var storage = StorageService();
@@ -70,10 +79,13 @@ Future<void> _openIfMasterPasswordExists(Future<void> Function() open) async {
 }
 
 void registerRepositories() {
-  locator.registerSingletonWithDependencies<IDatabaseService>(
-    () => DatabaseService(storageService: locator<IStorageService>()),
-    dependsOn: [IStorageService],
-  );
+  locator.registerSingletonAsync<IDatabaseService>(() async {
+    final database = DatabaseService(
+      storageService: locator<IStorageService>(),
+    );
+    await database.prepare();
+    return database;
+  }, dependsOn: [IStorageService]);
 
   locator.registerSingletonAsync<IAccountRepository>(() async {
     var repository = IAccountRepository.create(locator<IDatabaseService>());
@@ -114,22 +126,36 @@ Future<void> openRepositories() async {
 }
 
 void registerServices() {
+  locator.registerSingleton<IClipboardService>(ClipboardService());
+
   locator.registerSingleton<INetworkTransferService>(NetworkTransferService());
 
   locator.registerSingletonWithDependencies<IBackupService>(
     () => BackupService(
       storageService: locator<IStorageService>(),
+      databaseService: locator<IDatabaseService>(),
       settingsService: locator<ISettingsService>(),
       accountRepository: locator<IAccountRepository>(),
       openDatabase: openRepositories,
     ),
     dependsOn: [
       IStorageService,
+      IDatabaseService,
       IAccountRepository,
       INoteCategoryRepository,
       INoteGroupRepository,
       INoteRepository,
     ],
+  );
+
+  locator.registerSingletonAsync<IUpdateService>(
+    () async => UpdateService(
+      preferences: await SharedPreferences.getInstance(),
+      platform: UpdatePlatform(),
+      createBackup: () =>
+          locator<IBackupService>().createBackup(automatic: true),
+    ),
+    dependsOn: [IBackupService],
   );
 
   locator.registerSingletonWithDependencies<ITransferService>(
@@ -166,5 +192,15 @@ void registerServices() {
       INoteGroupRepository,
       INoteRepository,
     ],
+  );
+
+  locator.registerSingletonWithDependencies<IRecoveryService>(
+    () => RecoveryService(
+      storageService: locator<IStorageService>(),
+      databaseService: locator<IDatabaseService>(),
+      accountService: locator<IAccountService>(),
+      openDatabase: openRepositories,
+    ),
+    dependsOn: [IStorageService, IDatabaseService, IAccountService],
   );
 }

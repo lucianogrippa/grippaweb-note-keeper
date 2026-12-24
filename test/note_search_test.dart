@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:note_keeper/app/services/update_service.dart';
 import 'package:note_keeper/app/domain/auth_state.dart';
 import 'package:note_keeper/app/domain/categories.dart';
 import 'package:note_keeper/app/domain/groups.dart';
@@ -24,6 +25,7 @@ import 'package:note_keeper/l10n/l10n.dart';
 import 'groups_page_test.dart' show FakeAccountService, FakeGroups;
 import 'notes_repository_test.dart'
     show NoteTestDatabase, NoteTestStorage, NotesBox;
+import 'update_dialog_test.dart' show FakeUpdates;
 
 class SearchCategories implements INoteCategoryRepository {
   final categories = <NoteCategory>[
@@ -121,6 +123,7 @@ void main() {
     locator.registerSingleton<INoteRepository>(notes);
     locator.registerSingleton<IAccountService>(FakeAccountService());
     locator.registerSingleton<AuthNotifier>(SearchAuth());
+    locator.registerSingleton<IUpdateService>(FakeUpdates());
     locator.registerSingleton(LoadingNotifier());
     locator.registerSingleton(NoteCategoryNotifier(categories));
     locator.registerSingleton(NoteGroupsNotifier(categories, groups));

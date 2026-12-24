@@ -45,3 +45,7 @@ app.*.map.json
 /android/app/release
 /docs/*.bak_*
 /.vscode/settings.json
+
+# Environment files can contain secrets
+.env
+.env.*

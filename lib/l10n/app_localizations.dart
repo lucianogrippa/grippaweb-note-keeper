@@ -1441,6 +1441,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The other device does not answer. Check that both are on the same network, that the window on the other device is open and that no firewall blocks the connection.'**
   String get networkUnreachable;
+
+  /// No description provided for @updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updates;
+
+  /// No description provided for @updateAutomaticCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates automatically'**
+  String get updateAutomaticCheck;
+
+  /// No description provided for @updateAutomaticCheckHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day the app asks GitHub for the latest version. No personal data is sent.'**
+  String get updateAutomaticCheckHelp;
+
+  /// No description provided for @updateInstalledVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed version: {version}'**
+  String updateInstalledVersion(String version);
+
+  /// No description provided for @updateCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get updateCheckNow;
+
+  /// No description provided for @updateNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is up to date'**
+  String get updateNotFound;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'New version available'**
+  String get updateAvailable;
+
+  /// No description provided for @updateVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available. You have version {installed}.'**
+  String updateVersions(String version, String installed);
+
+  /// No description provided for @updateInstallHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The app downloads the update and backs up your data, then Android asks you to confirm. At the end, open the app again.'**
+  String get updateInstallHelp;
+
+  /// No description provided for @updatePageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The download page opens in the browser. Create a backup before installing the new version.'**
+  String get updatePageHelp;
+
+  /// No description provided for @updateNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get updateNotes;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateInstall;
+
+  /// No description provided for @updateOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the download page'**
+  String get updateOpenPage;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading: {percent}%'**
+  String updateDownloading(int percent);
+
+  /// No description provided for @updateBackingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Backing up your data...'**
+  String get updateBackingUp;
+
+  /// No description provided for @updateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the installation in the Android window, then wait: the app closes by itself.'**
+  String get updateInstalling;
+
+  /// No description provided for @updateUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub does not answer. Check the internet connection and try again.'**
+  String get updateUnreachable;
+
+  /// No description provided for @updateDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file is not the published one and was deleted. Try again.'**
+  String get updateDamaged;
+
+  /// No description provided for @updateBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup failed, so nothing was installed. Check the backup folder in the settings.'**
+  String get updateBackupFailed;
+
+  /// No description provided for @updateCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installation cancelled or blocked by Android'**
+  String get updateCancelled;
+
+  /// No description provided for @updateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The update was not installed. Try again, or download it from this page: {page}'**
+  String updateFailed(String page);
+
+  /// No description provided for @updatePageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser did not open. Go to this page: {page}'**
+  String updatePageFailed(String page);
+
+  /// No description provided for @updateSettingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the choice'**
+  String get updateSettingFailed;
+
+  /// No description provided for @recoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notes are locked'**
+  String get recoveryTitle;
+
+  /// No description provided for @recoveryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot read the key of the database. This happens if the system keyring is locked, or if the screen lock of the phone was removed. Your notes were not deleted.'**
+  String get recoveryHelp;
+
+  /// No description provided for @recoveryRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get recoveryRetry;
+
+  /// No description provided for @recoveryRetryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The key is still not available'**
+  String get recoveryRetryFailed;
+
+  /// No description provided for @recoveryMasterPasswordHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'If trying again does not work, enter the master password chosen during registration.'**
+  String get recoveryMasterPasswordHelp;
+
+  /// No description provided for @recoveryUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get recoveryUnlock;
+
+  /// No description provided for @recoveryWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The master password does not open the database'**
+  String get recoveryWrongPassword;
+
+  /// No description provided for @recoveryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete the operation. Try again.'**
+  String get recoveryFailed;
+
+  /// No description provided for @recoveryStartOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get recoveryStartOver;
+
+  /// No description provided for @recoveryStartOverMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You will register again with an empty database. Then you can restore a backup from the settings. The current database is not deleted: it is moved to another folder.'**
+  String get recoveryStartOverMessage;
+
+  /// No description provided for @recoveryScreenLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen lock required'**
+  String get recoveryScreenLockTitle;
+
+  /// No description provided for @recoveryScreenLockHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Android protects the key of your notes with the screen lock of the phone. Set a PIN, a pattern or a password in the Android settings, then come back here and try again. Notes already saved were not deleted.'**
+  String get recoveryScreenLockHelp;
+
+  /// No description provided for @autoLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic lock'**
+  String get autoLock;
+
+  /// No description provided for @autoLockHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks for the password after this time without using the app'**
+  String get autoLockHelp;
+
+  /// No description provided for @autoLockNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get autoLockNever;
+
+  /// No description provided for @minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String minutes(int count);
+
+  /// No description provided for @lockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App locked'**
+  String get lockTitle;
+
+  /// No description provided for @lockHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The app was not used for a while. Enter the account password to continue from where you were.'**
+  String get lockHelp;
 }
 
 class _AppLocalizationsDelegate
