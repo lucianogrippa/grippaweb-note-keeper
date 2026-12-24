@@ -48,6 +48,8 @@ flutter:
   generate: true
   # Bundled, so that every platform shows the same font also offline
   assets:
+    # Read by UpdateService to know the installed version
+    - pubspec.yaml
     - assets/fonts/Roboto_LICENSE.txt
   fonts:
     - family: Roboto

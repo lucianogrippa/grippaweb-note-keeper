@@ -6,7 +6,7 @@ The application:
 
 - can be installed on Android, Linux, macOS and Windows, but does not run in a browser;
 - has a single code base, to make maintenance easier;
-- works offline;
+- works offline: only the check for updates, which can be turned off, uses the internet;
 - has a single user;
 - has a local database, and stores only the profile data needed to protect the content (first name, last name, email and password);
 - never stores the master password or the user password in plain text. The key derived from the master password is kept on the device, the hash of the user password in the database.
@@ -79,6 +79,18 @@ Import rules:
 
 The content is encrypted with AES-GCM. The key is derived from the code with Argon2id and a random salt stored with the data.
 
+## Updates
+
+Once a day the app asks GitHub for the latest published version. If it is newer than the installed one, the page of the categories offers it, with its release notes. "Later" offers it again after a day.
+
+- On Android, "Update" downloads the package, checks it, creates a backup and asks the system to install it. Android always asks the user to confirm and, the first time, to allow the app to install packages. At the end the user opens the app again.
+- On the other platforms the button opens the download page of the new version, and the user installs it by hand.
+- The package is installed only if its size and its SHA-256 digest are those published on GitHub, and if the backup succeeds. Android also refuses a package signed with another key.
+- Drafts, pre-releases and tags that are not a plain version, such as `v1.1.0-beta`, are ignored.
+- Without a connection nothing is shown, and the check is repeated after at least one hour.
+
+The settings show the installed version, turn the automatic check off (it is on by default) and look for an update immediately. GitHub receives only a normal web request, with the IP address of the device: no data of the user is sent.
+
 ## Languages
 
 The available languages are English and Italian. The user chooses the language in the settings and the change is immediate. By default the app uses the main language of the device, or English if it is not available.
@@ -150,6 +162,7 @@ The project is written in Dart with Flutter. The source code is in [lib](../lib)
 - [registration](../lib/features/registration): the registration page
 - [settings](../lib/features/settings): the settings page
 - [transfer](../lib/features/transfer): the export and import between devices
+- [update](../lib/features/update): the dialog that offers a new version
 - [widgets](../lib/features/widgets): the widgets shared by several pages, such as cards, sections and the confirmation of a deletion
 
 [test](../test) contains the unit tests and the widget tests.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:note_keeper/app/services/update_service.dart';
 import 'package:note_keeper/app/domain/categories.dart';
 import 'package:note_keeper/app/notifiers/auth_notifier.dart';
 import 'package:note_keeper/app/notifiers/loading_notifier.dart';
@@ -14,6 +15,7 @@ import 'package:note_keeper/l10n/l10n.dart';
 
 import 'group_repositories_test.dart' show FakeBox, FakeDatabase;
 import 'note_search_test.dart' show SearchAuth, SearchGroups;
+import 'update_dialog_test.dart' show FakeUpdates;
 
 void main() {
   testWidgets('categories are validated, added and edited', (tester) async {
@@ -33,6 +35,7 @@ void main() {
       ..db = box;
     final theme = ThemeController(await SharedPreferences.getInstance());
     locator.registerSingleton<AuthNotifier>(SearchAuth());
+    locator.registerSingleton<IUpdateService>(FakeUpdates());
     locator.registerSingleton(LoadingNotifier());
     locator.registerSingleton<INoteGroupRepository>(SearchGroups());
     locator.registerSingleton(NoteCategoryNotifier(categories));

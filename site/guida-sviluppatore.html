@@ -31,6 +31,7 @@
         <li><a href="#sicurezza">Modello di sicurezza</a></li>
         <li><a href="#backup">Backup</a></li>
         <li><a href="#trasferimento">Trasferimento tra dispositivi</a></li>
+        <li><a href="#aggiornamenti">Aggiornamenti</a></li>
         <li><a href="#interfaccia">Interfaccia e testi</a></li>
         <li><a href="#test">Test</a></li>
         <li><a href="#contribuire">Contribuire e pubblicare</a></li>
@@ -131,6 +132,10 @@ flutter test</code></pre>
         <tr><td><code>NetworkTransferService</code></td><td>Invia e riceve il contenuto già criptato nella rete locale</td></tr>
       </table></div>
       <p>La connessione è HTTP semplice: può passare solo il contenuto prodotto da <code>TransferService.encryptItems</code>. Se il formato cambia in modo non compatibile, va aumentata la versione in <code>TransferCodec</code>.</p>
+
+      <h2 id="aggiornamenti">Aggiornamenti</h2>
+      <p><code>UpdateService</code> legge l'ultima release da GitHub, al massimo una volta al giorno. Su Android scarica il pacchetto, controlla dimensione e SHA-256, fa un backup e avvia l'installazione. <code>UpdatePlatform</code> contiene ciò che cambia tra le piattaforme e <code>UpdateInstaller.kt</code> usa il <code>PackageInstaller</code> di Android.</p>
+      <p>La versione installata viene letta da <code>pubspec.yaml</code>, incluso tra gli asset. I nomi dei pacchetti sono decisi in <code>release.yml</code>: se cambiano, va aggiornato anche il servizio.</p>
 
       <h2 id="interfaccia">Interfaccia e testi</h2>
       <p>Colori, forme e font sono tutti in <code>app_theme.dart</code>. Il font Roboto è incluso in <code>assets/fonts</code>, così l'aspetto è uguale su ogni piattaforma e anche offline. Nelle pagine usare i colori del tema, non valori fissi.</p>

@@ -10,6 +10,7 @@ import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
 import 'package:note_keeper/features/home/note_search.dart';
+import 'package:note_keeper/features/update/update_dialog.dart';
 import 'package:note_keeper/features/widgets/add_button.dart';
 import 'package:note_keeper/features/widgets/category_card.dart';
 import 'package:note_keeper/features/widgets/category_dialog.dart';
@@ -46,6 +47,8 @@ class _HomePageState extends State<HomePage> {
       noteCategoryNotifier.loadCategories(userId);
       loadNotifier.hide();
     });
+
+    offerUpdateIfDue(context);
   }
 
   @override

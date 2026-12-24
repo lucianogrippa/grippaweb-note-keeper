@@ -31,6 +31,7 @@
           <li><a href="#security">Security model</a></li>
           <li><a href="#backup">Backup</a></li>
           <li><a href="#transfer">Transfer between devices</a></li>
+          <li><a href="#updates">Updates</a></li>
           <li><a href="#interface">Interface and texts</a></li>
           <li><a href="#tests">Tests</a></li>
           <li><a href="#contribute">Contribute and publish</a></li>
@@ -131,6 +132,10 @@ flutter test</code></pre>
         <tr><td><code>NetworkTransferService</code></td><td>Sends and receives the already encrypted content in the local network</td></tr>
       </table></div>
       <p>The connection is plain HTTP: only content produced by <code>TransferService.encryptItems</code> may pass through it. If the format changes in an incompatible way, increase the version in <code>TransferCodec</code>.</p>
+
+      <h2 id="updates">Updates</h2>
+      <p><code>UpdateService</code> reads the latest release from GitHub, at most once a day. On Android it downloads the package, checks its size and SHA-256, creates a backup and starts the installation. <code>UpdatePlatform</code> holds what changes between platforms, and <code>UpdateInstaller.kt</code> uses the Android <code>PackageInstaller</code>.</p>
+      <p>The installed version is read from <code>pubspec.yaml</code>, bundled as an asset. The names of the packages are set in <code>release.yml</code>: if they change, update the service too.</p>
 
       <h2 id="interface">Interface and texts</h2>
       <p>Colors, shapes and font are all in <code>app_theme.dart</code>. The Roboto font is bundled in <code>assets/fonts</code>, so the app looks the same on every platform, even offline. Pages use the colors of the theme, not fixed values.</p>

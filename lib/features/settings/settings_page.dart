@@ -13,6 +13,7 @@ import 'package:note_keeper/app/services/settings_service.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
 import 'package:note_keeper/features/settings/language_card.dart';
 import 'package:note_keeper/features/settings/password_dialog.dart';
+import 'package:note_keeper/features/settings/updates_card.dart';
 import 'package:note_keeper/features/widgets/section_card.dart';
 import 'package:note_keeper/l10n/l10n.dart';
 
@@ -585,6 +586,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                const UpdatesCard(),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   Text(

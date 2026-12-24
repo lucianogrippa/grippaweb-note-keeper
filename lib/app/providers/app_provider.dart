@@ -14,6 +14,9 @@ import 'package:note_keeper/app/services/registration_service.dart';
 import 'package:note_keeper/app/services/settings_service.dart';
 import 'package:note_keeper/app/services/storage_service.dart';
 import 'package:note_keeper/app/services/transfer_service.dart';
+import 'package:note_keeper/app/services/update_platform.dart';
+import 'package:note_keeper/app/services/update_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../repositories/category_repository.dart';
 
@@ -130,6 +133,16 @@ void registerServices() {
       INoteGroupRepository,
       INoteRepository,
     ],
+  );
+
+  locator.registerSingletonAsync<IUpdateService>(
+    () async => UpdateService(
+      preferences: await SharedPreferences.getInstance(),
+      platform: UpdatePlatform(),
+      createBackup: () =>
+          locator<IBackupService>().createBackup(automatic: true),
+    ),
+    dependsOn: [IBackupService],
   );
 
   locator.registerSingletonWithDependencies<ITransferService>(

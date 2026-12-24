@@ -820,4 +820,93 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get networkUnreachable =>
       'The other device does not answer. Check that both are on the same network, that the window on the other device is open and that no firewall blocks the connection.';
+
+  @override
+  String get updates => 'Updates';
+
+  @override
+  String get updateAutomaticCheck => 'Check for updates automatically';
+
+  @override
+  String get updateAutomaticCheckHelp =>
+      'Once a day the app asks GitHub for the latest version. No personal data is sent.';
+
+  @override
+  String updateInstalledVersion(String version) {
+    return 'Installed version: $version';
+  }
+
+  @override
+  String get updateCheckNow => 'Check now';
+
+  @override
+  String get updateNotFound => 'The app is up to date';
+
+  @override
+  String get updateAvailable => 'New version available';
+
+  @override
+  String updateVersions(String version, String installed) {
+    return 'Version $version is available. You have version $installed.';
+  }
+
+  @override
+  String get updateInstallHelp =>
+      'The app downloads the update and backs up your data, then Android asks you to confirm. At the end, open the app again.';
+
+  @override
+  String get updatePageHelp =>
+      'The download page opens in the browser. Create a backup before installing the new version.';
+
+  @override
+  String get updateNotes => 'What\'s new';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updateInstall => 'Update';
+
+  @override
+  String get updateOpenPage => 'Open the download page';
+
+  @override
+  String updateDownloading(int percent) {
+    return 'Downloading: $percent%';
+  }
+
+  @override
+  String get updateBackingUp => 'Backing up your data...';
+
+  @override
+  String get updateInstalling =>
+      'Confirm the installation in the Android window, then wait: the app closes by itself.';
+
+  @override
+  String get updateUnreachable =>
+      'GitHub does not answer. Check the internet connection and try again.';
+
+  @override
+  String get updateDamaged =>
+      'The downloaded file is not the published one and was deleted. Try again.';
+
+  @override
+  String get updateBackupFailed =>
+      'The backup failed, so nothing was installed. Check the backup folder in the settings.';
+
+  @override
+  String get updateCancelled => 'Installation cancelled or blocked by Android';
+
+  @override
+  String updateFailed(String page) {
+    return 'The update was not installed. Try again, or download it from this page: $page';
+  }
+
+  @override
+  String updatePageFailed(String page) {
+    return 'The browser did not open. Go to this page: $page';
+  }
+
+  @override
+  String get updateSettingFailed => 'Could not save the choice';
 }

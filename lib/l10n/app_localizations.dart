@@ -1441,6 +1441,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The other device does not answer. Check that both are on the same network, that the window on the other device is open and that no firewall blocks the connection.'**
   String get networkUnreachable;
+
+  /// No description provided for @updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updates;
+
+  /// No description provided for @updateAutomaticCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates automatically'**
+  String get updateAutomaticCheck;
+
+  /// No description provided for @updateAutomaticCheckHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day the app asks GitHub for the latest version. No personal data is sent.'**
+  String get updateAutomaticCheckHelp;
+
+  /// No description provided for @updateInstalledVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed version: {version}'**
+  String updateInstalledVersion(String version);
+
+  /// No description provided for @updateCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get updateCheckNow;
+
+  /// No description provided for @updateNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is up to date'**
+  String get updateNotFound;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'New version available'**
+  String get updateAvailable;
+
+  /// No description provided for @updateVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available. You have version {installed}.'**
+  String updateVersions(String version, String installed);
+
+  /// No description provided for @updateInstallHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The app downloads the update and backs up your data, then Android asks you to confirm. At the end, open the app again.'**
+  String get updateInstallHelp;
+
+  /// No description provided for @updatePageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The download page opens in the browser. Create a backup before installing the new version.'**
+  String get updatePageHelp;
+
+  /// No description provided for @updateNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get updateNotes;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateInstall;
+
+  /// No description provided for @updateOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the download page'**
+  String get updateOpenPage;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading: {percent}%'**
+  String updateDownloading(int percent);
+
+  /// No description provided for @updateBackingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Backing up your data...'**
+  String get updateBackingUp;
+
+  /// No description provided for @updateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the installation in the Android window, then wait: the app closes by itself.'**
+  String get updateInstalling;
+
+  /// No description provided for @updateUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub does not answer. Check the internet connection and try again.'**
+  String get updateUnreachable;
+
+  /// No description provided for @updateDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file is not the published one and was deleted. Try again.'**
+  String get updateDamaged;
+
+  /// No description provided for @updateBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup failed, so nothing was installed. Check the backup folder in the settings.'**
+  String get updateBackupFailed;
+
+  /// No description provided for @updateCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installation cancelled or blocked by Android'**
+  String get updateCancelled;
+
+  /// No description provided for @updateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The update was not installed. Try again, or download it from this page: {page}'**
+  String updateFailed(String page);
+
+  /// No description provided for @updatePageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser did not open. Go to this page: {page}'**
+  String updatePageFailed(String page);
+
+  /// No description provided for @updateSettingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the choice'**
+  String get updateSettingFailed;
 }
 
 class _AppLocalizationsDelegate

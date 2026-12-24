@@ -70,6 +70,10 @@ Hive adapters are written by hand, so `../build-runner.sh` and `hive_ce_generato
 
 Repositories' `saveAll` is only for imports: it keeps ids and dates and skips the usual validation. `NoteRepository.saveAll` expects plaintext and encrypts it with the local key.
 
+### Updates
+
+`UpdateService` reads the latest GitHub release and, on Android, installs its package; `UpdatePlatform` holds what differs between platforms and `UpdateInstaller.kt` calls the Android `PackageInstaller`. Download addresses are built from the repository name, never taken from the answer. The installed version comes from `pubspec.yaml`, bundled as an asset. `HomePage` offers the update, so tests that build it must register `IUpdateService` (`FakeUpdates` in `update_dialog_test.dart`). Package names are set in `release.yml`: change them in both places.
+
 ## Documentation site
 
 `site/` holds the user and developer guides in plain HTML, Italian at the root and English in `site/en`: always update both. They are published on GitHub Pages by `.github/workflows/pages.yml` on pushes to `main`. `tool/build_site.sh` assembles it in `build/site`, adding the fonts from `assets/fonts`. After a change to the interface, recreate the screenshots with `flutter test tool/screenshots_test.dart`, which uses fakes from `test/`.

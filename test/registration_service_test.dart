@@ -13,6 +13,7 @@ import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/database_service.dart';
 import 'package:note_keeper/app/services/registration_service.dart';
 import 'package:note_keeper/app/services/storage_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
 
@@ -49,6 +50,7 @@ void main() {
       (_) async => documents.path,
     );
     FlutterSecureStorage.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({});
     await startApplication();
   });
 

@@ -11,6 +11,7 @@ These diagrams show how Note Keeper handles its main use cases. The rules behind
 - [Transfer with a file](#transfer-with-a-file)
 - [Transfer over Wi-Fi](#transfer-over-wi-fi)
 - [Import](#import)
+- [Update](#update)
 
 Some names are shortened: "Secure storage" is `StorageService`, which wraps the secure storage of the platform, and "Database" is the Hive database with its repositories. The "database key" is the key derived from the master password.
 
@@ -299,6 +300,46 @@ sequenceDiagram
             Transfer->>DB: Save categories, then groups, then notes
             Note over Transfer,DB: Encrypted notes are encrypted again with the key of this device
             Page-->>User: Import completed
+        end
+    end
+```
+
+## Update
+
+The check starts when the page of the categories opens, at most once a day. Without a connection nothing is shown.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Page as Categories page
+    participant Update as UpdateService
+    participant GitHub
+    participant Backup as BackupService
+    participant System as Android or browser
+
+    Page->>Update: Is there an update to offer?
+    opt Check turned on, and a day has passed
+        Update->>GitHub: Latest published release
+        GitHub-->>Update: Version, notes and packages
+    end
+    opt Newer version
+        Update-->>Page: Update
+        Page-->>User: Version and release notes
+        alt Later
+            User->>Page: Later
+            Page->>Update: Offer it again after a day
+        else Update, on Android
+            User->>Page: Update
+            Page->>Update: Install
+            Update->>GitHub: Download the package
+            Update->>Update: Check size and SHA-256 digest
+            Update->>Backup: Create a backup
+            Update->>System: Install the package
+            System-->>User: Confirmation
+            Note over System: Checks the signature, then closes and replaces the app
+        else Open the download page, on the other platforms
+            User->>Page: Open the download page
+            Page->>System: Open the page in the browser
         end
     end
 ```

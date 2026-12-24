@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:note_keeper/app/services/update_service.dart';
 import 'package:note_keeper/app/domain/categories.dart';
 import 'package:note_keeper/app/domain/groups.dart';
 import 'package:note_keeper/app/domain/notes.dart';
@@ -41,6 +42,7 @@ import '../test/note_search_test.dart'
 import '../test/notes_repository_test.dart'
     show NoteTestDatabase, NoteTestStorage, NotesBox;
 import '../test/settings_page_test.dart' show FakeBackups;
+import '../test/update_dialog_test.dart' show FakeUpdates;
 
 /// Invented data and output folder of one language.
 class _Sample {
@@ -164,6 +166,7 @@ Future<void> _registerSampleData(_Sample sample) async {
   await settings.load();
   locator.registerSingleton<ISettingsService>(settings);
   locator.registerSingleton<IBackupService>(FakeBackups());
+  locator.registerSingleton<IUpdateService>(FakeUpdates());
   locator.registerSingleton<INoteCategoryRepository>(categories);
   locator.registerSingleton<INoteGroupRepository>(groups);
   locator.registerSingleton<INoteRepository>(notes);

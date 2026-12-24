@@ -11,6 +11,7 @@ import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/app/services/storage_service.dart';
+import 'package:note_keeper/app/services/update_service.dart';
 import 'package:note_keeper/app/theme/app_theme.dart';
 import 'package:note_keeper/app/theme/theme_controller.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
@@ -24,6 +25,7 @@ import 'groups_page_test.dart' show FakeAccountService;
 import 'note_search_test.dart' show SearchCategories, SearchGroups;
 import 'notes_repository_test.dart'
     show NoteTestDatabase, NoteTestStorage, NotesBox;
+import 'update_dialog_test.dart' show FakeUpdates;
 
 class ThemeStorage implements IStorageService {
   @override
@@ -78,6 +80,7 @@ void main() {
         ..updatedAt = DateTime(2026, 1, 1);
     }
     final groups = SearchGroups();
+    locator.registerSingleton<IUpdateService>(FakeUpdates());
     locator.registerSingleton<IStorageService>(ThemeStorage());
     locator.registerSingleton<IAccountService>(ThemeAccount());
     locator.registerSingleton(LoadingNotifier());

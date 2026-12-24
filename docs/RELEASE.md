@@ -203,6 +203,14 @@ Expected result: `Success`. Then check, using only test data:
 5. Open the draft in the `Releases` page, download the packages and try them. Users cannot see the draft.
 6. Write the release notes in English, then press `Publish release`.
 
+As soon as the release is published, the installed apps offer it to their users, within a day. For this reason:
+
+- publish only packages that have been tried: the app offers the release marked as `Latest`, never drafts or pre-releases;
+- do not rename the packages: the app looks for `note-keeper-v<version>-android.apk`;
+- the release notes are shown in the app as plain text: keep them short.
+
+Version 1.0.1 and earlier do not look for updates: their users must install the next version by hand.
+
 The Linux and Windows packages are for 64-bit computers (x64) and are not signed: Windows may show a SmartScreen warning. The Linux package is built on Ubuntu 24.04 and may not start on older systems.
 
 Never attach the key, `key.properties`, databases or backups.

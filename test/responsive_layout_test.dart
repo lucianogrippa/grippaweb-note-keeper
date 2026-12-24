@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:note_keeper/app/services/update_service.dart';
 import 'package:note_keeper/app/domain/groups.dart';
 import 'package:note_keeper/app/domain/notes.dart';
 import 'package:note_keeper/app/notifiers/auth_notifier.dart';
@@ -27,6 +28,7 @@ import 'groups_page_test.dart' show FakeAccountService;
 import 'note_search_test.dart' show SearchAuth, SearchCategories, SearchGroups;
 import 'notes_repository_test.dart'
     show NoteTestDatabase, NoteTestStorage, NotesBox;
+import 'update_dialog_test.dart' show FakeUpdates;
 
 void main() {
   late GoRouter router;
@@ -67,6 +69,7 @@ void main() {
     locator.registerSingleton<INoteRepository>(notes);
     locator.registerSingleton<IAccountService>(FakeAccountService());
     locator.registerSingleton<AuthNotifier>(SearchAuth());
+    locator.registerSingleton<IUpdateService>(FakeUpdates());
     locator.registerSingleton(LoadingNotifier());
     locator.registerSingleton(NoteCategoryNotifier(categories));
     locator.registerSingleton(NoteGroupsNotifier(categories, groups));
