@@ -88,6 +88,7 @@ flutter test</code></pre>
       <h2 id="navigazione">Navigazione</h2>
       <p><code>router_provider.dart</code> controlla ogni cambio di pagina:</p>
       <ul>
+        <li>se c'è un database ma la sua chiave non è leggibile porta a <code>/recovery</code>;</li>
         <li>senza master password o senza account porta a <code>/registration</code>;</li>
         <li>una pagina protetta senza una sessione valida porta a <code>/login</code>.</li>
       </ul>
@@ -117,11 +118,12 @@ flutter test</code></pre>
         <li><strong>Token:</strong> usare sempre <code>AccountService.fromToken</code>, che controlla firma e scadenza. Un token solo decodificato non è affidabile.</li>
         <li><strong>Note criptate:</strong> <code>NoteRepository</code> restituisce <code>***</code> al posto del contenuto. Il testo in chiaro arriva solo da <code>revealContent(id)</code>. Se si modifica una nota senza mostrarla, passare <code>preserveEncryptedContent: true</code>, altrimenti viene salvata la maschera.</li>
       </ul>
+      <p><code>RecoveryService</code> ricalcola la chiave dalla master password e da <code>salt.txt</code>, la copia del salt accanto al database. Il secure storage usa <code>resetOnError: false</code>: con il valore predefinito un errore cancellerebbe la chiave.</p>
       <p>Le vulnerabilità non vanno segnalate con una issue pubblica: seguire <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/SECURITY.md">SECURITY.md</a>.</p>
 
       <h2 id="backup">Backup</h2>
       <p><code>BackupService</code> copia la cartella Hive, il salt (in <code>manifest.json</code>) e la chiave del database, criptata con l'hash Argon2 della password dell'account. Per questo un backup si può ripristinare anche su un altro dispositivo.</p>
-      <p>Backup e ripristino chiudono i box e li riaprono sempre con <code>openRepositories</code>. Non possono essere eseguiti insieme. Il backup automatico viene controllato all'avvio e ogni ora.</p>
+      <p>Backup e ripristino chiudono i box e li riaprono sempre con <code>openRepositories</code>. Non possono essere eseguiti insieme. Il ripristino lavora su una copia e conserva il database attuale fino alla fine, così un errore non fa perdere dati. Il backup automatico viene controllato all'avvio e ogni ora.</p>
 
       <h2 id="trasferimento">Trasferimento tra dispositivi</h2>
       <div class="table"><table>

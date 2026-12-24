@@ -51,7 +51,12 @@ class UpdatePlatform implements IUpdatePlatform {
         return await _channel.invokeMethod<bool>('openPage', '$page') ?? false;
       }
       final (command, arguments) = switch (Platform.operatingSystem) {
-        'windows' => ('rundll32', ['url.dll,FileProtocolHandler', '$page']),
+        // The full path keeps out a file with the same name in another folder
+        'windows' => (
+          '${Platform.environment['SystemRoot'] ?? r'C:\Windows'}'
+              r'\System32\rundll32.exe',
+          ['url.dll,FileProtocolHandler', '$page'],
+        ),
         'macos' => ('/usr/bin/open', ['$page']),
         _ => ('xdg-open', ['$page']),
       };

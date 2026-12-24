@@ -523,5 +523,17 @@
       "page": { "type": "String" }
     }
   },
-  "updateSettingFailed": "Could not save the choice"
+  "updateSettingFailed": "Could not save the choice",
+  "recoveryTitle": "Your notes are locked",
+  "recoveryHelp": "The app cannot read the key of the database. This happens if the system keyring is locked, or if the screen lock of the phone was removed. Your notes were not deleted.",
+  "recoveryRetry": "Try again",
+  "recoveryRetryFailed": "The key is still not available",
+  "recoveryMasterPasswordHelp": "If trying again does not work, enter the master password chosen during registration.",
+  "recoveryUnlock": "Unlock",
+  "recoveryWrongPassword": "The master password does not open the database",
+  "recoveryFailed": "Could not complete the operation. Try again.",
+  "recoveryStartOver": "Start over",
+  "recoveryStartOverMessage": "You will register again with an empty database. Then you can restore a backup from the settings. The current database is not deleted: it is moved to another folder.",
+  "recoveryScreenLockTitle": "Screen lock required",
+  "recoveryScreenLockHelp": "Android protects the key of your notes with the screen lock of the phone. Set a PIN, a pattern or a password in the Android settings, then come back here and try again. Notes already saved were not deleted."
 }

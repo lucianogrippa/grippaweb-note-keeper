@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:note_keeper/app/domain/transfer.dart';
+import 'package:note_keeper/app/providers/app_provider.dart';
+import 'package:note_keeper/app/services/clipboard_service.dart';
 import 'package:note_keeper/l10n/l10n.dart';
 
 /// Shows where the file is and the code that opens it.
@@ -20,7 +22,7 @@ class _ExportCompletedDialogState extends State<ExportCompletedDialog> {
     final l10n = context.l10n;
     String message;
     try {
-      await Clipboard.setData(ClipboardData(text: widget.result.code));
+      await locator<IClipboardService>().copySecret(widget.result.code);
       message = l10n.codeCopied;
     } on PlatformException catch (error) {
       message = l10n.copyFailed(error.message ?? error.code);

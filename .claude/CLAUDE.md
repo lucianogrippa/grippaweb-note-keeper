@@ -54,13 +54,17 @@ Hive adapters are written by hand, so `../build-runner.sh` and `hive_ce_generato
 - Notes flagged `isEncrypted` are also AES-GCM encrypted with the master password, in the format `v1:<iv>:<ciphertext>`. `decryptContent` still accepts the older format without a prefix.
 - `NoteRepository` returns encrypted content masked as `***`; plaintext comes only from `revealContent(id)`. When editing an encrypted note without revealing it, pass `preserveEncryptedContent: true`, otherwise the mask itself is saved as the content.
 
+- The secure storage uses `resetOnError: false`: never turn it on, it would delete the database key. If the storage is not readable, `isAvailable` is false and its content is unknown, not empty. `RecoveryService` handles this case and the router sends to `/recovery` before the registration. Tests that build `MainApp` must register `IRecoveryService`.
+- `StorageRecovery.kt` replaces an Android key that no longer works, and uses the names of the keystore entry and preferences of `flutter_secure_storage` 11: check them, on a device without and then with a screen lock, when the library is updated.
+- `salt.txt`, next to the boxes, is a copy of the salt used to calculate the key again from the master password.
+- Copy secrets with `IClipboardService.copySecret`, not with `Clipboard`.
 - App data locations depend on the platform identifiers (`ProductName` and `CompanyName` in `Runner.rc`, `APPLICATION_ID`, bundle id): changing them makes the database key unreachable.
 
 ### Backups
 
 `BackupService` copies the Hive directory together with the salt (in `manifest.json`) and the master password, encrypted with the account's Argon2 password hash. Restoring needs the password of the account stored in the backup and also replaces the master password and salt, so it works on another device. Older backups have no salt and use SHA-256(password) as the key: they only work on the original device.
 
-`createBackup` and `restoreBackup` close the Hive boxes and always reopen them through `openRepositories` (`app_provider.dart`). They must not overlap (`_runExclusive`). The automatic backup is checked at startup and every hour.
+`createBackup` and `restoreBackup` close the Hive boxes and always reopen them through `openRepositories` (`app_provider.dart`). They must not overlap (`_runExclusive`). A restore works on a copy (`.restoring`) and keeps the current database (`.previous`) until the key is saved; `DatabaseService.prepare` completes or undoes an interrupted one at startup. The automatic backup is checked at startup and every hour.
 
 ### Transfer between devices
 

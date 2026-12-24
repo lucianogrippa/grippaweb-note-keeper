@@ -916,4 +916,44 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get updateSettingFailed => 'Impossibile salvare la scelta';
+
+  @override
+  String get recoveryTitle => 'Le tue note sono bloccate';
+
+  @override
+  String get recoveryHelp =>
+      'L\'app non riesce a leggere la chiave del database. Succede se il portachiavi di sistema è bloccato o se è stato tolto il blocco schermo del telefono. Le note non sono state cancellate.';
+
+  @override
+  String get recoveryRetry => 'Riprova';
+
+  @override
+  String get recoveryRetryFailed => 'La chiave non è ancora disponibile';
+
+  @override
+  String get recoveryMasterPasswordHelp =>
+      'Se riprovare non basta, inserisci la master password scelta durante la registrazione.';
+
+  @override
+  String get recoveryUnlock => 'Sblocca';
+
+  @override
+  String get recoveryWrongPassword => 'La master password non apre il database';
+
+  @override
+  String get recoveryFailed => 'Operazione non riuscita. Riprova.';
+
+  @override
+  String get recoveryStartOver => 'Ricomincia da capo';
+
+  @override
+  String get recoveryStartOverMessage =>
+      'Dovrai registrarti di nuovo con un database vuoto. Poi potrai ripristinare un backup dalle impostazioni. Il database attuale non viene cancellato: viene spostato in un\'altra cartella.';
+
+  @override
+  String get recoveryScreenLockTitle => 'Serve il blocco schermo';
+
+  @override
+  String get recoveryScreenLockHelp =>
+      'Android protegge la chiave delle note con il blocco schermo del telefono. Imposta un PIN, una sequenza o una password nelle impostazioni di Android, poi torna qui e riprova. Le note già salvate non sono state cancellate.';
 }

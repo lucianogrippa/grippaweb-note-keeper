@@ -45,7 +45,7 @@
       <p>Quando sono disponibili, i pacchetti pronti si trovano nella pagina <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/releases">Releases</a> del progetto.</p>
       <h3>Android</h3>
       <ol>
-        <li>Dal telefono scarica il file <code>.apk</code>. Serve Android 7.0 o successivo.</li>
+        <li>Dal telefono scarica il file <code>.apk</code>. Serve Android 7.0 o successivo, con un blocco schermo: PIN, sequenza o password.</li>
         <li>Apri il file scaricato. Se Android lo chiede, consenti l'installazione di app dal browser o dal gestore file che stai usando.</li>
         <li>Conferma con <strong>Installa</strong>. Dopo puoi togliere il permesso dalle impostazioni di Android.</li>
       </ol>
@@ -105,7 +105,7 @@
       <h2 id="cercare">Cercare e copiare</h2>
       <p>La lente in alto cerca per titolo, descrizione e contenuto. Il contenuto delle note criptate è escluso. Dalla pagina iniziale la ricerca riguarda tutte le note, dentro una categoria o un gruppo solo quelle presenti lì.</p>
       <p>L'icona con i due fogli copia il titolo o il contenuto. Per copiare il contenuto di una nota criptata bisogna prima mostrarlo.</p>
-      <div class="note"><p>Il testo copiato resta negli appunti del dispositivo finché non viene sostituito.</p></div>
+      <div class="note"><p>Il contenuto copiato viene tolto dagli appunti dopo un minuto. Se chiudi prima l'app, resta negli appunti. Il titolo non viene tolto, e una cronologia degli appunti, come quella di Windows, può conservare una copia.</p></div>
 
       <h2 id="backup">Fare e ripristinare un backup</h2>
       <p>Da <strong>Impostazioni &gt; Backup</strong> si sceglie:</p>
@@ -153,6 +153,15 @@
       <div class="note"><p>La versione 1.0.1 e le precedenti non hanno questa funzione: la versione successiva va installata a mano.</p></div>
 
       <h2 id="problemi">Problemi comuni</h2>
+      <h3>L'app dice che le note sono bloccate</h3>
+      <p>L'app non riesce a leggere la chiave del database. Può succedere se il portachiavi di sistema è bloccato o se hai tolto il blocco schermo del telefono. Le note non sono state cancellate. Se l'app lo chiede, imposta prima un nuovo blocco schermo.</p>
+      <ol>
+        <li>Premi <strong>Riprova</strong> e, se richiesto, sblocca il portachiavi o conferma la tua identità.</li>
+        <li>Se non basta, inserisci la <strong>master password</strong> e premi <strong>Sblocca</strong>. Poi accedi come sempre.</li>
+        <li>Se non la ricordi, <strong>Ricomincia da capo</strong> ti fa registrare di nuovo. Poi puoi ripristinare un backup.</li>
+      </ol>
+      <h3>Gli screenshot sono neri</h3>
+      <p>Su Android l'app li blocca per proteggere le note.</p>
       <h3>L'altro dispositivo non risponde</h3>
       <p>Controlla che i dispositivi siano sulla stessa rete e che la finestra di chi invia sia aperta. Un firewall può bloccare la porta TCP 47821. Le reti per ospiti spesso impediscono il collegamento: in questo caso usa il file.</p>
       <h3>La cartella di backup non è accessibile</h3>

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:note_keeper/app/services/recovery_service.dart';
 import 'package:note_keeper/app/notifiers/auth_notifier.dart';
 import 'package:note_keeper/app/notifiers/loading_notifier.dart';
 import 'package:note_keeper/app/notifiers/note_category_notifier.dart';
@@ -26,6 +27,7 @@ import 'note_search_test.dart' show SearchCategories, SearchGroups;
 import 'notes_repository_test.dart'
     show NoteTestDatabase, NoteTestStorage, NotesBox;
 import 'update_dialog_test.dart' show FakeUpdates;
+import 'recovery_page_test.dart' show FakeRecovery;
 
 class ThemeStorage implements IStorageService {
   @override
@@ -81,6 +83,7 @@ void main() {
     }
     final groups = SearchGroups();
     locator.registerSingleton<IUpdateService>(FakeUpdates());
+    locator.registerSingleton<IRecoveryService>(FakeRecovery());
     locator.registerSingleton<IStorageService>(ThemeStorage());
     locator.registerSingleton<IAccountService>(ThemeAccount());
     locator.registerSingleton(LoadingNotifier());

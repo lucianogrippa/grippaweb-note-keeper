@@ -1585,6 +1585,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save the choice'**
   String get updateSettingFailed;
+
+  /// No description provided for @recoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notes are locked'**
+  String get recoveryTitle;
+
+  /// No description provided for @recoveryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot read the key of the database. This happens if the system keyring is locked, or if the screen lock of the phone was removed. Your notes were not deleted.'**
+  String get recoveryHelp;
+
+  /// No description provided for @recoveryRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get recoveryRetry;
+
+  /// No description provided for @recoveryRetryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The key is still not available'**
+  String get recoveryRetryFailed;
+
+  /// No description provided for @recoveryMasterPasswordHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'If trying again does not work, enter the master password chosen during registration.'**
+  String get recoveryMasterPasswordHelp;
+
+  /// No description provided for @recoveryUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get recoveryUnlock;
+
+  /// No description provided for @recoveryWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The master password does not open the database'**
+  String get recoveryWrongPassword;
+
+  /// No description provided for @recoveryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete the operation. Try again.'**
+  String get recoveryFailed;
+
+  /// No description provided for @recoveryStartOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get recoveryStartOver;
+
+  /// No description provided for @recoveryStartOverMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You will register again with an empty database. Then you can restore a backup from the settings. The current database is not deleted: it is moved to another folder.'**
+  String get recoveryStartOverMessage;
+
+  /// No description provided for @recoveryScreenLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen lock required'**
+  String get recoveryScreenLockTitle;
+
+  /// No description provided for @recoveryScreenLockHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Android protects the key of your notes with the screen lock of the phone. Set a PIN, a pattern or a password in the Android settings, then come back here and try again. Notes already saved were not deleted.'**
+  String get recoveryScreenLockHelp;
 }
 
 class _AppLocalizationsDelegate

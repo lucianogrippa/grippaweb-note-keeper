@@ -6,6 +6,7 @@ import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/app/services/database_service.dart';
 import 'package:note_keeper/app/services/backup_service.dart';
 import 'package:note_keeper/app/services/settings_service.dart';
+import 'package:note_keeper/app/services/storage_service.dart';
 import 'package:note_keeper/features/common/loading_overlay.dart';
 import 'package:note_keeper/app/theme/app_theme.dart';
 import 'package:note_keeper/app/theme/theme_controller.dart';
@@ -70,7 +71,9 @@ Future<void> _init() async {
   await locator.allReady();
 
   await locator<ISettingsService>().load();
-  await locator<IAccountService>().endSessionIfTemporary();
+  if (locator<IStorageService>().isAvailable) {
+    await locator<IAccountService>().endSessionIfTemporary();
+  }
   await locator<IBackupService>().initialize();
 
   final preferences = await SharedPreferences.getInstance();

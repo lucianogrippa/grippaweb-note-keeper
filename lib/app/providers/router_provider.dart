@@ -4,12 +4,14 @@ import 'package:note_keeper/app/notifiers/auth_notifier.dart';
 import 'package:note_keeper/app/notifiers/loading_notifier.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/app/services/account_service.dart';
+import 'package:note_keeper/app/services/recovery_service.dart';
 import 'package:note_keeper/app/services/storage_service.dart';
 import 'package:note_keeper/features/common/loading_overlay.dart';
 import 'package:note_keeper/features/home/groups_page.dart';
 import 'package:note_keeper/features/home/home_page.dart';
 import 'package:note_keeper/features/home/notes_page.dart';
 import 'package:note_keeper/features/login/login_page.dart';
+import 'package:note_keeper/features/recovery/recovery_page.dart';
 import 'package:note_keeper/features/registration/registration_page.dart';
 import 'package:note_keeper/features/settings/settings_page.dart';
 import 'package:note_keeper/features/transfer/transfer_page.dart';
@@ -18,6 +20,7 @@ import 'package:note_keeper/features/transfer/transfer_page.dart';
 final Map<String, bool> routesAuthList = {
   "/login": false, // no need protection by session
   "/login-error": false,
+  '/recovery': false,
   '/home': true,
   '/groups': true,
   '/notes': true,
@@ -31,6 +34,7 @@ GoRouter routerProvider() {
 
   final storageService = locator<IStorageService>();
   final accountService = locator<IAccountService>();
+  final recoveryService = locator<IRecoveryService>();
   final loadingNotifier = locator<LoadingNotifier>();
 
   return GoRouter(
@@ -39,6 +43,16 @@ GoRouter routerProvider() {
     redirect: (context, state) async {
 
       loadingNotifier.show();
+
+      // Before the registration, which would replace the database
+      if (await recoveryService.isNeeded()) {
+        loadingNotifier.hide();
+        return '/recovery';
+      }
+      if (state.matchedLocation == '/recovery') {
+        loadingNotifier.hide();
+        return '/home';
+      }
 
       if(!await storageService.isMasterPasswordExists()) {
         loadingNotifier.hide();
@@ -98,6 +112,7 @@ GoRouter routerProvider() {
             );
           }),
           GoRoute(path: '/settings', builder: (_, _) => SettingsPage()),
+          GoRoute(path: '/recovery', builder: (_, _) => const RecoveryPage()),
           GoRoute(path: '/transfer', builder: (_, _) => const TransferPage()),
           GoRoute(
             path: '/login',

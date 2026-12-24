@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:note_keeper/app/services/recovery_service.dart';
 import 'package:note_keeper/app/domain/auth_state.dart';
 import 'package:note_keeper/app/notifiers/auth_notifier.dart';
 import 'package:note_keeper/app/notifiers/loading_notifier.dart';
@@ -17,6 +18,7 @@ import 'package:note_keeper/app/localization/locale_controller.dart';
 
 import 'groups_page_test.dart' show FakeAccountService;
 import 'theme_test.dart' show ThemeStorage;
+import 'recovery_page_test.dart' show FakeRecovery;
 
 class SignedOutAccount extends FakeAccountService {
   @override
@@ -30,6 +32,7 @@ class SignedOutAccount extends FakeAccountService {
 void main() {
   testWidgets('settings and transfer require a valid session', (tester) async {
     SharedPreferences.setMockInitialValues({});
+    locator.registerSingleton<IRecoveryService>(FakeRecovery());
     locator.registerSingleton<IStorageService>(ThemeStorage());
     locator.registerSingleton<IAccountService>(SignedOutAccount());
     locator.registerSingleton(LoadingNotifier());

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:note_keeper/app/services/recovery_service.dart';
 import 'package:note_keeper/app/localization/locale_controller.dart';
 import 'package:note_keeper/app/notifiers/auth_notifier.dart';
 import 'package:note_keeper/app/notifiers/loading_notifier.dart';
@@ -12,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'router_test.dart' show SignedOutAccount;
 import 'theme_test.dart' show ThemeStorage;
+import 'recovery_page_test.dart' show FakeRecovery;
 
 void main() {
   for (final (device, saved, title) in [
@@ -29,6 +31,7 @@ void main() {
     ) async {
       SharedPreferences.setMockInitialValues({'language_code': ?saved});
       final preferences = await SharedPreferences.getInstance();
+      locator.registerSingleton<IRecoveryService>(FakeRecovery());
       locator.registerSingleton<IStorageService>(ThemeStorage());
       locator.registerSingleton<IAccountService>(SignedOutAccount());
       locator.registerSingleton(LoadingNotifier());

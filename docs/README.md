@@ -34,6 +34,8 @@ Notes are shown as cards with a title, a short description (at most 255 characte
 
 The user can copy the title or the content, and can search notes from the pages of categories, groups and notes. The search covers the title, the description and the content, if it is not encrypted.
 
+The copied content is removed from the clipboard after one minute, if it is still there. If the app cannot read the clipboard at that moment, it removes it when the user comes back. If the app is closed before, the content stays. On Android the content is also marked as sensitive, and the app does not appear in screenshots or in the preview of the recent apps.
+
 ## Backup
 
 The user can back up the database together with its key, and restore a backup. The history keeps backups for 30 days: the settings can change this period or remove the limit.
@@ -44,6 +46,18 @@ The user can back up the database together with its key, and restore a backup. T
 Each backup contains the database, its key and the salt. The key is encrypted with the Argon2 hash of the user password, so restoring needs the password of the profile stored in the backup.
 A backup can also be restored on another device: it replaces all data, profile included. If the restored profile has a different email or password, the app asks for a new login.
 Backups created by earlier versions do not contain the salt: they can only be restored on the original device.
+
+The app first copies the backup to a temporary folder and checks that its key opens it. Only then does it replace the current database, which is kept until the end: if something fails, or the app is closed halfway, the previous data comes back.
+
+## Recovery
+
+If there is a database but its key cannot be read, the app shows the recovery page instead of the registration. This happens when the system keyring is locked, or when Android invalidates its keys, for example because the screen lock was removed. The page offers to:
+
+- try again, which reads the secure storage once more;
+- enter the master password, from which the key is calculated again. This needs the copy of the salt that the app keeps next to the database, from the first start with this version;
+- start over with a new registration. The database is not deleted: it is moved to a folder ending with `.old_<date>_<time>`, next to the original one.
+
+On Android the key is protected by the screen lock. Without one the system can refuse to create it: in that case the page asks the user to set a PIN, a pattern or a password, also at first launch. Removing the screen lock makes the key unusable: after setting a new one, the master password is needed.
 
 ## Transfer between devices
 
@@ -113,7 +127,7 @@ The application icon is a sheet with a padlock. `tool/build_icons.py` draws it a
 
 At startup the application checks whether the key derived from the master password is in the secure storage of the device, and whether the user profile exists in the database.
 
-If the key (first launch) or the profile is missing, the application shows the registration form. The application never generates the master password: the user chooses it. The form asks for:
+If there is a database without its key, the application shows the [recovery page](#recovery). If the key (first launch) or the profile is missing, it shows the registration form. The application never generates the master password: the user chooses it. The form asks for:
 
 - first name, last name, email, password and its confirmation;
 - master password and its confirmation.
@@ -127,7 +141,7 @@ Before saving, the form checks that:
 
 When saving, the application:
 
-- deletes any database left without a user profile;
+- replaces any database left without a user profile. If the database contains a profile, it is moved to another folder instead of being deleted;
 - derives a key from the master password (SHA-256, then [Argon2](https://en.wikipedia.org/wiki/Argon2)) and stores only the key in the secure storage, never the master password in plain text;
 - creates the database encrypted with this key;
 - creates the user profile in the database.
@@ -159,6 +173,7 @@ The project is written in Dart with Flutter. The source code is in [lib](../lib)
 - [common](../lib/features/common): the overlay shown while loading
 - [home](../lib/features/home): the layout, the search and the pages of categories, groups and notes
 - [login](../lib/features/login): the login page
+- [recovery](../lib/features/recovery): the page shown when the database key cannot be read
 - [registration](../lib/features/registration): the registration page
 - [settings](../lib/features/settings): the settings page
 - [transfer](../lib/features/transfer): the export and import between devices

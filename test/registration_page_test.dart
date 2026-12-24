@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:note_keeper/app/services/recovery_service.dart';
 import 'package:note_keeper/app/domain/registration_data.dart';
 import 'package:note_keeper/app/notifiers/auth_notifier.dart';
 import 'package:note_keeper/app/notifiers/loading_notifier.dart';
@@ -15,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:note_keeper/app/localization/locale_controller.dart';
 
 import 'groups_page_test.dart' show FakeAccountService;
+import 'recovery_page_test.dart' show FakeRecovery;
 
 class FakeRegistration implements IRegistrationService {
   RegistrationData? registered;
@@ -54,6 +56,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     registration = FakeRegistration();
     locator.registerSingleton<IRegistrationService>(registration);
+    locator.registerSingleton<IRecoveryService>(FakeRecovery());
     locator.registerSingleton<IStorageService>(
       FirstLaunchStorage(registration),
     );

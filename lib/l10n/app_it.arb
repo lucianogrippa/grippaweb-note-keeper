@@ -247,5 +247,17 @@
   "updateCancelled": "Installazione annullata o bloccata da Android",
   "updateFailed": "L'aggiornamento non è stato installato. Riprova, oppure scaricalo da questa pagina: {page}",
   "updatePageFailed": "Il browser non si è aperto. Vai a questa pagina: {page}",
-  "updateSettingFailed": "Impossibile salvare la scelta"
+  "updateSettingFailed": "Impossibile salvare la scelta",
+  "recoveryTitle": "Le tue note sono bloccate",
+  "recoveryHelp": "L'app non riesce a leggere la chiave del database. Succede se il portachiavi di sistema è bloccato o se è stato tolto il blocco schermo del telefono. Le note non sono state cancellate.",
+  "recoveryRetry": "Riprova",
+  "recoveryRetryFailed": "La chiave non è ancora disponibile",
+  "recoveryMasterPasswordHelp": "Se riprovare non basta, inserisci la master password scelta durante la registrazione.",
+  "recoveryUnlock": "Sblocca",
+  "recoveryWrongPassword": "La master password non apre il database",
+  "recoveryFailed": "Operazione non riuscita. Riprova.",
+  "recoveryStartOver": "Ricomincia da capo",
+  "recoveryStartOverMessage": "Dovrai registrarti di nuovo con un database vuoto. Poi potrai ripristinare un backup dalle impostazioni. Il database attuale non viene cancellato: viene spostato in un'altra cartella.",
+  "recoveryScreenLockTitle": "Serve il blocco schermo",
+  "recoveryScreenLockHelp": "Android protegge la chiave delle note con il blocco schermo del telefono. Imposta un PIN, una sequenza o una password nelle impostazioni di Android, poi torna qui e riprova. Le note già salvate non sono state cancellate."
 }

@@ -30,9 +30,13 @@ Never send real notes, passwords, backups or database files: use test data.
 - The local database is encrypted with a key derived from the master password. The key is kept in the secure storage of the platform.
 - The content of notes marked as encrypted has a second layer of encryption (AES-GCM).
 - The account password is never stored: only its Argon2id hash is.
+- A copy of the salt is kept next to the database. It is not a secret: without the master password it does not give the key.
+- On Android the app does not appear in screenshots or in the recent apps, and copied contents are marked as sensitive.
 - In a backup, the database key is encrypted with the account password. Anyone who has both the backup and that password can read the data.
 
 ## Known limits
 
 - The app cannot protect data on a device that is already compromised, or while a session is open on an unlocked device.
-- Copied text stays in the system clipboard until it is replaced.
+- The account password protects the access to the app, not the database key. On a computer, a program that runs as the same user can ask the system keyring for the key and read the database, notes marked as encrypted included.
+- Copied contents are removed from the clipboard after one minute, but a clipboard history, such as the one of Windows, can keep them. Titles are not removed.
+- Backups of the first versions can contain the file `master-password.txt` with the key in plain text: delete them.

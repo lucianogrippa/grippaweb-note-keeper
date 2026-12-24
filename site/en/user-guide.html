@@ -45,7 +45,7 @@
       <p>When available, ready-made packages are in the <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/releases">Releases</a> page of the project.</p>
       <h3>Android</h3>
       <ol>
-        <li>On your phone, download the <code>.apk</code> file. Android 7.0 or later is required.</li>
+        <li>On your phone, download the <code>.apk</code> file. Android 7.0 or later is required, with a screen lock: PIN, pattern or password.</li>
         <li>Open the downloaded file. If Android asks, allow the browser or file manager you are using to install apps.</li>
         <li>Confirm with <strong>Install</strong>. Afterwards you can remove the permission in the Android settings.</li>
       </ol>
@@ -105,7 +105,7 @@
       <h2 id="search">Search and copy</h2>
       <p>The magnifying glass at the top searches titles, descriptions and content. The content of encrypted notes is excluded. From the home page the search covers all notes, inside a category or a group only the notes found there.</p>
       <p>The icon with two sheets copies the title or the content. To copy the content of an encrypted note, show it first.</p>
-      <div class="note"><p>Copied text stays in the clipboard of the device until it is replaced.</p></div>
+      <div class="note"><p>Copied contents are removed from the clipboard after one minute. If you close the app before, they stay there. Titles are not removed, and a clipboard history, such as the one of Windows, can keep a copy.</p></div>
 
       <h2 id="backup">Create and restore a backup</h2>
       <p>In <strong>Settings &gt; Backup</strong> you choose:</p>
@@ -153,6 +153,15 @@
       <div class="note"><p>Version 1.0.1 and earlier do not have this feature: the version after them must be installed by hand.</p></div>
 
       <h2 id="problems">Common problems</h2>
+      <h3>The app says that my notes are locked</h3>
+      <p>The app cannot read the key of the database. This can happen if the system keyring is locked, or if you removed the screen lock of the phone. Your notes were not deleted. If the app asks for it, first set a new screen lock.</p>
+      <ol>
+        <li>Press <strong>Try again</strong> and, if asked, unlock the keyring or confirm your identity.</li>
+        <li>If this is not enough, enter the <strong>master password</strong> and press <strong>Unlock</strong>. Then log in as usual.</li>
+        <li>If you do not remember it, <strong>Start over</strong> lets you register again. Then you can restore a backup.</li>
+      </ol>
+      <h3>Screenshots are black</h3>
+      <p>On Android the app blocks them to protect your notes.</p>
       <h3>The other device does not answer</h3>
       <p>Check that the devices are on the same network and that the dialog of the sender is open. A firewall can block TCP port 47821. Guest networks often prevent the connection: in that case use the file.</p>
       <h3>The backup folder is not accessible</h3>

@@ -3,6 +3,7 @@
 These diagrams show how Note Keeper handles its main use cases. The rules behind them are in the [functional specification](README.md).
 
 - [Startup and access](#startup-and-access)
+- [Recovery](#recovery)
 - [Registration](#registration)
 - [Login](#login)
 - [Encrypted notes](#encrypted-notes)
@@ -29,7 +30,9 @@ sequenceDiagram
 
     User->>Router: Open a page
     Router->>Storage: Is there a database key?
-    alt No key (first launch)
+    alt Storage not readable, or a database without its key
+        Router-->>User: Recovery page
+    else No key and no database (first launch)
         Router-->>User: Registration page
     else Key found
         Router->>Account: Is there an account?
@@ -50,6 +53,42 @@ sequenceDiagram
     end
 ```
 
+## Recovery
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Page as Recovery page
+    participant Recovery as RecoveryService
+    participant Storage as Secure storage
+    participant DB as Database
+
+    alt Try again
+        User->>Page: Try again
+        Page->>Recovery: Retry
+        Recovery->>Storage: Read the key again
+        Recovery->>DB: If there is a key, open the boxes
+    else Master password
+        User->>Page: Master password
+        Page->>Recovery: Recover
+        Recovery->>DB: Read the copy of the salt
+        Recovery->>Recovery: Derive the key
+        Recovery->>DB: Does the key open the profile?
+        alt Wrong master password
+            Page-->>User: Error, nothing has changed
+        else Correct
+            Recovery->>Storage: Delete everything, then store the salt and the key
+            Recovery->>DB: Open the boxes
+            Page-->>User: Login page
+        end
+    else Start over
+        User->>Page: Start over and confirm
+        Recovery->>Storage: Delete everything
+        Recovery->>DB: Move the database to another folder
+        Page-->>User: Registration page
+    end
+```
+
 ## Registration
 
 ```mermaid
@@ -63,11 +102,12 @@ sequenceDiagram
     User->>Page: Profile, password and master password
     Page->>Page: Validate the fields
     Page->>Registration: Register the account
-    Registration->>DB: Delete any database without an account
+    Registration->>DB: Set aside a database with a profile, delete an empty one
     Registration->>Storage: Store the master password
     Storage->>Storage: Derive the key (SHA-256, then Argon2id with the salt)
     Note over Storage: Only the derived key is saved
     Registration->>DB: Open the boxes, encrypted with the key
+    Registration->>DB: Save a copy of the salt
     Registration->>DB: Create the account with the password hash
     alt Success
         Registration-->>Page: Account created
@@ -197,10 +237,13 @@ sequenceDiagram
         Backup-->>Page: Error, nothing has changed
         Page-->>User: Invalid password
     else Correct password
+        Backup->>Folder: Copy the backup to a temporary folder
         Backup->>DB: Close the boxes
-        Backup->>DB: Delete the current database files
-        Backup->>DB: Copy the files from the backup
-        Backup->>Storage: Replace the database key and the salt
+        Backup->>Backup: Check that the key opens the copy
+        Backup->>DB: Put the copy in place of the database, which is kept
+        Backup->>Storage: Replace the salt and the database key
+        Note over Backup,Storage: If a step fails, the previous database, key and salt come back
+        Backup->>DB: Delete the previous database
         Backup->>DB: Open the boxes again
         Page->>Auth: Check the session
         alt The session is still valid

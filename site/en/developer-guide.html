@@ -88,6 +88,7 @@ flutter test</code></pre>
       <h2 id="navigation">Navigation</h2>
       <p><code>router_provider.dart</code> checks every page change:</p>
       <ul>
+        <li>if there is a database but its key cannot be read it goes to <code>/recovery</code>;</li>
         <li>without a master password or an account it goes to <code>/registration</code>;</li>
         <li>a protected page without a valid session goes to <code>/login</code>.</li>
       </ul>
@@ -117,11 +118,12 @@ flutter test</code></pre>
         <li><strong>Token:</strong> always use <code>AccountService.fromToken</code>, which checks signature and expiry. A token that was only decoded cannot be trusted.</li>
         <li><strong>Encrypted notes:</strong> <code>NoteRepository</code> returns <code>***</code> instead of the content. Plain text comes only from <code>revealContent(id)</code>. When a note is edited without showing it, pass <code>preserveEncryptedContent: true</code>, otherwise the mask is saved.</li>
       </ul>
+      <p><code>RecoveryService</code> calculates the key again from the master password and from <code>salt.txt</code>, the copy of the salt next to the database. The secure storage uses <code>resetOnError: false</code>: with the default value an error would delete the key.</p>
       <p>Do not report vulnerabilities with a public issue: follow <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/SECURITY.md">SECURITY.md</a>.</p>
 
       <h2 id="backup">Backup</h2>
       <p><code>BackupService</code> copies the Hive folder, the salt (in <code>manifest.json</code>) and the database key, encrypted with the Argon2 hash of the account password. This is why a backup can also be restored on another device.</p>
-      <p>Backup and restore close the boxes and always reopen them with <code>openRepositories</code>. They cannot run together. The automatic backup is checked at startup and every hour.</p>
+      <p>Backup and restore close the boxes and always reopen them with <code>openRepositories</code>. They cannot run together. A restore works on a copy and keeps the current database until the end, so an error does not lose data. The automatic backup is checked at startup and every hour.</p>
 
       <h2 id="transfer">Transfer between devices</h2>
       <div class="table"><table>

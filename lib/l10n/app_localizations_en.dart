@@ -909,4 +909,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateSettingFailed => 'Could not save the choice';
+
+  @override
+  String get recoveryTitle => 'Your notes are locked';
+
+  @override
+  String get recoveryHelp =>
+      'The app cannot read the key of the database. This happens if the system keyring is locked, or if the screen lock of the phone was removed. Your notes were not deleted.';
+
+  @override
+  String get recoveryRetry => 'Try again';
+
+  @override
+  String get recoveryRetryFailed => 'The key is still not available';
+
+  @override
+  String get recoveryMasterPasswordHelp =>
+      'If trying again does not work, enter the master password chosen during registration.';
+
+  @override
+  String get recoveryUnlock => 'Unlock';
+
+  @override
+  String get recoveryWrongPassword =>
+      'The master password does not open the database';
+
+  @override
+  String get recoveryFailed => 'Could not complete the operation. Try again.';
+
+  @override
+  String get recoveryStartOver => 'Start over';
+
+  @override
+  String get recoveryStartOverMessage =>
+      'You will register again with an empty database. Then you can restore a backup from the settings. The current database is not deleted: it is moved to another folder.';
+
+  @override
+  String get recoveryScreenLockTitle => 'Screen lock required';
+
+  @override
+  String get recoveryScreenLockHelp =>
+      'Android protects the key of your notes with the screen lock of the phone. Set a PIN, a pattern or a password in the Android settings, then come back here and try again. Notes already saved were not deleted.';
 }
