@@ -7,6 +7,7 @@ import 'package:note_keeper/app/notifiers/auth_notifier.dart';
 import 'package:note_keeper/app/notifiers/loading_notifier.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/app/services/account_service.dart';
+import 'package:note_keeper/app/services/auto_lock_service.dart';
 import 'package:note_keeper/app/services/storage_service.dart';
 import 'package:note_keeper/app/theme/theme_controller.dart';
 import 'package:note_keeper/features/login/login_page.dart';
@@ -19,6 +20,7 @@ import 'package:note_keeper/app/localization/locale_controller.dart';
 import 'groups_page_test.dart' show FakeAccountService;
 import 'theme_test.dart' show ThemeStorage;
 import 'recovery_page_test.dart' show FakeRecovery;
+import 'auto_lock_service_test.dart' show FakeAutoLock;
 
 class SignedOutAccount extends FakeAccountService {
   @override
@@ -33,6 +35,7 @@ void main() {
   testWidgets('settings and transfer require a valid session', (tester) async {
     SharedPreferences.setMockInitialValues({});
     locator.registerSingleton<IRecoveryService>(FakeRecovery());
+    locator.registerSingleton<IAutoLockService>(FakeAutoLock());
     locator.registerSingleton<IStorageService>(ThemeStorage());
     locator.registerSingleton<IAccountService>(SignedOutAccount());
     locator.registerSingleton(LoadingNotifier());

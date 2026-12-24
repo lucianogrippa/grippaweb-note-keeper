@@ -28,6 +28,14 @@ final Map<String, bool> routesAuthList = {
   '/transfer': true,
 };
 
+/// Whether the page at [location] needs a session.
+bool isProtectedRoute(String location) => routesAuthList.entries
+    .firstWhere(
+      (entry) => location.contains(entry.key),
+      orElse: () => const MapEntry('', false),
+    )
+    .value;
+
 /// define route for entire application
 GoRouter routerProvider() {
   final notifier = locator<AuthNotifier>();
@@ -72,12 +80,7 @@ GoRouter routerProvider() {
 
       final loggedIn = authState.status == AuthStatus.authenticated;
 
-      final routeToRedirect = routesAuthList.entries.firstWhere((entry) =>
-          state.matchedLocation.contains(entry.key),
-          orElse: () => MapEntry("-1", false));
-
-      final needAuth = routeToRedirect.value;
-
+      final needAuth = isProtectedRoute(state.matchedLocation);
 
       if (needAuth && !loggedIn) {
 

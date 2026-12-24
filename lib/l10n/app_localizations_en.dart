@@ -950,4 +950,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recoveryScreenLockHelp =>
       'Android protects the key of your notes with the screen lock of the phone. Set a PIN, a pattern or a password in the Android settings, then come back here and try again. Notes already saved were not deleted.';
+
+  @override
+  String get autoLock => 'Automatic lock';
+
+  @override
+  String get autoLockHelp =>
+      'Asks for the password after this time without using the app';
+
+  @override
+  String get autoLockNever => 'Never';
+
+  @override
+  String minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockTitle => 'App locked';
+
+  @override
+  String get lockHelp =>
+      'The app was not used for a while. Enter the account password to continue from where you were.';
 }

@@ -3,6 +3,7 @@
 These diagrams show how Note Keeper handles its main use cases. The rules behind them are in the [functional specification](README.md).
 
 - [Startup and access](#startup-and-access)
+- [Automatic lock](#automatic-lock)
 - [Recovery](#recovery)
 - [Registration](#registration)
 - [Login](#login)
@@ -52,6 +53,36 @@ sequenceDiagram
         end
     end
 ```
+
+## Automatic lock
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Lock as InactivityLock
+    participant Service as AutoLockService
+    participant Account as AccountService
+
+    loop While the app is used
+        User->>Lock: Touch, key, mouse or typed text
+        Lock->>Service: Record the activity
+    end
+    Note over Lock,Service: Every 5 seconds the time of the last activity is saved
+    Lock->>Service: Has the time of the settings passed?
+    Lock-->>User: Hide the pages and ask for the password
+    User->>Lock: Account password
+    Lock->>Account: Check the session and the password
+    alt Correct
+        Lock-->>User: Pages as they were
+    else Wrong password
+        Lock-->>User: Error, still locked
+    else Session expired, or logout
+        Lock->>Account: Log out
+        Lock-->>User: Login page
+    end
+```
+
+If the app was closed, `AccountService` compares the saved time at the next start and ends the session when needed.
 
 ## Recovery
 

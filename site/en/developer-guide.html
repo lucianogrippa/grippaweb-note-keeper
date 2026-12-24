@@ -79,7 +79,7 @@ flutter test</code></pre>
       <ol>
         <li><code>DatabaseService.init()</code></li>
         <li><code>configureLocators()</code>, then wait for <code>allReady()</code></li>
-        <li>load the settings and end temporary sessions</li>
+        <li>load the settings and end the sessions that are temporary or unused for too long</li>
         <li>start the backups</li>
         <li>register <code>ThemeController</code> and <code>LocaleController</code></li>
       </ol>
@@ -93,6 +93,7 @@ flutter test</code></pre>
         <li>a protected page without a valid session goes to <code>/login</code>.</li>
       </ul>
       <div class="note"><p>A page is protected only if its path is in <code>routesAuthList</code>. When you add a private page, add it there too.</p></div>
+      <p><code>InactivityLock</code>, in <code>lib/features/lock</code>, is above the router and covers only the protected pages when the time of the automatic lock has passed. The pages stay alive behind it, so unsaved text is not lost.</p>
 
       <h2 id="data">Data and database</h2>
       <p>The entities are <code>UserProfile</code>, <code>NoteCategory</code>, <code>NoteGroups</code> and <code>Notes</code>, linked by id. Each one has its own Hive box and a handwritten adapter, next to the class.</p>

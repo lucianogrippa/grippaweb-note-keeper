@@ -57,6 +57,7 @@ Hive adapters are written by hand, so `../build-runner.sh` and `hive_ce_generato
 - The secure storage uses `resetOnError: false`: never turn it on, it would delete the database key. If the storage is not readable, `isAvailable` is false and its content is unknown, not empty. `RecoveryService` handles this case and the router sends to `/recovery` before the registration. Tests that build `MainApp` must register `IRecoveryService`.
 - `StorageRecovery.kt` replaces an Android key that no longer works, and uses the names of the keystore entry and preferences of `flutter_secure_storage` 11: check them, on a device without and then with a screen lock, when the library is updated.
 - `salt.txt`, next to the boxes, is a copy of the salt used to calculate the key again from the master password.
+- `InactivityLock` (`lib/features/lock`), above the router, covers the protected pages after the time in the settings and keeps them alive behind it. `AutoLockService` also saves the last activity, so `endSessionIfTemporary` ends the session if the app was closed for too long. Tests that build `MainApp` must register `IAutoLockService` (`FakeAutoLock`).
 - Copy secrets with `IClipboardService.copySecret`, not with `Clipboard`.
 - App data locations depend on the platform identifiers (`ProductName` and `CompanyName` in `Runner.rc`, `APPLICATION_ID`, bundle id): changing them makes the database key unreachable.
 

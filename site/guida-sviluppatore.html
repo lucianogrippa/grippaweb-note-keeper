@@ -79,7 +79,7 @@ flutter test</code></pre>
       <ol>
         <li><code>DatabaseService.init()</code></li>
         <li><code>configureLocators()</code> e attesa di <code>allReady()</code></li>
-        <li>lettura delle impostazioni e fine delle sessioni temporanee</li>
+        <li>lettura delle impostazioni e fine delle sessioni temporanee o non usate da troppo tempo</li>
         <li>avvio dei backup</li>
         <li>registrazione di <code>ThemeController</code> e <code>LocaleController</code></li>
       </ol>
@@ -93,6 +93,7 @@ flutter test</code></pre>
         <li>una pagina protetta senza una sessione valida porta a <code>/login</code>.</li>
       </ul>
       <div class="note"><p>Una pagina è protetta solo se il suo percorso è presente in <code>routesAuthList</code>. Quando si aggiunge una pagina riservata, va aggiunta anche lì.</p></div>
+      <p><code>InactivityLock</code>, in <code>lib/features/lock</code>, sta sopra il router e copre solo le pagine protette quando scade il tempo del blocco automatico. Le pagine restano attive sotto la copertura, così i testi non salvati non si perdono.</p>
 
       <h2 id="dati">Dati e database</h2>
       <p>Le entità sono <code>UserProfile</code>, <code>NoteCategory</code>, <code>NoteGroups</code> e <code>Notes</code>, collegate tramite id. Ognuna ha il suo box Hive e un adapter scritto a mano, accanto alla classe.</p>

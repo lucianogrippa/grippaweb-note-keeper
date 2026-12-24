@@ -535,5 +535,18 @@
   "recoveryStartOver": "Start over",
   "recoveryStartOverMessage": "You will register again with an empty database. Then you can restore a backup from the settings. The current database is not deleted: it is moved to another folder.",
   "recoveryScreenLockTitle": "Screen lock required",
-  "recoveryScreenLockHelp": "Android protects the key of your notes with the screen lock of the phone. Set a PIN, a pattern or a password in the Android settings, then come back here and try again. Notes already saved were not deleted."
+  "recoveryScreenLockHelp": "Android protects the key of your notes with the screen lock of the phone. Set a PIN, a pattern or a password in the Android settings, then come back here and try again. Notes already saved were not deleted.",
+  "autoLock": "Automatic lock",
+  "autoLockHelp": "Asks for the password after this time without using the app",
+  "autoLockNever": "Never",
+  "minutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lockTitle": "App locked",
+  "lockHelp": "The app was not used for a while. Enter the account password to continue from where you were."
 }

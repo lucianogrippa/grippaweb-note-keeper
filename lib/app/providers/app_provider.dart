@@ -7,6 +7,7 @@ import 'package:note_keeper/app/repositories/account_repository.dart';
 import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
+import 'package:note_keeper/app/services/auto_lock_service.dart';
 import 'package:note_keeper/app/services/backup_service.dart';
 import 'package:note_keeper/app/services/clipboard_service.dart';
 import 'package:note_keeper/app/services/database_service.dart';
@@ -27,6 +28,9 @@ final locator = GetIt.instance;
 
 void configureLocators() {
   locator.registerSingleton<ISettingsService>(SettingsService());
+  locator.registerSingleton<IAutoLockService>(
+    AutoLockService(settingsService: locator<ISettingsService>()),
+  );
 
   locator.registerSingletonAsync<IStorageService>(() async {
     var storage = StorageService();

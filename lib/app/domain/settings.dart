@@ -1,6 +1,7 @@
 class Settings {
   static const defaultSessionInHH = 30 * 24;
   static const defaultBackupDays = 30;
+  static const defaultAutoLockMinutes = 5;
 
   /// 0 means that the login is required every time the application starts
   int maxDurationSessionInHH = defaultSessionInHH;
@@ -10,12 +11,16 @@ class Settings {
   bool automaticBackupEnabled = false;
   String backupLocation = '';
 
+  /// 0 means that the application is never locked for inactivity
+  int autoLockMinutes = defaultAutoLockMinutes;
+
   Settings(
     this.maxDurationSessionInHH,
     this.maxBackupDays,
     this.automaticBackupEnabled,
-    this.backupLocation,
-  );
+    this.backupLocation, [
+    this.autoLockMinutes = defaultAutoLockMinutes,
+  ]);
 
   factory Settings.defaults() =>
       Settings(defaultSessionInHH, defaultBackupDays, false, '');
@@ -26,6 +31,7 @@ class Settings {
       "maxBackupDays": maxBackupDays,
       "automaticBackupEnabled": automaticBackupEnabled,
       "backupLocation": backupLocation,
+      "autoLockMinutes": autoLockMinutes,
     };
   }
 
@@ -35,6 +41,7 @@ class Settings {
       (json["maxBackupDays"] as num?)?.toInt() ?? defaultBackupDays,
       json["automaticBackupEnabled"] as bool? ?? false,
       json["backupLocation"] as String? ?? '',
+      (json["autoLockMinutes"] as num?)?.toInt() ?? defaultAutoLockMinutes,
     );
   }
 
@@ -43,12 +50,14 @@ class Settings {
     int? maxBackupDays,
     bool? automaticBackupEnabled,
     String? backupLocation,
+    int? autoLockMinutes,
   }) {
     return Settings(
       maxDurationSessionInHH ?? this.maxDurationSessionInHH,
       maxBackupDays ?? this.maxBackupDays,
       automaticBackupEnabled ?? this.automaticBackupEnabled,
       backupLocation ?? this.backupLocation,
+      autoLockMinutes ?? this.autoLockMinutes,
     );
   }
 }

@@ -154,6 +154,15 @@ If the user profile exists:
 - without a valid session, the app shows the login form (email and password). The login creates a token valid for 30 days: the duration can be changed in the settings. With "Login at every start" the session ends when the app is closed. The token is signed with a secret that includes the hash of the user password: if the token is modified, the app asks for a new login;
 - if the secure storage contains a valid token, the app opens the page of the categories.
 
+### Automatic lock
+
+If the app is not used for 5 minutes, it hides the pages and asks for the account password. The time can be changed in the settings, from 1 minute to 1 hour, or the lock can be turned off.
+
+- Touches, keys, mouse movements and typed text count as use. The time also passes while the app is in the background or the device is suspended.
+- The pages stay open behind the lock: after the password the user finds unsaved text and open dialogs as they were. A transfer or a backup in progress continues.
+- If the app is closed and opened again after that time, the session ends and the app shows the login form. This also happens at the first start with the version that adds the lock.
+- The lock page also allows the user to log out. In this case unsaved text is lost.
+
 ## Project structure
 
 The project is written in Dart with Flutter. The source code is in [lib](../lib).
@@ -173,6 +182,7 @@ The project is written in Dart with Flutter. The source code is in [lib](../lib)
 - [common](../lib/features/common): the overlay shown while loading
 - [home](../lib/features/home): the layout, the search and the pages of categories, groups and notes
 - [login](../lib/features/login): the login page
+- [lock](../lib/features/lock): the automatic lock and its page
 - [recovery](../lib/features/recovery): the page shown when the database key cannot be read
 - [registration](../lib/features/registration): the registration page
 - [settings](../lib/features/settings): the settings page

@@ -32,11 +32,12 @@ Never send real notes, passwords, backups or database files: use test data.
 - The account password is never stored: only its Argon2id hash is.
 - A copy of the salt is kept next to the database. It is not a secret: without the master password it does not give the key.
 - On Android the app does not appear in screenshots or in the recent apps, and copied contents are marked as sensitive.
+- After 5 minutes without use, the app asks for the account password. The time can be changed or the lock turned off in the settings.
 - In a backup, the database key is encrypted with the account password. Anyone who has both the backup and that password can read the data.
 
 ## Known limits
 
-- The app cannot protect data on a device that is already compromised, or while a session is open on an unlocked device.
+- The app cannot protect data on a device that is already compromised, or while a session is open on an unlocked device, before the automatic lock. The lock hides the pages, but does not close the database or remove its key from the memory.
 - The account password protects the access to the app, not the database key. On a computer, a program that runs as the same user can ask the system keyring for the key and read the database, notes marked as encrypted included.
 - Copied contents are removed from the clipboard after one minute, but a clipboard history, such as the one of Windows, can keep them. Titles are not removed.
 - Backups of the first versions can contain the file `master-password.txt` with the key in plain text: delete them.

@@ -342,6 +342,32 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<int>(
+                      isExpanded: true,
+                      initialValue: _draft.autoLockMinutes,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.autoLock,
+                        helperText: context.l10n.autoLockHelp,
+                        helperMaxLines: 3,
+                      ),
+                      items: [
+                        for (final minutes in [1, 5, 15, 30, 60])
+                          DropdownMenuItem(
+                            value: minutes,
+                            child: Text(context.l10n.minutes(minutes)),
+                          ),
+                        DropdownMenuItem(
+                          value: 0,
+                          child: Text(context.l10n.autoLockNever),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() => _draft.autoLockMinutes = value);
+                        }
+                      },
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),

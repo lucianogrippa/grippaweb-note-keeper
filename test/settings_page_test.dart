@@ -154,6 +154,7 @@ void main() {
     await openSettings(tester);
     await choose(tester, '30 days', 'Never deleted', index: 1);
     await choose(tester, '30 days', 'Login at every start');
+    await choose(tester, '5 minutes', '15 minutes');
     await tester.tap(find.byType(Switch).first);
     await tester.tap(find.text('Save').first);
     await tester.pumpAndSettle();
@@ -162,6 +163,7 @@ void main() {
     final saved = await SettingsService().load();
     expect(saved.maxDurationSessionInHH, 0);
     expect(saved.maxBackupDays, 0);
+    expect(saved.autoLockMinutes, 15);
     expect(saved.automaticBackupEnabled, isTrue);
   });
 

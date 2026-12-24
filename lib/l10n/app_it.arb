@@ -259,5 +259,11 @@
   "recoveryStartOver": "Ricomincia da capo",
   "recoveryStartOverMessage": "Dovrai registrarti di nuovo con un database vuoto. Poi potrai ripristinare un backup dalle impostazioni. Il database attuale non viene cancellato: viene spostato in un'altra cartella.",
   "recoveryScreenLockTitle": "Serve il blocco schermo",
-  "recoveryScreenLockHelp": "Android protegge la chiave delle note con il blocco schermo del telefono. Imposta un PIN, una sequenza o una password nelle impostazioni di Android, poi torna qui e riprova. Le note già salvate non sono state cancellate."
+  "recoveryScreenLockHelp": "Android protegge la chiave delle note con il blocco schermo del telefono. Imposta un PIN, una sequenza o una password nelle impostazioni di Android, poi torna qui e riprova. Le note già salvate non sono state cancellate.",
+  "autoLock": "Blocco automatico",
+  "autoLockHelp": "Chiede la password dopo questo tempo senza usare l'app",
+  "autoLockNever": "Mai",
+  "minutes": "{count, plural, =1{1 minuto} other{{count} minuti}}",
+  "lockTitle": "App bloccata",
+  "lockHelp": "L'app non è stata usata per un po'. Inserisci la password dell'account per riprendere da dove eri."
 }

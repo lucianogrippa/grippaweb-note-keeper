@@ -956,4 +956,32 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get recoveryScreenLockHelp =>
       'Android protegge la chiave delle note con il blocco schermo del telefono. Imposta un PIN, una sequenza o una password nelle impostazioni di Android, poi torna qui e riprova. Le note già salvate non sono state cancellate.';
+
+  @override
+  String get autoLock => 'Blocco automatico';
+
+  @override
+  String get autoLockHelp =>
+      'Chiede la password dopo questo tempo senza usare l\'app';
+
+  @override
+  String get autoLockNever => 'Mai';
+
+  @override
+  String minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minuti',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockTitle => 'App bloccata';
+
+  @override
+  String get lockHelp =>
+      'L\'app non è stata usata per un po\'. Inserisci la password dell\'account per riprendere da dove eri.';
 }

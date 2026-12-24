@@ -1657,6 +1657,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Android protects the key of your notes with the screen lock of the phone. Set a PIN, a pattern or a password in the Android settings, then come back here and try again. Notes already saved were not deleted.'**
   String get recoveryScreenLockHelp;
+
+  /// No description provided for @autoLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic lock'**
+  String get autoLock;
+
+  /// No description provided for @autoLockHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks for the password after this time without using the app'**
+  String get autoLockHelp;
+
+  /// No description provided for @autoLockNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get autoLockNever;
+
+  /// No description provided for @minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String minutes(int count);
+
+  /// No description provided for @lockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App locked'**
+  String get lockTitle;
+
+  /// No description provided for @lockHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The app was not used for a while. Enter the account password to continue from where you were.'**
+  String get lockHelp;
 }
 
 class _AppLocalizationsDelegate

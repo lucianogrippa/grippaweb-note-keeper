@@ -8,9 +8,12 @@ import 'package:note_keeper/app/domain/user_account.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/app/repositories/account_repository.dart';
 import 'package:note_keeper/app/services/account_service.dart';
+import 'package:note_keeper/app/services/auto_lock_service.dart';
 import 'package:note_keeper/app/services/settings_service.dart';
 import 'package:note_keeper/app/services/storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'auto_lock_service_test.dart' show FakeAutoLock;
 
 const _email = 'mario@example.com';
 const _password = 'Password1!';
@@ -50,6 +53,7 @@ void main() {
   late SettingsService settings;
   late FastStorage storage;
   late AccountService service;
+  late FakeAutoLock autoLock;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -57,6 +61,8 @@ void main() {
     settings = SettingsService();
     await settings.load();
     locator.registerSingleton<ISettingsService>(settings);
+    autoLock = FakeAutoLock();
+    locator.registerSingleton<IAutoLockService>(autoLock);
     storage = FastStorage();
     await storage.build();
     service = AccountService(
@@ -100,6 +106,13 @@ void main() {
     await service.endSessionIfTemporary();
     final state = await service.checkSessionFromStoredToken();
     expect(state.account.id, 'user');
+  });
+
+  test('a session ends if the application was closed for too long', () async {
+    await service.login(_email, _password);
+    autoLock.expired = true;
+    await service.endSessionIfTemporary();
+    expect(await storage.loadStoredAuthToken(), isEmpty);
   });
 
   test('a session without a duration ends at the next start', () async {
