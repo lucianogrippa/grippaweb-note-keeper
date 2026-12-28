@@ -75,3 +75,5 @@ The **licensor** is the individual or entity offering these terms, and the **sof
 ---
 
 Required Notice: Copyright (c) 2026 Luciano Grippa (https://github.com/lucianogrippa/grippaweb-note-keeper)
+
+This line is not part of the license terms: to ask for permission for commercial use, write to info@grippaweb.eu.

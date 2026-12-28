@@ -40,6 +40,6 @@ If a prebuilt release is available, download it from the project's [Releases](ht
 
 Note Keeper is available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You can use, change and share it for any noncommercial purpose, keeping the license and its notice.
 
-Commercial use needs permission from the author. To ask for it, [open an issue](https://github.com/lucianogrippa/grippaweb-note-keeper/issues/new) and describe the intended use. Issues are public: do not include confidential information.
+Commercial use needs permission from the author. To ask for it, write to [info@grippaweb.eu](mailto:info@grippaweb.eu) or [open an issue](https://github.com/lucianogrippa/grippaweb-note-keeper/issues/new), and describe the intended use. Issues are public: use the email for confidential information.
 
 Third-party components keep their own licenses. The Roboto font is under the [Apache License 2.0](assets/fonts/Roboto_LICENSE.txt).

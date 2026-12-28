@@ -28,11 +28,23 @@ Ultimo aggiornamento: 28 dicembre 2026
 - [x] Creare un backup nuovo e poi eliminare quelli delle prime versioni, se contengono `master-password.txt` con la chiave in chiaro
 - [ ] Alla prossima versione, verificare che l'app 1.1.0 proponga l'aggiornamento e lo installi su Android
 
+## Release 1.2.0
+
+- [x] Versione `1.2.0+4` e tabella in `SECURITY.md`
+- [x] Note di rilascio in inglese: `~/Documenti/note-keeper-v1.2.0-release-notes.md`
+- [x] Note di rilascio controllate
+- [x] Commit su `develop`
+- [ ] Push di `develop`
+- [ ] Merge di `develop` su `main` e compilazioni riuscite
+- [ ] Tag `v1.2.0` e workflow **Release** approvato
+- [ ] Pacchetti della bozza provati, con il file della licenza in quelli Linux e Windows
+- [ ] Release pubblicata
+
 ## Da Fare prossima versione
 
 - [x] Aggiungere un file di licenza, scegliere tra quelle che permettono tutto per scopi non commerciali ma richiedono permesso a me per quelle commerciali. per richiedere il permesso dovrebbero contattarmi via email o via github.
   - Scelta: PolyForm Noncommercial 1.0.0, in `LICENSE.md`. Citata in README, specifica e sito, inclusa nei pacchetti Linux e Windows
-- [ ] Decidere se aggiungere un indirizzo email per i permessi commerciali: per ora il contatto è una issue su GitHub
+- [x] Email per i permessi commerciali: info@grippaweb.eu, insieme alla issue su GitHub
 - [x] Commit delle modifiche per la licenza (`52d551a`)
 
 ## Idee per le prossime versioni
@@ -118,7 +130,7 @@ Sul dispositivo nuovo:
 - [x] Commit dell'avvio di prova (`449588e`)
 - [x] Prova reale su Linux, con dati di prova (28 dicembre 2026)
 - [x] Prova reale su Android, con dati di prova (28 dicembre 2026)
-- [ ] Push di `develop`: 4 commit solo in locale, da `52d551a` a `449588e`
+- [x] Push di `develop` (28 dicembre 2026)
 - [x] Commit dell'eliminazione dell'account (`36426f6`)
 
 #### Dopo, separato: "Sincronizza ora"
