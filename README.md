@@ -10,7 +10,7 @@ Read the use        r and developer guides, in [English](https://lucianogrippa.g
 
 ### Supported platforms
 
-Note Keeper is currently configured for Android, Linux, macOS, and Windows. Web deployment is not supported.
+Note Keeper is currently configured for Android, Linux, macOS, and Windows. There are no ready-made packages for macOS: build it from the source code on a Mac. iOS and the web are not supported.
 
 ### Run from source
 

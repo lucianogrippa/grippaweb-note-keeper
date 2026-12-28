@@ -4,7 +4,7 @@ Note Keeper stores information (called "notes" for simplicity) about accounts, s
 
 The application:
 
-- can be installed on Android, Linux, macOS and Windows, but does not run in a browser;
+- can be installed on Android, Linux, macOS and Windows, but does not run in a browser or on iOS. The macOS version must be built from the source code: there is no package and no automatic build;
 - has a single code base, to make maintenance easier;
 - works offline: only the check for updates, which can be turned off, uses the internet;
 - has a single user;

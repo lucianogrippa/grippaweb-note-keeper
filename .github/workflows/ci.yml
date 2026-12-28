@@ -74,7 +74,8 @@ jobs:
           # Not signed: only the Release workflow has access to the signing key
           - { target: apk, os: ubuntu-latest }
           - { target: linux, os: ubuntu-latest }
-          - { target: macos, os: macos-latest }
+          # Turned off: macOS is not in the releases and its runners are often busy
+          # - { target: macos, os: macos-latest }
           - { target: windows, os: windows-latest }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

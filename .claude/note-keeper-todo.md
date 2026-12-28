@@ -26,7 +26,7 @@ Ultimo aggiornamento: 28 dicembre 2026
 ## Dopo la release
 
 - [x] Creare un backup nuovo e poi eliminare quelli delle prime versioni, se contengono `master-password.txt` con la chiave in chiaro
-- [ ] Alla prossima versione, verificare che l'app 1.1.0 proponga l'aggiornamento e lo installi su Android
+- [x] Aggiornamento dalla 1.1.0 alla 1.2.0 proposto dall'app e installato su Android (28 dicembre 2026)
 
 ## Release 1.2.0
 
@@ -34,13 +34,20 @@ Ultimo aggiornamento: 28 dicembre 2026
 - [x] Note di rilascio in inglese: `~/Documenti/note-keeper-v1.2.0-release-notes.md`
 - [x] Note di rilascio controllate
 - [x] Commit su `develop`
-- [ ] Push di `develop`
-- [ ] Merge di `develop` su `main` e compilazioni riuscite
-- [ ] Tag `v1.2.0` e workflow **Release** approvato
-- [ ] Pacchetti della bozza provati, con il file della licenza in quelli Linux e Windows
-- [ ] Release pubblicata
+- [x] Push di `develop`
+- [x] Merge di `develop` su `main` (pull request #9)
+- [x] Compilazioni su `main` riuscite: Android, Linux e Windows. macOS mai partita, per mancanza di computer liberi su GitHub
+- [x] Tag `v1.2.0` creato e inviato a GitHub
+- [x] Workflow **Release** approvato e riuscito al secondo tentativo
+- [x] Somme SHA-256, chiave Android uguale alla 1.1.0, versione e licenza nei pacchetti: corrette
+- [x] Pacchetti della bozza provati (28 dicembre 2026)
+- [x] Release 1.2.0 pubblicata il 28 dicembre 2026, con note e pacchetti corretti: https://github.com/lucianogrippa/grippaweb-note-keeper/releases/tag/v1.2.0
 
 ## Da Fare prossima versione
+
+- [x] Compilazione macOS spenta in `ci.yml`, con istruzioni nella guida per compilarla a mano
+- [x] Commit della modifica per macOS
+- [ ] Push di `develop` e pull request verso `main`, per aggiornare il sito
 
 - [x] Aggiungere un file di licenza, scegliere tra quelle che permettono tutto per scopi non commerciali ma richiedono permesso a me per quelle commerciali. per richiedere il permesso dovrebbero contattarmi via email o via github.
   - Scelta: PolyForm Noncommercial 1.0.0, in `LICENSE.md`. Citata in README, specifica e sito, inclusa nei pacchetti Linux e Windows
