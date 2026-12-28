@@ -16,6 +16,8 @@ flutter test test/notes_page_test.dart --plain-name 'group opens notes'
 flutter build linux                  # or apk, macos, windows
 ```
 
+To try the app never use the real data of the user: on Linux run `flutter build linux --debug`, then `./tool/run_isolated.sh [device]`, which keeps data, preferences and keyring in `~/note-keeper-test/<device>`.
+
 Hive adapters are written by hand, so `../build-runner.sh` and `hive_ce_generator` currently have nothing to generate. The only generated code is `lib/l10n/app_localizations*.dart`: `flutter pub get` rebuilds it from the `.arb` files, so never edit it by hand.
 
 ## Project rules (from `../docs/README.md`)
@@ -65,15 +67,23 @@ Hive adapters are written by hand, so `../build-runner.sh` and `hive_ce_generato
 
 `BackupService` copies the Hive directory together with the salt (in `manifest.json`) and the master password, encrypted with the account's Argon2 password hash. Restoring needs the password of the account stored in the backup and also replaces the master password and salt, so it works on another device. Older backups have no salt and use SHA-256(password) as the key: they only work on the original device.
 
-`createBackup` and `restoreBackup` close the Hive boxes and always reopen them through `openRepositories` (`app_provider.dart`). They must not overlap (`_runExclusive`). A restore works on a copy (`.restoring`) and keeps the current database (`.previous`) until the key is saved; `DatabaseService.prepare` completes or undoes an interrupted one at startup. The automatic backup is checked at startup and every hour.
+`createBackup` and `restoreBackup` close the Hive boxes and always reopen them through `openRepositories` (`app_provider.dart`). They must not overlap (`runExclusive`). A restore works on a copy (`.restoring`) and keeps the current database (`.previous`) until the key is saved; `DatabaseService.prepare` completes or undoes an interrupted one at startup. The automatic backup is checked at startup and every hour.
 
 ### Transfer between devices
 
-`NetworkTransferService` moves the same encrypted content over plain HTTP in the local network: the sender runs the server while its dialog is open. Only pass it content from `TransferService.encryptItems`, and keep it limited to private addresses.
+`NetworkTransferService` moves the same encrypted content over plain HTTP in the local network: the sender runs the server while its dialog is open. Only pass it content from `TransferService.encryptItems` or `AccountCopyService.encryptAccount`, and keep it limited to private addresses.
 
-`TransferService` exports selected items to a `.nktransfer` file and merges it on another device. `TransferCodec` handles the format and encryption (Argon2id key from a random code, UTC dates): increase its version when the format changes in an incompatible way. `ImportPlanner` decides what to add, replace, merge or rename without saving anything, so the page can show a preview first.
+`TransferService` exports selected items to a `.nktransfer` file and merges it on another device. `TransferEnvelope` encrypts it (Argon2id key from a random code), `TransferCodec` handles the format (UTC dates): increase its version when the format changes in an incompatible way. `ImportPlanner` decides what to add, replace, merge or rename without saving anything, so the page can show a preview first.
 
 Repositories' `saveAll` is only for imports: it keeps ids and dates and skips the usual validation. `NoteRepository.saveAll` expects plaintext and encrypts it with the local key.
+
+### Account copy
+
+`AccountCopyService` copies the whole account to a device without one, as a `.nkaccount` file or over Wi-Fi: a `BackupService.writeSnapshot`, sealed with `TransferEnvelope`. `AccountCodec` accepts only known file names. `installSnapshot` never replaces an account and saves the key before the database, so an interruption leads back to the registration. The widgets are in `lib/features/account_copy`.
+
+### Account deletion
+
+`AccountDeletionService` runs inside `BackupService.runExclusive`: it moves the database to `.deleting`, resets the secure storage, then deletes the folder. An error undoes it, and `DatabaseService.prepare` completes an interrupted one. Backups and `.old_` databases go only on request. The widgets are in `lib/features/account_deletion`.
 
 ### Updates
 
@@ -86,3 +96,7 @@ Repositories' `saveAll` is only for imports: it keeps ids and dates and skips th
 ## Test conventions
 
 Tests use handwritten fakes (`implements` plus `noSuchMethod`), not a mocking library. Several are shared by importing them from other test files, such as `FakeAccountService` from `groups_page_test.dart` and `NotesBox` from `notes_repository_test.dart`. Widget tests register fakes in the global `locator` and must call `locator.reset()` in teardown. Every `MaterialApp` in a test needs `localizationsDelegates` and `supportedLocales` from `AppLocalizations`; tests that build `MainApp` must also register `LocaleController`.
+
+## TODO
+
+Read and keep the file `./note-keeper-todo.md updated`. It contains everything that needs to be done when work resumes.
