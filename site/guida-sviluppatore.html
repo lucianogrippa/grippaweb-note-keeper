@@ -130,11 +130,14 @@ flutter test</code></pre>
       <div class="table"><table>
         <tr><th>Classe</th><th>Compito</th></tr>
         <tr><td><code>TransferService</code></td><td>Prepara i dati da inviare e applica l'importazione</td></tr>
-        <tr><td><code>TransferCodec</code></td><td>Gestisce formato e criptazione, con una chiave Argon2id derivata dal codice</td></tr>
+        <tr><td><code>TransferCodec</code></td><td>Converte categorie, gruppi e note</td></tr>
+        <tr><td><code>TransferEnvelope</code></td><td>Cripta il contenuto, con una chiave Argon2id derivata dal codice</td></tr>
         <tr><td><code>ImportPlanner</code></td><td>Decide cosa aggiungere, sostituire, unire o rinominare, senza salvare</td></tr>
         <tr><td><code>NetworkTransferService</code></td><td>Invia e riceve il contenuto già criptato nella rete locale</td></tr>
+        <tr><td><code>AccountCopyService</code></td><td>Copia tutto l'account su un dispositivo dove non ce n'è uno</td></tr>
       </table></div>
-      <p>La connessione è HTTP semplice: può passare solo il contenuto prodotto da <code>TransferService.encryptItems</code>. Se il formato cambia in modo non compatibile, va aumentata la versione in <code>TransferCodec</code>.</p>
+      <p>La connessione è HTTP semplice: può passare solo il contenuto prodotto da <code>TransferService.encryptItems</code> o da <code>AccountCopyService.encryptAccount</code>. Se il formato cambia in modo non compatibile, va aumentata la versione in <code>TransferCodec</code> o in <code>AccountCodec</code>.</p>
+      <p>La copia dell'account usa <code>writeSnapshot</code> e <code>installSnapshot</code> di <code>BackupService</code>. L'installazione salva prima la chiave e poi il database: se si interrompe, l'app torna alla registrazione. Un account esistente non viene mai sostituito.</p>
 
       <h2 id="aggiornamenti">Aggiornamenti</h2>
       <p><code>UpdateService</code> legge l'ultima release da GitHub, al massimo una volta al giorno. Su Android scarica il pacchetto, controlla dimensione e SHA-256, fa un backup e avvia l'installazione. <code>UpdatePlatform</code> contiene ciò che cambia tra le piattaforme e <code>UpdateInstaller.kt</code> usa il <code>PackageInstaller</code> di Android.</p>

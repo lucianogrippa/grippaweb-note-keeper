@@ -6,6 +6,7 @@ import 'package:note_keeper/app/notifiers/note_groups_notifier.dart';
 import 'package:note_keeper/app/repositories/account_repository.dart';
 import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/app/repositories/notes_repository.dart';
+import 'package:note_keeper/app/services/account_copy_service.dart';
 import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/app/services/auto_lock_service.dart';
 import 'package:note_keeper/app/services/backup_service.dart';
@@ -146,6 +147,11 @@ void registerServices() {
       INoteGroupRepository,
       INoteRepository,
     ],
+  );
+
+  locator.registerSingletonWithDependencies<IAccountCopyService>(
+    () => AccountCopyService(backupService: locator<IBackupService>()),
+    dependsOn: [IBackupService],
   );
 
   locator.registerSingletonAsync<IUpdateService>(

@@ -93,6 +93,32 @@ Import rules:
 
 The content is encrypted with AES-GCM. The key is derived from the code with Argon2id and a random salt stored with the data.
 
+## Copying the account to another device
+
+The user can use the same account on a second device, with the same passwords and all the notes. Unlike the transfer, the copy also contains the profile and the database key. Afterwards the two devices are independent: changes do not pass from one to the other.
+
+On the device with the account:
+
+- the user opens the settings, section "Copy the account to another device", and chooses a file or Wi-Fi;
+- the app asks for the current password, then shows a random code and, for Wi-Fi, the address. The file has the extension `.nkaccount`.
+
+On the new device:
+
+- in the registration page the user chooses "I already have an account", then receives the data over Wi-Fi or opens the file, and enters the code;
+- the app asks for the password of the account, checks everything, saves the data and opens the login page.
+
+Rules:
+
+- two protections are needed to read the data: the code opens the package, and the account password opens the database key inside. The password is never sent, and the code must not be sent together with the file;
+- Wi-Fi has the same limits as the transfer: local network only, dialog open, at most 10 minutes;
+- the whole account is copied. The settings, such as language and automatic lock, and the session are not;
+- the copy is refused if the new device already has an account: nothing is ever replaced;
+- if a step fails, the new device returns to the registration and the copy can be repeated. If the app is closed halfway, the registration is shown again;
+- the master password stays the same, so the [recovery](#recovery) also works on the new device;
+- a file of notes cannot be used as an account, nor the opposite. The package can be at most 64 MB.
+
+The two devices have the same database key. If one is stolen, removing the app from the other does not protect the data.
+
 ## Updates
 
 Once a day the app asks GitHub for the latest published version. If it is newer than the installed one, the page of the categories offers it, with its release notes. "Later" offers it again after a day.
@@ -127,7 +153,7 @@ The application icon is a sheet with a padlock. `tool/build_icons.py` draws it a
 
 At startup the application checks whether the key derived from the master password is in the secure storage of the device, and whether the user profile exists in the database.
 
-If there is a database without its key, the application shows the [recovery page](#recovery). If the key (first launch) or the profile is missing, it shows the registration form. The application never generates the master password: the user chooses it. The form asks for:
+If there is a database without its key, the application shows the [recovery page](#recovery). If the key (first launch) or the profile is missing, it shows the registration form. The application never generates the master password: the user chooses it. The page also offers "I already have an account", to [copy it from another device](#copying-the-account-to-another-device). The form asks for:
 
 - first name, last name, email, password and its confirmation;
 - master password and its confirmation.
@@ -179,6 +205,7 @@ The project is written in Dart with Flutter. The source code is in [lib](../lib)
 
 [features](../lib/features) contains the pages and the widgets of the interface:
 
+- [account_copy](../lib/features/account_copy): the copy of the account to another device, in the settings and in the registration
 - [common](../lib/features/common): the overlay shown while loading
 - [home](../lib/features/home): the layout, the search and the pages of categories, groups and notes
 - [login](../lib/features/login): the login page

@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
-import 'package:note_keeper/app/services/transfer_codec.dart';
+import 'package:note_keeper/app/services/transfer_envelope.dart';
 
 /// The device is not connected to a local network.
 class NoLocalNetworkException implements Exception {
@@ -101,7 +101,7 @@ class NetworkTransferService implements INetworkTransferService {
       final content = BytesBuilder(copy: false);
       await for (final chunk in response.timeout(timeout)) {
         content.add(chunk);
-        if (content.length > TransferCodec.maxFileSize) {
+        if (content.length > TransferEnvelope.maxFileSize) {
           throw const InvalidTransferFileException();
         }
       }

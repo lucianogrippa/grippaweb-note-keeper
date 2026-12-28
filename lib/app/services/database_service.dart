@@ -52,6 +52,11 @@ abstract class IDatabaseService {
   Future<void> confirmReplacement();
 
   Future<void> undoReplacement();
+
+  /// Moves [directory] to the place of a database without an account, which is
+  /// deleted. One that contains a profile is set aside instead. The boxes must
+  /// be closed.
+  Future<void> installFrom(String directory);
 }
 
 class DatabaseService extends IDatabaseService {
@@ -227,6 +232,13 @@ class DatabaseService extends IDatabaseService {
     final database = Directory(_dbPath);
     if (await database.exists()) await database.delete(recursive: true);
     await _previous.rename(_dbPath);
+  }
+
+  @override
+  Future<void> installFrom(String directory) async {
+    if (await hasStoredAccount()) await setAsideDatabase();
+    await deleteDatabase();
+    await Directory(directory).rename(_dbPath);
   }
 
   Future<String> getDatabasesPath() async {

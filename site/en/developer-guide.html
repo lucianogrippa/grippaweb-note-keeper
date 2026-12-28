@@ -130,11 +130,14 @@ flutter test</code></pre>
       <div class="table"><table>
         <tr><th>Class</th><th>Task</th></tr>
         <tr><td><code>TransferService</code></td><td>Prepares the data to send and applies the import</td></tr>
-        <tr><td><code>TransferCodec</code></td><td>Handles format and encryption, with an Argon2id key derived from the code</td></tr>
+        <tr><td><code>TransferCodec</code></td><td>Converts categories, groups and notes</td></tr>
+        <tr><td><code>TransferEnvelope</code></td><td>Encrypts the content, with an Argon2id key derived from the code</td></tr>
         <tr><td><code>ImportPlanner</code></td><td>Decides what to add, replace, merge or rename, without saving</td></tr>
         <tr><td><code>NetworkTransferService</code></td><td>Sends and receives the already encrypted content in the local network</td></tr>
+        <tr><td><code>AccountCopyService</code></td><td>Copies the whole account to a device where there is none</td></tr>
       </table></div>
-      <p>The connection is plain HTTP: only content produced by <code>TransferService.encryptItems</code> may pass through it. If the format changes in an incompatible way, increase the version in <code>TransferCodec</code>.</p>
+      <p>The connection is plain HTTP: only content produced by <code>TransferService.encryptItems</code> or <code>AccountCopyService.encryptAccount</code> may pass through it. If the format changes in an incompatible way, increase the version in <code>TransferCodec</code> or <code>AccountCodec</code>.</p>
+      <p>The copy of the account uses <code>writeSnapshot</code> and <code>installSnapshot</code> of <code>BackupService</code>. The installation saves the key first and then the database: after an interruption the app returns to the registration. An existing account is never replaced.</p>
 
       <h2 id="updates">Updates</h2>
       <p><code>UpdateService</code> reads the latest release from GitHub, at most once a day. On Android it downloads the package, checks its size and SHA-256, creates a backup and starts the installation. <code>UpdatePlatform</code> holds what changes between platforms, and <code>UpdateInstaller.kt</code> uses the Android <code>PackageInstaller</code>.</p>

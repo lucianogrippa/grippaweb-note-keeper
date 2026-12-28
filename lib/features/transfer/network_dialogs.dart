@@ -9,10 +9,14 @@ class NetworkShareDialog extends StatelessWidget {
     super.key,
     required this.share,
     required this.code,
+    this.help,
   });
 
   final NetworkShare share;
   final String code;
+
+  /// What to do on the other device, by default to receive notes
+  final String? help;
 
   String _describe(AppLocalizations l10n, ShareStatus status) =>
       switch (status) {
@@ -36,7 +40,7 @@ class NetworkShareDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.networkSendHelp),
+            Text(help ?? l10n.networkSendHelp),
             const SizedBox(height: 16),
             Text(l10n.networkAddress),
             for (final address in share.addresses)

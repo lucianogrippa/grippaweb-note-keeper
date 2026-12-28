@@ -13,6 +13,7 @@ These diagrams show how Note Keeper handles its main use cases. The rules behind
 - [Transfer with a file](#transfer-with-a-file)
 - [Transfer over Wi-Fi](#transfer-over-wi-fi)
 - [Import](#import)
+- [Account copy](#account-copy)
 - [Update](#update)
 
 Some names are shortened: "Secure storage" is `StorageService`, which wraps the secure storage of the platform, and "Database" is the Hive database with its repositories. The "database key" is the key derived from the master password.
@@ -375,6 +376,45 @@ sequenceDiagram
             Note over Transfer,DB: Encrypted notes are encrypted again with the key of this device
             Page-->>User: Import completed
         end
+    end
+```
+
+## Account copy
+
+The whole account goes to a device where there is none. The file and the Wi-Fi connection work as in the transfer: here they are shown as one step.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant PageA as Settings page (device A)
+    participant CopyA as AccountCopyService (device A)
+    participant BackupA as BackupService (device A)
+    participant PageB as Registration page (device B)
+    participant CopyB as AccountCopyService (device B)
+    participant BackupB as BackupService (device B)
+    participant StoreB as Database and secure storage (device B)
+
+    User->>PageA: Choose file or Wi-Fi and type the current password
+    PageA->>PageA: Check the password
+    PageA->>CopyA: Encrypt the account
+    CopyA->>BackupA: Write a snapshot in a temporary folder
+    Note over BackupA: Database, salt and database key,<br/>encrypted with the hash of the password
+    CopyA->>CopyA: Encrypt the files with a random code
+    CopyA->>CopyA: Delete the temporary folder
+    PageA-->>User: Code, and address for Wi-Fi
+    User->>PageB: "I already have an account"
+    CopyA-->>PageB: Encrypted content, by file or Wi-Fi
+    User->>PageB: Type the code and the account password
+    PageB->>CopyB: Install the account
+    CopyB->>CopyB: Decrypt with the code and check the names of the files
+    CopyB->>BackupB: Install the snapshot
+    alt An account exists, or the code or the password is wrong
+        BackupB-->>PageB: Error, nothing has changed
+    else Accepted
+        BackupB->>BackupB: Check that the key opens the database
+        BackupB->>StoreB: Save the salt and the key, then the database
+        Note over BackupB,StoreB: If a step fails, the device returns to the registration
+        PageB-->>User: Login page
     end
 ```
 

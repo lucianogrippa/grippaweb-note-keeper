@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/app/services/registration_service.dart';
+import 'package:note_keeper/features/account_copy/account_receive_card.dart';
 import 'package:note_keeper/features/widgets/auth_scaffold.dart';
 import 'package:note_keeper/features/widgets/section_card.dart';
 import 'package:note_keeper/l10n/l10n.dart';
@@ -26,6 +27,8 @@ class RegistrationPageState extends State<RegistrationPage> {
 
   RegistrationData registrationData = RegistrationData.empty();
 
+  /// Whether the page receives an account instead of creating one
+  bool _receiving = false;
   bool _btnCancelEnabled = true;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
@@ -71,101 +74,113 @@ class RegistrationPageState extends State<RegistrationPage> {
     return AuthScaffold(
       title: context.l10n.registrationTitle,
       maxWidth: 600,
-      child: Form(
-        key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
+      child: _receiving
+          ? AccountReceiveCard(
+              onCreateNew: () => setState(() => _receiving = false),
+            )
+          : _buildForm(context),
+    );
+  }
+
+  Widget _buildForm(BuildContext context) => Form(
+    key: _formKey,
+    autovalidateMode: AutovalidateMode.onUserInteraction,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        OutlinedButton.icon(
+          onPressed: _btnCancelEnabled
+              ? () => setState(() => _receiving = true)
+              : null,
+          icon: const Icon(Icons.phonelink_setup),
+          label: Text(context.l10n.accountReceive),
+        ),
+        SectionCard(
+          icon: Icons.person_outline,
+          title: context.l10n.profileInformation,
           children: [
-            SectionCard(
-              icon: Icons.person_outline,
-              title: context.l10n.profileInformation,
-              children: [
-                _buildTextField(
-                  label: context.l10n.firstNameHint,
-                  icon: Icons.badge_outlined,
-                  controller: _nameController,
-                  validator: _validateName,
-                ),
-                const SizedBox(height: 16),
-                _buildTextField(
-                  label: context.l10n.lastNameHint,
-                  icon: Icons.badge_outlined,
-                  controller: _lastNameController,
-                  validator: _validateLastName,
-                ),
-                const SizedBox(height: 16),
-                _buildTextField(
-                  label: context.l10n.emailHint,
-                  icon: Icons.mail_outline,
-                  controller: _emailController,
-                  validator: _validateEmail,
-                  keyboardType: TextInputType.emailAddress,
-                ),
-                const SizedBox(height: 16),
-                _buildPasswordField(
-                  label: context.l10n.passwordHint,
-                  controller: _passwordController,
-                  obscureText: _obscurePassword,
-                  onToggleVisibility: () =>
-                      _obscurePassword = !_obscurePassword,
-                  validator: _validatePassword,
-                ),
-                const SizedBox(height: 16),
-                _buildPasswordField(
-                  label: context.l10n.confirmPasswordHint,
-                  controller: _confirmPasswordController,
-                  obscureText: _obscureConfirmPassword,
-                  onToggleVisibility: () =>
-                      _obscureConfirmPassword = !_obscureConfirmPassword,
-                  validator: _confirmPassword,
-                ),
-              ],
+            _buildTextField(
+              label: context.l10n.firstNameHint,
+              icon: Icons.badge_outlined,
+              controller: _nameController,
+              validator: _validateName,
             ),
-            SectionCard(
-              icon: Icons.key_outlined,
-              title: context.l10n.masterPassword,
-              children: [
-                Text(context.l10n.masterPasswordInfo),
-                const SizedBox(height: 16),
-                _buildPasswordField(
-                  label: context.l10n.masterPasswordHint,
-                  controller: _masterPasswordController,
-                  obscureText: _obscureMasterPassword,
-                  onToggleVisibility: () =>
-                      _obscureMasterPassword = !_obscureMasterPassword,
-                  validator: _validateMasterPassword,
-                ),
-                const SizedBox(height: 16),
-                _buildPasswordField(
-                  label: context.l10n.confirmMasterPasswordHint,
-                  controller: _confirmMasterPasswordController,
-                  obscureText: _obscureConfirmMasterPassword,
-                  onToggleVisibility: () => _obscureConfirmMasterPassword =
-                      !_obscureConfirmMasterPassword,
-                  validator: _confirmMasterPassword,
-                ),
-              ],
+            const SizedBox(height: 16),
+            _buildTextField(
+              label: context.l10n.lastNameHint,
+              icon: Icons.badge_outlined,
+              controller: _lastNameController,
+              validator: _validateLastName,
             ),
-            ValueListenableBuilder<bool>(
-              valueListenable: _isFormValid,
-              builder: (context, valid, _) => ElevatedButton(
-                onPressed: valid ? () => _submitRegistration(context) : null,
-                child: Text(context.l10n.register),
-              ),
+            const SizedBox(height: 16),
+            _buildTextField(
+              label: context.l10n.emailHint,
+              icon: Icons.mail_outline,
+              controller: _emailController,
+              validator: _validateEmail,
+              keyboardType: TextInputType.emailAddress,
             ),
-            OutlinedButton(
-              onPressed: _btnCancelEnabled
-                  ? () => _formKey.currentState!.reset()
-                  : null,
-              child: Text(context.l10n.clear),
+            const SizedBox(height: 16),
+            _buildPasswordField(
+              label: context.l10n.passwordHint,
+              controller: _passwordController,
+              obscureText: _obscurePassword,
+              onToggleVisibility: () => _obscurePassword = !_obscurePassword,
+              validator: _validatePassword,
+            ),
+            const SizedBox(height: 16),
+            _buildPasswordField(
+              label: context.l10n.confirmPasswordHint,
+              controller: _confirmPasswordController,
+              obscureText: _obscureConfirmPassword,
+              onToggleVisibility: () =>
+                  _obscureConfirmPassword = !_obscureConfirmPassword,
+              validator: _confirmPassword,
             ),
           ],
         ),
-      ),
-    );
-  }
+        SectionCard(
+          icon: Icons.key_outlined,
+          title: context.l10n.masterPassword,
+          children: [
+            Text(context.l10n.masterPasswordInfo),
+            const SizedBox(height: 16),
+            _buildPasswordField(
+              label: context.l10n.masterPasswordHint,
+              controller: _masterPasswordController,
+              obscureText: _obscureMasterPassword,
+              onToggleVisibility: () =>
+                  _obscureMasterPassword = !_obscureMasterPassword,
+              validator: _validateMasterPassword,
+            ),
+            const SizedBox(height: 16),
+            _buildPasswordField(
+              label: context.l10n.confirmMasterPasswordHint,
+              controller: _confirmMasterPasswordController,
+              obscureText: _obscureConfirmMasterPassword,
+              onToggleVisibility: () => _obscureConfirmMasterPassword =
+                  !_obscureConfirmMasterPassword,
+              validator: _confirmMasterPassword,
+            ),
+          ],
+        ),
+        ValueListenableBuilder<bool>(
+          valueListenable: _isFormValid,
+          builder: (context, valid, _) => ElevatedButton(
+            onPressed: valid ? () => _submitRegistration(context) : null,
+            child: Text(context.l10n.register),
+          ),
+        ),
+        OutlinedButton(
+          onPressed: _btnCancelEnabled
+              ? () => _formKey.currentState!.reset()
+              : null,
+          child: Text(context.l10n.clear),
+        ),
+      ],
+    ),
+  );
 
   Widget _buildTextField({
     required String label,
