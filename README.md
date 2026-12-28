@@ -4,7 +4,7 @@ Note Keeper is an offline app for organizing notes and securely storing sensitiv
 
 Organize your notes into categories and groups, and protect access to the app with a local account.
 
-Read the user and developer guides, in [English](https://lucianogrippa.github.io/grippaweb-note-keeper/en/) or [Italian](https://lucianogrippa.github.io/grippaweb-note-keeper/), or the [functional specification](docs/README.md).
+Read the use        r and developer guides, in [English](https://lucianogrippa.github.io/grippaweb-note-keeper/en/) or [Italian](https://lucianogrippa.github.io/grippaweb-note-keeper/), or the [functional specification](docs/README.md).
 
 ## Getting started
 
@@ -20,6 +20,8 @@ Install the [Flutter SDK](https://docs.flutter.dev/get-started/install), then ru
 flutter pub get
 flutter run -d <device-id>
 ```
+
+The app started this way uses the same data as the installed one. On Linux, `./tool/run_isolated.sh` runs the debug build with separate test data.
 
 To create a release build, use the command for your target platform:
 

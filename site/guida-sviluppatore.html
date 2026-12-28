@@ -166,6 +166,12 @@ flutter test test/notes_page_test.dart
 flutter test test/notes_page_test.dart --plain-name 'group opens notes'</code></pre>
       <p>I test usano oggetti finti scritti a mano, senza librerie di mock. I test dei widget li registrano nel <code>locator</code> e alla fine devono chiamare <code>locator.reset()</code>. Ogni <code>MaterialApp</code> ha bisogno di <code>localizationsDelegates</code> e <code>supportedLocales</code>.</p>
 
+      <h3>Provare l'app senza toccare le proprie note</h3>
+      <p>L'app avviata dal codice usa gli stessi dati di quella installata. Su Linux questo script la avvia con dati, preferenze e portachiavi separati, in <code>~/note-keeper-test</code>. Con un altro nome si ottiene un secondo dispositivo, anche nello stesso momento:</p>
+<pre><code>flutter build linux --debug
+./tool/run_isolated.sh
+./tool/run_isolated.sh b</code></pre>
+
       <h2 id="contribuire">Contribuire e pubblicare</h2>
       <ul>
         <li>Mantenere l'architettura esistente.</li>
