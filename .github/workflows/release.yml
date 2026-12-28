@@ -83,6 +83,7 @@ jobs:
           name="note-keeper-$GITHUB_REF_NAME-linux-x64"
           mkdir dist
           cp -r build/linux/x64/release/bundle "$name"
+          cp LICENSE.md "$name/"
           tar -czf "dist/$name.tar.gz" "$name"
       - name: Create the Windows package
         if: matrix.target == 'windows'
@@ -90,6 +91,7 @@ jobs:
           name="note-keeper-$GITHUB_REF_NAME-windows-x64"
           mkdir dist
           cp -r build/windows/x64/runner/Release "$name"
+          cp LICENSE.md "$name/"
           # Without these files the app does not start on a clean Windows
           for library in msvcp140.dll vcruntime140.dll vcruntime140_1.dll; do
             test -f "$name/$library"

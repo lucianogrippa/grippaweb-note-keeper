@@ -33,3 +33,11 @@ flutter build windows
 The Android package is signed only if `android/key.properties` exists: see the [release guide](docs/RELEASE.md). Without it, use a debug build to try the app on a device.
 
 If a prebuilt release is available, download it from the project's [Releases](https://github.com/lucianogrippa/grippaweb-note-keeper/releases) page.
+
+## License
+
+Note Keeper is available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You can use, change and share it for any noncommercial purpose, keeping the license and its notice.
+
+Commercial use needs permission from the author. To ask for it, [open an issue](https://github.com/lucianogrippa/grippaweb-note-keeper/issues/new) and describe the intended use. Issues are public: do not include confidential information.
+
+Third-party components keep their own licenses. The Roboto font is under the [Apache License 2.0](assets/fonts/Roboto_LICENSE.txt).

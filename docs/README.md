@@ -210,6 +210,10 @@ The main packages are:
 
 [RELEASE.md](RELEASE.md) describes how to sign, check and publish a version.
 
+## License
+
+The project uses the [PolyForm Noncommercial License 1.0.0](../LICENSE.md): noncommercial use is free, commercial use needs permission from the author, as explained in the [README](../README.md#license). The Linux and Windows packages include the license file.
+
 ## Project rules
 
 - Update the documentation after every change, including both languages of the guides in `site`, and the screenshots if the interface changes.
