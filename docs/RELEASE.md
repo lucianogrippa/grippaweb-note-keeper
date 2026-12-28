@@ -140,7 +140,7 @@ flutter test
 Expected result: `All tests passed!`
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the same checks at every push to `develop` and `main` and for every pull request.
-After a push to `main` it also tries the Android, Linux, macOS and Windows builds, unless only the documentation, the site or the scripts in `tool` have changed. These builds are only a check: they are not signed and are not published.
+After a push to `main` it also tries the Android, Linux and Windows builds, unless only the documentation, the site or the scripts in `tool` have changed. These builds are only a check: they are not signed and are not published. The macOS build is turned off, because the releases do not include it: try it by hand on a Mac.
 
 Pull requests do not run the builds. To try them before merging, open the `Actions` tab, choose the `CI` workflow, press `Run workflow` and select the branch.
 
