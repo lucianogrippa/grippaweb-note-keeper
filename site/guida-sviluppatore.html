@@ -126,6 +126,8 @@ flutter test</code></pre>
       <p><code>BackupService</code> copia la cartella Hive, il salt (in <code>manifest.json</code>) e la chiave del database, criptata con l'hash Argon2 della password dell'account. Per questo un backup si può ripristinare anche su un altro dispositivo.</p>
       <p>Backup e ripristino chiudono i box e li riaprono sempre con <code>openRepositories</code>. Non possono essere eseguiti insieme. Il ripristino lavora su una copia e conserva il database attuale fino alla fine, così un errore non fa perdere dati. Il backup automatico viene controllato all'avvio e ogni ora.</p>
 
+      <p><code>AccountDeletionService</code> elimina l'account dentro <code>runExclusive</code>, così nessun backup può partire. Sposta il database in <code>.deleting</code>, cancella la chiave e poi la cartella. Se si interrompe, <code>DatabaseService.prepare</code> finisce il lavoro all'avvio.</p>
+
       <h2 id="trasferimento">Trasferimento tra dispositivi</h2>
       <div class="table"><table>
         <tr><th>Classe</th><th>Compito</th></tr>

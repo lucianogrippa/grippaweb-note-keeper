@@ -126,6 +126,8 @@ flutter test</code></pre>
       <p><code>BackupService</code> copies the Hive folder, the salt (in <code>manifest.json</code>) and the database key, encrypted with the Argon2 hash of the account password. This is why a backup can also be restored on another device.</p>
       <p>Backup and restore close the boxes and always reopen them with <code>openRepositories</code>. They cannot run together. A restore works on a copy and keeps the current database until the end, so an error does not lose data. The automatic backup is checked at startup and every hour.</p>
 
+      <p><code>AccountDeletionService</code> deletes the account inside <code>runExclusive</code>, so no backup can start. It moves the database to <code>.deleting</code>, deletes the key and then the folder. After an interruption, <code>DatabaseService.prepare</code> finishes the work at startup.</p>
+
       <h2 id="transfer">Transfer between devices</h2>
       <div class="table"><table>
         <tr><th>Class</th><th>Task</th></tr>

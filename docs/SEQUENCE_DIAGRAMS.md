@@ -14,6 +14,7 @@ These diagrams show how Note Keeper handles its main use cases. The rules behind
 - [Transfer over Wi-Fi](#transfer-over-wi-fi)
 - [Import](#import)
 - [Account copy](#account-copy)
+- [Account deletion](#account-deletion)
 - [Update](#update)
 
 Some names are shortened: "Secure storage" is `StorageService`, which wraps the secure storage of the platform, and "Database" is the Hive database with its repositories. The "database key" is the key derived from the master password.
@@ -415,6 +416,38 @@ sequenceDiagram
         BackupB->>StoreB: Save the salt and the key, then the database
         Note over BackupB,StoreB: If a step fails, the device returns to the registration
         PageB-->>User: Login page
+    end
+```
+
+## Account deletion
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Page as Settings page
+    participant Deletion as AccountDeletionService
+    participant Backup as BackupService
+    participant DB as Database
+    participant Storage as Secure storage
+
+    User->>Page: Delete the account
+    Page-->>User: Random code
+    User->>Page: Type the code and the current password
+    Page->>Deletion: Delete the account
+    Deletion->>Backup: Prevent backups and restores
+    Deletion->>Deletion: Check the password
+    alt Wrong password
+        Deletion-->>Page: Error, nothing has changed
+    else Correct password
+        opt The user chose to delete the copies too
+            Deletion->>Backup: Delete the backups
+            Deletion->>DB: Delete the databases set aside
+        end
+        Deletion->>DB: Close the boxes and move the database
+        Deletion->>Storage: Delete the key, the salt and the session
+        Note over Deletion,Storage: If a step fails, database, key and salt come back
+        Deletion->>DB: Delete the moved database
+        Page-->>User: Registration page
     end
 ```
 

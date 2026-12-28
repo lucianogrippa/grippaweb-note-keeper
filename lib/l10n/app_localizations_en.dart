@@ -660,6 +660,41 @@ class AppLocalizationsEn extends AppLocalizations {
       'This device already has an account, which was not changed.';
 
   @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountHelp =>
+      'Deletes the profile, all the notes and the database key from this device. Other devices with a copy of the account are not changed.';
+
+  @override
+  String get deleteAccountWarning =>
+      'This cannot be undone. If you could need your notes again, create a backup first.';
+
+  @override
+  String get deleteAccountCopies =>
+      'Also delete the backups and the old databases set aside';
+
+  @override
+  String get deleteAccountCopiesHelp =>
+      'Backups are deleted only from the folder chosen in the settings. Without this option they stay, and can be restored with the password of this account.';
+
+  @override
+  String get deleteAccountCodeHelp => 'To confirm, type this code:';
+
+  @override
+  String get deleteAccountCode => 'Confirmation code';
+
+  @override
+  String get deleteAccountDone => 'Account deleted';
+
+  @override
+  String get deleteAccountFailed => 'The account was not deleted. Try again.';
+
+  @override
+  String get deleteAccountCopiesFailed =>
+      'The backup folder is not accessible, so the account was not deleted. Check the folder, or turn off the deletion of the backups.';
+
+  @override
   String get exportItems => 'Export';
 
   @override

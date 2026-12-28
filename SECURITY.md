@@ -41,5 +41,6 @@ Never send real notes, passwords, backups or database files: use test data.
 - The app cannot protect data on a device that is already compromised, or while a session is open on an unlocked device, before the automatic lock. The lock hides the pages, but does not close the database or remove its key from the memory.
 - The account password protects the access to the app, not the database key. On a computer, a program that runs as the same user can ask the system keyring for the key and read the database, notes marked as encrypted included.
 - After copying the account, the two devices have the same database key and passwords. If one is stolen, removing the app from the other does not protect the data.
+- Deleting the account removes the files and the key, but does not overwrite the disk. What could be recovered is still encrypted. Backups are deleted only on request, and exported files never.
 - Copied contents are removed from the clipboard after one minute, but a clipboard history, such as the one of Windows, can keep them. Titles are not removed.
 - Backups of the first versions can contain the file `master-password.txt` with the key in plain text: delete them.

@@ -119,6 +119,16 @@ Rules:
 
 The two devices have the same database key. If one is stolen, removing the app from the other does not protect the data.
 
+## Deleting the account
+
+The last section of the settings deletes the account from the device. To avoid mistakes, the user must type a random code shown in the dialog and the current password: the button stays disabled until the code matches.
+
+- The profile, all the notes, the database key, the salt and the session are deleted, and the app returns to the registration. This cannot be undone.
+- Backups and the databases set aside by a [new start](#recovery) are deleted only if the user turns on the option, which is off by default. Only the backups in the folder chosen in the settings are deleted.
+- The settings, such as language and theme, stay. Other devices with a copy of the account, and exported files, are not changed.
+- If a step fails, the account stays as it was. Backups are deleted first: those already deleted do not come back.
+- If the app is closed halfway, the deletion is completed at the next start.
+
 ## Updates
 
 Once a day the app asks GitHub for the latest published version. If it is newer than the installed one, the page of the categories offers it, with its release notes. "Later" offers it again after a day.
@@ -206,6 +216,7 @@ The project is written in Dart with Flutter. The source code is in [lib](../lib)
 [features](../lib/features) contains the pages and the widgets of the interface:
 
 - [account_copy](../lib/features/account_copy): the copy of the account to another device, in the settings and in the registration
+- [account_deletion](../lib/features/account_deletion): the deletion of the account, in the settings
 - [common](../lib/features/common): the overlay shown while loading
 - [home](../lib/features/home): the layout, the search and the pages of categories, groups and notes
 - [login](../lib/features/login): the login page

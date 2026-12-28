@@ -9,7 +9,7 @@ import 'package:note_keeper/app/domain/global_containts.dart';
 import 'package:note_keeper/app/domain/user_profile.dart';
 import 'package:note_keeper/app/services/security_service.dart';
 import 'package:note_keeper/app/services/storage_service.dart';
-import 'package:path/path.dart' as path show join;
+import 'package:path/path.dart' as path show basename, join;
 import 'package:path_provider/path_provider.dart';
 
 abstract class IDatabaseService {
@@ -57,6 +57,17 @@ abstract class IDatabaseService {
   /// deleted. One that contains a profile is set aside instead. The boxes must
   /// be closed.
   Future<void> installFrom(String directory);
+
+  /// Takes the database out of use, until [confirmDeletion] or [undoDeletion].
+  /// The boxes must be closed. After an interruption, [prepare] deletes it.
+  Future<void> beginDeletion();
+
+  Future<void> confirmDeletion();
+
+  Future<void> undoDeletion();
+
+  /// Deletes the databases kept by [setAsideDatabase].
+  Future<void> deleteSetAsideDatabases();
 }
 
 class DatabaseService extends IDatabaseService {
@@ -128,10 +139,14 @@ class DatabaseService extends IDatabaseService {
   static const _saltFile = 'salt.txt';
   static const _profileTable = 'user_profile';
 
+  static Directory get _deleting => Directory('$_dbPath.deleting');
+
   static Directory get _previous => Directory('$_dbPath.previous');
 
   @override
   Future<void> prepare() async {
+    // Also without the key, which may have been deleted already
+    await confirmDeletion();
     if (!_storageService.isAvailable) return;
     final key = await _storageService.loadMasterPassword();
     if (key.isEmpty) return;
@@ -239,6 +254,33 @@ class DatabaseService extends IDatabaseService {
     if (await hasStoredAccount()) await setAsideDatabase();
     await deleteDatabase();
     await Directory(directory).rename(_dbPath);
+  }
+
+  @override
+  Future<void> beginDeletion() async {
+    await confirmDeletion();
+    await Directory(_dbPath).rename(_deleting.path);
+  }
+
+  @override
+  Future<void> confirmDeletion() async {
+    if (await _deleting.exists()) await _deleting.delete(recursive: true);
+  }
+
+  @override
+  Future<void> undoDeletion() async {
+    if (await _deleting.exists()) await _deleting.rename(_dbPath);
+  }
+
+  @override
+  Future<void> deleteSetAsideDatabases() async {
+    final prefix = '${path.basename(_dbPath)}.old_';
+    await for (final entity in Directory(_dbPath).parent.list()) {
+      if (entity is Directory &&
+          path.basename(entity.path).startsWith(prefix)) {
+        await entity.delete(recursive: true);
+      }
+    }
   }
 
   Future<String> getDatabasesPath() async {

@@ -7,6 +7,7 @@ import 'package:note_keeper/app/repositories/account_repository.dart';
 import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/account_copy_service.dart';
+import 'package:note_keeper/app/services/account_deletion_service.dart';
 import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/app/services/auto_lock_service.dart';
 import 'package:note_keeper/app/services/backup_service.dart';
@@ -179,6 +180,22 @@ void registerServices() {
       accountRepository: locator<IAccountRepository>(),
     ),
     dependsOn: [IStorageService, IAccountRepository],
+  );
+
+  locator.registerSingletonWithDependencies<IAccountDeletionService>(
+    () => AccountDeletionService(
+      accountService: locator<IAccountService>(),
+      backupService: locator<IBackupService>(),
+      databaseService: locator<IDatabaseService>(),
+      storageService: locator<IStorageService>(),
+      openDatabase: openRepositories,
+    ),
+    dependsOn: [
+      IAccountService,
+      IBackupService,
+      IDatabaseService,
+      IStorageService,
+    ],
   );
 
   locator.registerSingletonWithDependencies<IRegistrationService>(

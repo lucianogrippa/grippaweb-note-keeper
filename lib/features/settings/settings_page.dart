@@ -11,6 +11,7 @@ import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/app/services/backup_service.dart';
 import 'package:note_keeper/app/services/settings_service.dart';
 import 'package:note_keeper/features/account_copy/account_copy_card.dart';
+import 'package:note_keeper/features/account_deletion/delete_account_card.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
 import 'package:note_keeper/features/settings/language_card.dart';
 import 'package:note_keeper/features/settings/password_dialog.dart';
@@ -626,6 +627,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 const AccountCopyCard(),
                 const SizedBox(height: 12),
                 const UpdatesCard(),
+                const SizedBox(height: 12),
+                const DeleteAccountCard(),
               ],
             ),
           ),

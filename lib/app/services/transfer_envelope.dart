@@ -36,11 +36,12 @@ class TransferEnvelope {
   static const _codeGroups = 5;
   static const _codeGroupLength = 4;
 
-  /// Random code of 100 bits, such as `7KQ2-M9XT-04BD-RWE8-HN3V`.
-  static String generateCode() {
+  /// Random code, such as `7KQ2-M9XT-04BD-RWE8-HN3V`. Each group has 20 bits:
+  /// the default is needed when the code protects data.
+  static String generateCode({int groups = _codeGroups}) {
     final random = Random.secure();
     return List.generate(
-      _codeGroups,
+      groups,
       (_) => List.generate(
         _codeGroupLength,
         (_) => _codeAlphabet[random.nextInt(_codeAlphabet.length)],
@@ -49,14 +50,14 @@ class TransferEnvelope {
   }
 
   /// Accepts lower case, missing separators and look-alike characters.
-  static String _normalizeCode(String code) => code
+  static String normalizeCode(String code) => code
       .toUpperCase()
       .replaceAll(RegExp(r'[\s-]'), '')
       .replaceAll('O', '0')
       .replaceAll(RegExp('[IL]'), '1');
 
   static String _deriveKey(String code, String salt) =>
-      SecurityService.initV13FixedSalt(salt).deriveKey(_normalizeCode(code));
+      SecurityService.initV13FixedSalt(salt).deriveKey(normalizeCode(code));
 
   /// Slow on purpose: run it in another isolate.
   String seal(String content, String code) {

@@ -56,6 +56,13 @@ abstract class IBackupService {
   Future<void> restoreBackup(BackupEntry backup, {required String password});
   Future<void> deleteBackup(BackupEntry backup);
 
+  /// Deletes every backup in the current folder.
+  Future<void> deleteAllBackups();
+
+  /// Runs [operation] while no backup or restore can start. Throws
+  /// [BackupInProgressException] if one is already running.
+  Future<T> runExclusive<T>(Future<T> Function() operation);
+
   /// Writes the content of a backup in [directory], outside the history.
   Future<void> writeSnapshot(String directory);
 
@@ -197,7 +204,8 @@ class BackupService implements IBackupService {
   }
 
   /// Backup and restore both close the boxes, so they must never overlap.
-  Future<T> _runExclusive<T>(Future<T> Function() operation) async {
+  @override
+  Future<T> runExclusive<T>(Future<T> Function() operation) async {
     if (_running) throw const BackupInProgressException();
     _running = true;
     try {
@@ -219,7 +227,7 @@ class BackupService implements IBackupService {
 
   @override
   Future<BackupEntry> createBackup({bool automatic = false}) =>
-      _runExclusive(() => _createBackup(automatic));
+      runExclusive(() => _createBackup(automatic));
 
   Future<BackupEntry> _createBackup(bool automatic) async {
     final root = await _rootPath;
@@ -251,7 +259,7 @@ class BackupService implements IBackupService {
   }
 
   @override
-  Future<void> writeSnapshot(String directory) => _runExclusive(
+  Future<void> writeSnapshot(String directory) => runExclusive(
     () =>
         _writeSnapshot(Directory(directory), DateTime.now(), automatic: false),
   );
@@ -324,7 +332,7 @@ class BackupService implements IBackupService {
 
   @override
   Future<void> restoreBackup(BackupEntry backup, {required String password}) =>
-      _runExclusive(() => _restoreBackup(backup, password));
+      runExclusive(() => _restoreBackup(backup, password));
 
   Future<void> _restoreBackup(BackupEntry backup, String password) async {
     final backupDirectory = Directory(backup.path);
@@ -350,7 +358,7 @@ class BackupService implements IBackupService {
 
   @override
   Future<void> installSnapshot(String directory, {required String password}) =>
-      _runExclusive(() => _installSnapshot(directory, password));
+      runExclusive(() => _installSnapshot(directory, password));
 
   Future<void> _installSnapshot(String directory, String password) async {
     // Its content is unknown: there could already be an account
@@ -518,6 +526,13 @@ class BackupService implements IBackupService {
     final directory = Directory(backup.path);
     if (await directory.exists()) {
       await directory.delete(recursive: true);
+    }
+  }
+
+  @override
+  Future<void> deleteAllBackups() async {
+    for (final backup in await listBackups()) {
+      await deleteBackup(backup);
     }
   }
 

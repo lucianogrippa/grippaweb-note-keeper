@@ -14,6 +14,12 @@ class NoteCategoryNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Forgets the categories of an account that no longer exists.
+  void clear() {
+    categoryList = {};
+    notifyListeners();
+  }
+
   Future<NoteCategory?> addCategory(NoteCategory category) async {
     var cat = await _categoryRepo.add(category);
     if (cat != null) await loadCategories(category.userId);

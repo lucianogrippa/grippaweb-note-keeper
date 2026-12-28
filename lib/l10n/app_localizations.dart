@@ -1226,6 +1226,66 @@ abstract class AppLocalizations {
   /// **'This device already has an account, which was not changed.'**
   String get accountReceiveExists;
 
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes the profile, all the notes and the database key from this device. Other devices with a copy of the account are not changed.'**
+  String get deleteAccountHelp;
+
+  /// No description provided for @deleteAccountWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone. If you could need your notes again, create a backup first.'**
+  String get deleteAccountWarning;
+
+  /// No description provided for @deleteAccountCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete the backups and the old databases set aside'**
+  String get deleteAccountCopies;
+
+  /// No description provided for @deleteAccountCopiesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups are deleted only from the folder chosen in the settings. Without this option they stay, and can be restored with the password of this account.'**
+  String get deleteAccountCopiesHelp;
+
+  /// No description provided for @deleteAccountCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm, type this code:'**
+  String get deleteAccountCodeHelp;
+
+  /// No description provided for @deleteAccountCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmation code'**
+  String get deleteAccountCode;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get deleteAccountDone;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The account was not deleted. Try again.'**
+  String get deleteAccountFailed;
+
+  /// No description provided for @deleteAccountCopiesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup folder is not accessible, so the account was not deleted. Check the folder, or turn off the deletion of the backups.'**
+  String get deleteAccountCopiesFailed;
+
   /// No description provided for @exportItems.
   ///
   /// In en, this message translates to:

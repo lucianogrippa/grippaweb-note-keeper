@@ -665,6 +665,42 @@ class AppLocalizationsIt extends AppLocalizations {
       'Su questo dispositivo c\'è già un account, che non è stato modificato.';
 
   @override
+  String get deleteAccount => 'Elimina account';
+
+  @override
+  String get deleteAccountHelp =>
+      'Elimina da questo dispositivo il profilo, tutte le note e la chiave del database. Gli altri dispositivi con una copia dell\'account non cambiano.';
+
+  @override
+  String get deleteAccountWarning =>
+      'Questa operazione non si può annullare. Se le note potrebbero servirti ancora, fai prima un backup.';
+
+  @override
+  String get deleteAccountCopies =>
+      'Elimina anche i backup e i vecchi database messi da parte';
+
+  @override
+  String get deleteAccountCopiesHelp =>
+      'I backup vengono eliminati solo dalla cartella scelta nelle impostazioni. Senza questa opzione restano, e si possono ripristinare con la password di questo account.';
+
+  @override
+  String get deleteAccountCodeHelp => 'Per confermare, scrivi questo codice:';
+
+  @override
+  String get deleteAccountCode => 'Codice di conferma';
+
+  @override
+  String get deleteAccountDone => 'Account eliminato';
+
+  @override
+  String get deleteAccountFailed =>
+      'L\'account non è stato eliminato. Riprova.';
+
+  @override
+  String get deleteAccountCopiesFailed =>
+      'La cartella dei backup non è accessibile, quindi l\'account non è stato eliminato. Controlla la cartella, oppure togli l\'eliminazione dei backup.';
+
+  @override
   String get exportItems => 'Esporta';
 
   @override
