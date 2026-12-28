@@ -31,6 +31,8 @@
           <li><a href="#search">Search and copy</a></li>
           <li><a href="#backup">Create and restore a backup</a></li>
           <li><a href="#transfer">Transfer notes to another device</a></li>
+          <li><a href="#copy-account">Use the same account on another device</a></li>
+          <li><a href="#delete-account">Delete the account</a></li>
           <li><a href="#look">Change theme and language</a></li>
           <li><a href="#update">Update the app</a></li>
           <li><a href="#problems">Common problems</a></li>
@@ -80,7 +82,7 @@
       </table></div>
       <p>Both must have at least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character among <code>@ $ ! % * ? &amp; _</code>.</p>
       <div class="note"><p><strong>Keep the account password in a safe place.</strong> The app has no way to recover it: without the password you cannot log in or restore a backup.</p></div>
-      <figure><img src="images/registration.png" width="1050" height="1590" loading="lazy" alt="Registration form with profile information and master password"></figure>
+      <figure><img src="images/registration.png" width="1050" height="1770" loading="lazy" alt="Registration form with profile information and master password"></figure>
 
       <h2 id="login">Log in and log out</h2>
       <p>After the registration, log in with your email and password. The login stays valid for 30 days.</p>
@@ -148,6 +150,34 @@
       </ol>
       <p>Before saving, the app always shows a preview. If an item already exists, it is updated only when the received version is more recent. Deletions are not transferred.</p>
 
+      <h2 id="copy-account">Use the same account on another device</h2>
+      <p>You can copy the whole account, with its passwords and notes, to a device where there is no account yet. After the copy the two devices are independent: changes do not pass from one to the other.</p>
+      <h3>On the device with the account</h3>
+      <ol>
+        <li>Open <strong>Settings &gt; Copy the account to another device</strong>.</li>
+        <li>Press <strong>Send via Wi-Fi</strong> or <strong>Save to file</strong> and enter the current password.</li>
+        <li>The app shows a code and, for Wi-Fi, the address. Keep the dialog open: the data is available for at most 10 minutes.</li>
+      </ol>
+      <h3>On the new device</h3>
+      <ol>
+        <li>Install the app and press <strong>I already have an account</strong> in the registration page.</li>
+        <li>Press <strong>Receive via Wi-Fi</strong> and enter the address and the code, or press <strong>Choose file</strong> and enter the code.</li>
+        <li>Enter the password of the account, then log in with the same email and password.</li>
+      </ol>
+      <p>The language, the automatic lock and the other settings are not copied. If you used a file, do not send it together with the code, and delete it at the end.</p>
+      <div class="note"><p><strong>The two devices have the same key.</strong> If one is stolen, removing the app from the other does not protect your notes.</p></div>
+
+      <h2 id="delete-account">Delete the account</h2>
+      <p>This deletes the profile, all the notes and the database key from this device. Other devices with a copy of the account are not changed.</p>
+      <ol>
+        <li>If you could need your notes again, create a backup first.</li>
+        <li>At the bottom of the <strong>Settings</strong> press <strong>Delete account</strong>.</li>
+        <li>Choose whether to delete the backups and the old databases too. Otherwise they stay.</li>
+        <li>Type the code shown and the current password, then confirm.</li>
+      </ol>
+      <p>At the end the app returns to the registration. The language, the theme and the other settings stay.</p>
+      <div class="note"><p><strong>The deletion cannot be undone.</strong> Without a backup your notes are lost.</p></div>
+
       <h2 id="look">Change theme and language</h2>
       <p>The palette icon changes the theme: light, dark or the same as the system.</p>
       <p>You choose the language in the settings and it changes immediately. Without a choice, the app uses the language of the device, or English if it is not available. The texts you write are not translated.</p>
@@ -179,6 +209,6 @@
       <p>Backups created by the first versions work only on the device where they were created.</p>
     </article>
   </main>
-  <footer>The screenshots contain only sample data.</footer>
+  <footer>The screenshots contain only sample data.<br>Free for noncommercial use, commercial use needs permission: <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/LICENSE.md">license</a>.</footer>
 </body>
 </html>

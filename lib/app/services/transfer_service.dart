@@ -10,6 +10,7 @@ import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/import_planner.dart';
 import 'package:note_keeper/app/services/transfer_codec.dart';
+import 'package:note_keeper/app/services/transfer_envelope.dart';
 import 'package:path/path.dart' as path;
 
 /// A note cannot be decrypted, so it cannot be exported.
@@ -92,7 +93,7 @@ class TransferService implements ITransferService {
           ),
       ],
     );
-    final code = TransferCodec.generateCode();
+    final code = TransferEnvelope.generateCode();
     return EncryptedTransfer(
       content: await _encode(package, code),
       code: code,

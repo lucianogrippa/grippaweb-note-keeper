@@ -613,6 +613,88 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transferLoadFailed => 'Could not load the items to export';
 
   @override
+  String get accountCopy => 'Copy the account to another device';
+
+  @override
+  String get accountCopyHelp =>
+      'Use the same account, with its passwords and all its notes, on a device where there is none. After the copy the two devices are independent: later changes do not pass from one to the other.';
+
+  @override
+  String get accountCopyPasswordMessage =>
+      'Enter your current password to copy the account.';
+
+  @override
+  String get accountCopySendHelp =>
+      'On the other device, connected to the same network, open Note Keeper and choose \"I already have an account\" in the registration page, then \"Receive via Wi-Fi\". Enter these values and the password of this account. Keep this window open.';
+
+  @override
+  String get accountCopyFailed => 'Could not copy the account';
+
+  @override
+  String get accountCopyTooLarge =>
+      'The account is too big to be copied. Use a backup instead.';
+
+  @override
+  String get accountReceive => 'I already have an account';
+
+  @override
+  String get accountReceiveHelp =>
+      'On the device with the account open Settings and choose \"Copy the account to another device\". Then receive it here. You need the code shown there and the password of the account.';
+
+  @override
+  String get accountReceivePasswordMessage =>
+      'Enter the password of the account you are copying.';
+
+  @override
+  String get accountReceiveCreateNew => 'Create a new account';
+
+  @override
+  String get accountReceived =>
+      'Account copied. Log in with the same email and password.';
+
+  @override
+  String get accountReceiveFailed => 'The account was not copied. Try again.';
+
+  @override
+  String get accountReceiveExists =>
+      'This device already has an account, which was not changed.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountHelp =>
+      'Deletes the profile, all the notes and the database key from this device. Other devices with a copy of the account are not changed.';
+
+  @override
+  String get deleteAccountWarning =>
+      'This cannot be undone. If you could need your notes again, create a backup first.';
+
+  @override
+  String get deleteAccountCopies =>
+      'Also delete the backups and the old databases set aside';
+
+  @override
+  String get deleteAccountCopiesHelp =>
+      'Backups are deleted only from the folder chosen in the settings. Without this option they stay, and can be restored with the password of this account.';
+
+  @override
+  String get deleteAccountCodeHelp => 'To confirm, type this code:';
+
+  @override
+  String get deleteAccountCode => 'Confirmation code';
+
+  @override
+  String get deleteAccountDone => 'Account deleted';
+
+  @override
+  String get deleteAccountFailed => 'The account was not deleted. Try again.';
+
+  @override
+  String get deleteAccountCopiesFailed =>
+      'The backup folder is not accessible, so the account was not deleted. Check the folder, or turn off the deletion of the backups.';
+
+  @override
   String get exportItems => 'Export';
 
   @override

@@ -1148,6 +1148,144 @@ abstract class AppLocalizations {
   /// **'Could not load the items to export'**
   String get transferLoadFailed;
 
+  /// No description provided for @accountCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the account to another device'**
+  String get accountCopy;
+
+  /// No description provided for @accountCopyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the same account, with its passwords and all its notes, on a device where there is none. After the copy the two devices are independent: later changes do not pass from one to the other.'**
+  String get accountCopyHelp;
+
+  /// No description provided for @accountCopyPasswordMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password to copy the account.'**
+  String get accountCopyPasswordMessage;
+
+  /// No description provided for @accountCopySendHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'On the other device, connected to the same network, open Note Keeper and choose \"I already have an account\" in the registration page, then \"Receive via Wi-Fi\". Enter these values and the password of this account. Keep this window open.'**
+  String get accountCopySendHelp;
+
+  /// No description provided for @accountCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy the account'**
+  String get accountCopyFailed;
+
+  /// No description provided for @accountCopyTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The account is too big to be copied. Use a backup instead.'**
+  String get accountCopyTooLarge;
+
+  /// No description provided for @accountReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'I already have an account'**
+  String get accountReceive;
+
+  /// No description provided for @accountReceiveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'On the device with the account open Settings and choose \"Copy the account to another device\". Then receive it here. You need the code shown there and the password of the account.'**
+  String get accountReceiveHelp;
+
+  /// No description provided for @accountReceivePasswordMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the password of the account you are copying.'**
+  String get accountReceivePasswordMessage;
+
+  /// No description provided for @accountReceiveCreateNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new account'**
+  String get accountReceiveCreateNew;
+
+  /// No description provided for @accountReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Account copied. Log in with the same email and password.'**
+  String get accountReceived;
+
+  /// No description provided for @accountReceiveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The account was not copied. Try again.'**
+  String get accountReceiveFailed;
+
+  /// No description provided for @accountReceiveExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This device already has an account, which was not changed.'**
+  String get accountReceiveExists;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes the profile, all the notes and the database key from this device. Other devices with a copy of the account are not changed.'**
+  String get deleteAccountHelp;
+
+  /// No description provided for @deleteAccountWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone. If you could need your notes again, create a backup first.'**
+  String get deleteAccountWarning;
+
+  /// No description provided for @deleteAccountCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete the backups and the old databases set aside'**
+  String get deleteAccountCopies;
+
+  /// No description provided for @deleteAccountCopiesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups are deleted only from the folder chosen in the settings. Without this option they stay, and can be restored with the password of this account.'**
+  String get deleteAccountCopiesHelp;
+
+  /// No description provided for @deleteAccountCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm, type this code:'**
+  String get deleteAccountCodeHelp;
+
+  /// No description provided for @deleteAccountCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmation code'**
+  String get deleteAccountCode;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get deleteAccountDone;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The account was not deleted. Try again.'**
+  String get deleteAccountFailed;
+
+  /// No description provided for @deleteAccountCopiesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup folder is not accessible, so the account was not deleted. Check the folder, or turn off the deletion of the backups.'**
+  String get deleteAccountCopiesFailed;
+
   /// No description provided for @exportItems.
   ///
   /// In en, this message translates to:

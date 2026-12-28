@@ -126,15 +126,20 @@ flutter test</code></pre>
       <p><code>BackupService</code> copies the Hive folder, the salt (in <code>manifest.json</code>) and the database key, encrypted with the Argon2 hash of the account password. This is why a backup can also be restored on another device.</p>
       <p>Backup and restore close the boxes and always reopen them with <code>openRepositories</code>. They cannot run together. A restore works on a copy and keeps the current database until the end, so an error does not lose data. The automatic backup is checked at startup and every hour.</p>
 
+      <p><code>AccountDeletionService</code> deletes the account inside <code>runExclusive</code>, so no backup can start. It moves the database to <code>.deleting</code>, deletes the key and then the folder. After an interruption, <code>DatabaseService.prepare</code> finishes the work at startup.</p>
+
       <h2 id="transfer">Transfer between devices</h2>
       <div class="table"><table>
         <tr><th>Class</th><th>Task</th></tr>
         <tr><td><code>TransferService</code></td><td>Prepares the data to send and applies the import</td></tr>
-        <tr><td><code>TransferCodec</code></td><td>Handles format and encryption, with an Argon2id key derived from the code</td></tr>
+        <tr><td><code>TransferCodec</code></td><td>Converts categories, groups and notes</td></tr>
+        <tr><td><code>TransferEnvelope</code></td><td>Encrypts the content, with an Argon2id key derived from the code</td></tr>
         <tr><td><code>ImportPlanner</code></td><td>Decides what to add, replace, merge or rename, without saving</td></tr>
         <tr><td><code>NetworkTransferService</code></td><td>Sends and receives the already encrypted content in the local network</td></tr>
+        <tr><td><code>AccountCopyService</code></td><td>Copies the whole account to a device where there is none</td></tr>
       </table></div>
-      <p>The connection is plain HTTP: only content produced by <code>TransferService.encryptItems</code> may pass through it. If the format changes in an incompatible way, increase the version in <code>TransferCodec</code>.</p>
+      <p>The connection is plain HTTP: only content produced by <code>TransferService.encryptItems</code> or <code>AccountCopyService.encryptAccount</code> may pass through it. If the format changes in an incompatible way, increase the version in <code>TransferCodec</code> or <code>AccountCodec</code>.</p>
+      <p>The copy of the account uses <code>writeSnapshot</code> and <code>installSnapshot</code> of <code>BackupService</code>. The installation saves the key first and then the database: after an interruption the app returns to the registration. An existing account is never replaced.</p>
 
       <h2 id="updates">Updates</h2>
       <p><code>UpdateService</code> reads the latest release from GitHub, at most once a day. On Android it downloads the package, checks its size and SHA-256, creates a backup and starts the installation. <code>UpdatePlatform</code> holds what changes between platforms, and <code>UpdateInstaller.kt</code> uses the Android <code>PackageInstaller</code>.</p>
@@ -161,6 +166,12 @@ flutter test test/notes_page_test.dart
 flutter test test/notes_page_test.dart --plain-name 'group opens notes'</code></pre>
       <p>Tests use handwritten fakes, without mocking libraries. Widget tests register them in the <code>locator</code> and must call <code>locator.reset()</code> at the end. Every <code>MaterialApp</code> needs <code>localizationsDelegates</code> and <code>supportedLocales</code>.</p>
 
+      <h3>Try the app without touching your notes</h3>
+      <p>The app started from the source code uses the same data as the installed one. On Linux this script runs it with separate data, preferences and keyring, in <code>~/note-keeper-test</code>. Another name gives a second device, also at the same time:</p>
+<pre><code>flutter build linux --debug
+./tool/run_isolated.sh
+./tool/run_isolated.sh b</code></pre>
+
       <h2 id="contribute">Contribute and publish</h2>
       <ul>
         <li>Keep to the existing architecture.</li>
@@ -170,6 +181,8 @@ flutter test test/notes_page_test.dart --plain-name 'group opens notes'</code></
       </ul>
       <p>GitHub Actions runs analysis and tests at every push to <code>develop</code> and <code>main</code> and for every pull request. On <code>main</code> it also tries the builds of the four platforms, if the app has changed.</p>
       <p>Signing and releasing are described in <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/docs/RELEASE.md">RELEASE.md</a>, the features of the app in the <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/docs/README.md">specification</a>, the use cases step by step in the <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/docs/SEQUENCE_DIAGRAMS.md">sequence diagrams</a>.</p>
+      <h3>License</h3>
+      <p>The project uses the <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/LICENSE.md">PolyForm Noncommercial License 1.0.0</a>. Commercial use needs permission from the author: write to <a href="mailto:info@grippaweb.eu">info@grippaweb.eu</a> or open a <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/issues/new">GitHub issue</a>, which is public.</p>
       <h3>Update this site</h3>
       <p>The pages are HTML files: Italian in <code>site</code>, English in <code>site/en</code>. Update both languages together. The first command recreates the screenshots with invented data, the second prepares the site in <code>build/site</code>:</p>
 <pre><code>flutter test tool/screenshots_test.dart
@@ -177,6 +190,6 @@ flutter test test/notes_page_test.dart --plain-name 'group opens notes'</code></
       <p>The site is published at every push to <code>main</code> that changes it.</p>
     </article>
   </main>
-  <footer>The screenshots contain only sample data.</footer>
+  <footer>The screenshots contain only sample data.<br>Free for noncommercial use, commercial use needs permission: <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/LICENSE.md">license</a>.</footer>
 </body>
 </html>

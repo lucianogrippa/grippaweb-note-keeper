@@ -17,6 +17,12 @@ class NoteGroupsNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Forgets the groups of an account that no longer exists.
+  void clear() {
+    groupList = {};
+    notifyListeners();
+  }
+
   Future<NoteCategory?> getCategoryById(String categoryId) =>
       _categoryRepo.findById(categoryId);
 

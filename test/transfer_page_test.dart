@@ -10,7 +10,7 @@ import 'package:note_keeper/app/domain/transfer.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/app/services/network_transfer_service.dart';
-import 'package:note_keeper/app/services/transfer_codec.dart';
+import 'package:note_keeper/app/services/transfer_envelope.dart';
 import 'package:note_keeper/app/services/transfer_service.dart';
 import 'package:note_keeper/app/theme/theme_controller.dart';
 import 'package:note_keeper/features/transfer/transfer_page.dart';

@@ -38,6 +38,11 @@ class BackupInProgressException implements Exception {
   const BackupInProgressException();
 }
 
+/// The device already has an account, which must not be replaced.
+class AccountAlreadyExistsException implements Exception {
+  const AccountAlreadyExistsException();
+}
+
 abstract class IBackupService {
   Future<void> initialize();
 
@@ -50,6 +55,20 @@ abstract class IBackupService {
   /// the account stored in the backup.
   Future<void> restoreBackup(BackupEntry backup, {required String password});
   Future<void> deleteBackup(BackupEntry backup);
+
+  /// Deletes every backup in the current folder.
+  Future<void> deleteAllBackups();
+
+  /// Runs [operation] while no backup or restore can start. Throws
+  /// [BackupInProgressException] if one is already running.
+  Future<T> runExclusive<T>(Future<T> Function() operation);
+
+  /// Writes the content of a backup in [directory], outside the history.
+  Future<void> writeSnapshot(String directory);
+
+  /// Installs the snapshot in [directory] on a device without an account.
+  /// [password] is the one of the account in the snapshot.
+  Future<void> installSnapshot(String directory, {required String password});
 
   /// Whether backups can be written in [location]: the system can deny access
   /// even to a folder chosen by the user.
@@ -185,7 +204,8 @@ class BackupService implements IBackupService {
   }
 
   /// Backup and restore both close the boxes, so they must never overlap.
-  Future<T> _runExclusive<T>(Future<T> Function() operation) async {
+  @override
+  Future<T> runExclusive<T>(Future<T> Function() operation) async {
     if (_running) throw const BackupInProgressException();
     _running = true;
     try {
@@ -207,14 +227,9 @@ class BackupService implements IBackupService {
 
   @override
   Future<BackupEntry> createBackup({bool automatic = false}) =>
-      _runExclusive(() => _createBackup(automatic));
+      runExclusive(() => _createBackup(automatic));
 
   Future<BackupEntry> _createBackup(bool automatic) async {
-    final passwordHash = await _accountRepository.loadAccountPasswordHash();
-    if (passwordHash.isEmpty) throw StateError('Account not found');
-    final masterPassword = await _storageService.loadMasterPassword();
-    final salt = await _storageService.loadSaltKey();
-
     final root = await _rootPath;
     final now = DateTime.now();
     final backupFolderName =
@@ -226,26 +241,7 @@ class BackupService implements IBackupService {
     await backupDirectory.create(recursive: true);
 
     try {
-      await _withClosedDatabase(
-        () => _copyDirectory(
-          Directory(DatabaseService.databasePath),
-          backupDirectory,
-        ),
-      );
-      await File(
-        path.join(backupDirectory.path, _masterPasswordFile),
-      ).writeAsString(
-        SecurityService.encryptNoteContent(masterPassword, passwordHash),
-      );
-      await File(path.join(backupDirectory.path, _manifestFile)).writeAsString(
-        const JsonEncoder.withIndent('  ').convert({
-          'createdAt': now.toIso8601String(),
-          'database': 'hive',
-          'mode': automatic ? _automaticMode : _manualMode,
-          // Not a secret: needed to derive the same hash on another device
-          'salt': salt,
-        }),
-      );
+      await _writeSnapshot(backupDirectory, now, automatic: automatic);
     } catch (_) {
       // Do not list an incomplete backup in the history
       await backupDirectory.delete(recursive: true);
@@ -259,6 +255,39 @@ class BackupService implements IBackupService {
       path: backupDirectory.path,
       automatic: automatic,
       archiveName: backupFolderName,
+    );
+  }
+
+  @override
+  Future<void> writeSnapshot(String directory) => runExclusive(
+    () =>
+        _writeSnapshot(Directory(directory), DateTime.now(), automatic: false),
+  );
+
+  Future<void> _writeSnapshot(
+    Directory directory,
+    DateTime createdAt, {
+    required bool automatic,
+  }) async {
+    final passwordHash = await _accountRepository.loadAccountPasswordHash();
+    if (passwordHash.isEmpty) throw StateError('Account not found');
+    final masterPassword = await _storageService.loadMasterPassword();
+    final salt = await _storageService.loadSaltKey();
+
+    await _withClosedDatabase(
+      () => _copyDirectory(Directory(DatabaseService.databasePath), directory),
+    );
+    await File(path.join(directory.path, _masterPasswordFile)).writeAsString(
+      SecurityService.encryptNoteContent(masterPassword, passwordHash),
+    );
+    await File(path.join(directory.path, _manifestFile)).writeAsString(
+      const JsonEncoder.withIndent('  ').convert({
+        'createdAt': createdAt.toIso8601String(),
+        'database': 'hive',
+        'mode': automatic ? _automaticMode : _manualMode,
+        // Not a secret: needed to derive the same hash on another device
+        'salt': salt,
+      }),
     );
   }
 
@@ -303,7 +332,7 @@ class BackupService implements IBackupService {
 
   @override
   Future<void> restoreBackup(BackupEntry backup, {required String password}) =>
-      _runExclusive(() => _restoreBackup(backup, password));
+      runExclusive(() => _restoreBackup(backup, password));
 
   Future<void> _restoreBackup(BackupEntry backup, String password) async {
     final backupDirectory = Directory(backup.path);
@@ -311,19 +340,100 @@ class BackupService implements IBackupService {
       throw StateError('Backup not found');
     }
 
-    final salt = await _loadBackupSalt(backup);
+    final salt = await _loadBackupSalt(backup.path);
     final masterPassword = await _loadBackupMasterPassword(
-      backup,
+      backup.path,
       password,
       salt,
     );
 
-    // Everything that can fail easily, such as the copy, happens before the
-    // current database is touched
+    await _withStagedCopy(
+      backupDirectory,
+      salt ?? await _storageService.loadSaltKey(),
+      (staging) => _withClosedDatabase(
+        () => _replaceDatabase(staging, masterPassword, salt),
+      ),
+    );
+  }
+
+  @override
+  Future<void> installSnapshot(String directory, {required String password}) =>
+      runExclusive(() => _installSnapshot(directory, password));
+
+  Future<void> _installSnapshot(String directory, String password) async {
+    // Its content is unknown: there could already be an account
+    if (!_storageService.isAvailable) {
+      throw StateError('Secure storage not available');
+    }
+    // Without a master password the boxes are closed and cannot be queried
+    if (await _storageService.isMasterPasswordExists() &&
+        await _accountRepository.totalAccounts() > 0) {
+      throw const AccountAlreadyExistsException();
+    }
+
+    final salt = await _loadBackupSalt(directory);
+    if (salt == null) throw StateError('Snapshot without salt');
+    final masterPassword = await _loadBackupMasterPassword(
+      directory,
+      password,
+      salt,
+    );
+    await _withStagedCopy(
+      Directory(directory),
+      salt,
+      (staging) => _installDatabase(staging, masterPassword, salt),
+    );
+  }
+
+  /// Saves the key and the database, or returns to the first launch.
+  Future<void> _installDatabase(
+    String directory,
+    String masterPassword,
+    String salt,
+  ) async {
+    final previousMasterPassword = await _storageService.loadMasterPassword();
+    final previousSalt = await _storageService.loadSaltKey();
+    var installed = false;
+    await Hive.close();
+    try {
+      if (!await _databaseService.opensWith(
+        masterPassword,
+        directory: directory,
+      )) {
+        throw StateError('Snapshot damaged');
+      }
+      // The key comes first: after an interruption there is a key without an
+      // account, so the registration is shown again and nothing is locked
+      await _storageService.restoreSaltKey(salt);
+      await _storageService.restoreMasterPassword(masterPassword);
+      await _databaseService.installFrom(directory);
+      installed = true;
+      await _openDatabase();
+    } catch (_) {
+      if (installed) await _databaseService.deleteDatabase();
+      await _storageService.restoreSaltKey(previousSalt);
+      if (previousMasterPassword.isEmpty) {
+        await _storageService.removeMasterPassword();
+      } else {
+        await _storageService.restoreMasterPassword(previousMasterPassword);
+        await _openDatabase();
+      }
+      rethrow;
+    }
+  }
+
+  /// Runs [operation] on a copy of [source] without the files of the backup.
+  /// Everything that can fail easily, such as the copy, happens before the
+  /// current database is touched.
+  Future<void> _withStagedCopy(
+    Directory source,
+    String salt,
+    Future<void> Function(String staging) operation,
+  ) async {
     final staging = Directory('${DatabaseService.databasePath}.restoring');
     if (await staging.exists()) await staging.delete(recursive: true);
     try {
-      await _copyDirectory(backupDirectory, staging);
+      await _copyDirectory(source, staging);
       for (final name in [
         _masterPasswordFile,
         _legacyMasterPasswordFile,
@@ -332,13 +442,8 @@ class BackupService implements IBackupService {
         final file = File(path.join(staging.path, name));
         if (await file.exists()) await file.delete();
       }
-      await _databaseService.saveSalt(
-        salt ?? await _storageService.loadSaltKey(),
-        directory: staging.path,
-      );
-      await _withClosedDatabase(
-        () => _replaceDatabase(staging.path, masterPassword, salt),
-      );
+      await _databaseService.saveSalt(salt, directory: staging.path);
+      await operation(staging.path);
     } finally {
       if (await staging.exists()) await staging.delete(recursive: true);
     }
@@ -373,8 +478,8 @@ class BackupService implements IBackupService {
   }
 
   /// Returns null for backups created before the salt was included.
-  Future<String?> _loadBackupSalt(BackupEntry backup) async {
-    final manifestFile = File(path.join(backup.path, _manifestFile));
+  Future<String?> _loadBackupSalt(String directory) async {
+    final manifestFile = File(path.join(directory, _manifestFile));
     if (!await manifestFile.exists()) return null;
     final manifest = json.decode(await manifestFile.readAsString());
     final salt = manifest is Map ? manifest['salt'] : null;
@@ -382,13 +487,13 @@ class BackupService implements IBackupService {
   }
 
   Future<String> _loadBackupMasterPassword(
-    BackupEntry backup,
+    String directory,
     String password,
     String? salt,
   ) async {
     final hashedPassword = SecurityService.sha256Hex(password);
 
-    final encryptedFile = File(path.join(backup.path, _masterPasswordFile));
+    final encryptedFile = File(path.join(directory, _masterPasswordFile));
     if (await encryptedFile.exists()) {
       final secret = salt == null
           ? hashedPassword
@@ -403,7 +508,7 @@ class BackupService implements IBackupService {
       return masterPassword;
     }
 
-    final legacyFile = File(path.join(backup.path, _legacyMasterPasswordFile));
+    final legacyFile = File(path.join(directory, _legacyMasterPasswordFile));
     if (await legacyFile.exists()) {
       // Plain text: nothing to decrypt, so check the current account instead
       if (_storageService.deriveSignKeyFromPassword(password) !=
@@ -421,6 +526,13 @@ class BackupService implements IBackupService {
     final directory = Directory(backup.path);
     if (await directory.exists()) {
       await directory.delete(recursive: true);
+    }
+  }
+
+  @override
+  Future<void> deleteAllBackups() async {
+    for (final backup in await listBackups()) {
+      await deleteBackup(backup);
     }
   }
 

@@ -10,6 +10,8 @@ import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/app/services/backup_service.dart';
 import 'package:note_keeper/app/services/settings_service.dart';
+import 'package:note_keeper/features/account_copy/account_copy_card.dart';
+import 'package:note_keeper/features/account_deletion/delete_account_card.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
 import 'package:note_keeper/features/settings/language_card.dart';
 import 'package:note_keeper/features/settings/password_dialog.dart';
@@ -597,6 +599,15 @@ class _SettingsPageState extends State<SettingsPage> {
                     );
                   },
                 ),
+                if (_error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    _error!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 SectionCard(
                   icon: Icons.devices_outlined,
@@ -613,16 +624,11 @@ class _SettingsPageState extends State<SettingsPage> {
                   ],
                 ),
                 const SizedBox(height: 12),
+                const AccountCopyCard(),
+                const SizedBox(height: 12),
                 const UpdatesCard(),
-                if (_error != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    _error!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ],
+                const SizedBox(height: 12),
+                const DeleteAccountCard(),
               ],
             ),
           ),

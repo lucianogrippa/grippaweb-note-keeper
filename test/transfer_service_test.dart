@@ -16,7 +16,7 @@ import 'package:note_keeper/app/repositories/category_repository.dart';
 import 'package:note_keeper/app/repositories/groups_repository.dart';
 import 'package:note_keeper/app/repositories/notes_repository.dart';
 import 'package:note_keeper/app/services/storage_service.dart';
-import 'package:note_keeper/app/services/transfer_codec.dart';
+import 'package:note_keeper/app/services/transfer_envelope.dart';
 import 'package:note_keeper/app/services/transfer_service.dart';
 
 import 'notes_repository_test.dart' show NoteTestDatabase;
@@ -221,7 +221,7 @@ void main() {
         .prepareImport(file, code: code, userId: computer.userId);
 
     await expectLater(
-      open(bytes, TransferCodec.generateCode()),
+      open(bytes, TransferEnvelope.generateCode()),
       throwsA(isA<InvalidTransferCodeException>()),
     );
     final typed = export.code.toLowerCase().replaceAll('-', ' ');

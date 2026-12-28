@@ -215,7 +215,7 @@ void main() {
       ('notes', '/notes/0', _desktop, Brightness.light),
       ('notes-phone', '/notes/0', _phone, Brightness.light),
       ('notes-phone-dark', '/notes/0', _phone, Brightness.dark),
-      ('registration', '/registration', Size(700, 1060), Brightness.light),
+      ('registration', '/registration', Size(700, 1180), Brightness.light),
       ('settings', '/settings', Size(1200, 1000), Brightness.light),
     ]) {
       testWidgets('screenshot $language $name', (tester) async {

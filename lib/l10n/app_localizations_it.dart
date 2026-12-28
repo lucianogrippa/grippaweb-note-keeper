@@ -618,6 +618,89 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile caricare gli elementi da esportare';
 
   @override
+  String get accountCopy => 'Copia l\'account su un altro dispositivo';
+
+  @override
+  String get accountCopyHelp =>
+      'Usa lo stesso account, con le sue password e tutte le note, su un dispositivo dove non c\'è ancora un account. Dopo la copia i due dispositivi sono indipendenti: le modifiche successive non passano dall\'uno all\'altro.';
+
+  @override
+  String get accountCopyPasswordMessage =>
+      'Inserisci la password attuale per copiare l\'account.';
+
+  @override
+  String get accountCopySendHelp =>
+      'Sull\'altro dispositivo, collegato alla stessa rete, apri Note Keeper e nella registrazione scegli \"Ho già un account\", poi \"Ricevi via Wi-Fi\". Inserisci questi valori e la password di questo account. Tieni aperta questa finestra.';
+
+  @override
+  String get accountCopyFailed => 'Impossibile copiare l\'account';
+
+  @override
+  String get accountCopyTooLarge =>
+      'L\'account è troppo grande per essere copiato. Usa un backup.';
+
+  @override
+  String get accountReceive => 'Ho già un account';
+
+  @override
+  String get accountReceiveHelp =>
+      'Sul dispositivo con l\'account apri le Impostazioni e scegli \"Copia l\'account su un altro dispositivo\". Poi ricevilo qui. Servono il codice mostrato lì e la password dell\'account.';
+
+  @override
+  String get accountReceivePasswordMessage =>
+      'Inserisci la password dell\'account che stai copiando.';
+
+  @override
+  String get accountReceiveCreateNew => 'Crea un nuovo account';
+
+  @override
+  String get accountReceived =>
+      'Account copiato. Accedi con la stessa email e la stessa password.';
+
+  @override
+  String get accountReceiveFailed => 'L\'account non è stato copiato. Riprova.';
+
+  @override
+  String get accountReceiveExists =>
+      'Su questo dispositivo c\'è già un account, che non è stato modificato.';
+
+  @override
+  String get deleteAccount => 'Elimina account';
+
+  @override
+  String get deleteAccountHelp =>
+      'Elimina da questo dispositivo il profilo, tutte le note e la chiave del database. Gli altri dispositivi con una copia dell\'account non cambiano.';
+
+  @override
+  String get deleteAccountWarning =>
+      'Questa operazione non si può annullare. Se le note potrebbero servirti ancora, fai prima un backup.';
+
+  @override
+  String get deleteAccountCopies =>
+      'Elimina anche i backup e i vecchi database messi da parte';
+
+  @override
+  String get deleteAccountCopiesHelp =>
+      'I backup vengono eliminati solo dalla cartella scelta nelle impostazioni. Senza questa opzione restano, e si possono ripristinare con la password di questo account.';
+
+  @override
+  String get deleteAccountCodeHelp => 'Per confermare, scrivi questo codice:';
+
+  @override
+  String get deleteAccountCode => 'Codice di conferma';
+
+  @override
+  String get deleteAccountDone => 'Account eliminato';
+
+  @override
+  String get deleteAccountFailed =>
+      'L\'account non è stato eliminato. Riprova.';
+
+  @override
+  String get deleteAccountCopiesFailed =>
+      'La cartella dei backup non è accessibile, quindi l\'account non è stato eliminato. Controlla la cartella, oppure togli l\'eliminazione dei backup.';
+
+  @override
   String get exportItems => 'Esporta';
 
   @override

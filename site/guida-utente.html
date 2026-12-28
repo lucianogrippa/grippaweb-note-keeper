@@ -31,6 +31,8 @@
         <li><a href="#cercare">Cercare e copiare</a></li>
         <li><a href="#backup">Fare e ripristinare un backup</a></li>
         <li><a href="#trasferire">Trasferire note a un altro dispositivo</a></li>
+        <li><a href="#copiare-account">Usare lo stesso account su un altro dispositivo</a></li>
+        <li><a href="#eliminare-account">Eliminare l'account</a></li>
         <li><a href="#aspetto">Cambiare tema e lingua</a></li>
         <li><a href="#aggiornare">Aggiornare l'app</a></li>
         <li><a href="#problemi">Problemi comuni</a></li>
@@ -80,7 +82,7 @@
       </table></div>
       <p>Entrambe devono avere almeno 8 caratteri, con una maiuscola, una minuscola, un numero e un carattere speciale tra <code>@ $ ! % * ? &amp; _</code>.</p>
       <div class="note"><p><strong>Conserva la password dell'account in un luogo sicuro.</strong> L'app non ha una funzione per recuperarla: senza la password non si può fare il login né ripristinare un backup.</p></div>
-      <figure><img src="images/registration.png" width="1050" height="1590" loading="lazy" alt="Modulo di registrazione con dati del profilo e master password"></figure>
+      <figure><img src="images/registration.png" width="1050" height="1770" loading="lazy" alt="Modulo di registrazione con dati del profilo e master password"></figure>
 
       <h2 id="accesso">Accedere e uscire</h2>
       <p>Dopo la registrazione si accede con email e password. L'accesso resta valido per 30 giorni.</p>
@@ -148,6 +150,34 @@
       </ol>
       <p>Prima di salvare, l'app mostra sempre un'anteprima. Se un elemento esiste già, viene aggiornato solo quando la versione ricevuta è più recente. Le eliminazioni non vengono trasferite.</p>
 
+      <h2 id="copiare-account">Usare lo stesso account su un altro dispositivo</h2>
+      <p>Puoi copiare tutto l'account, con le password e le note, su un dispositivo dove non c'è ancora un account. Dopo la copia i due dispositivi sono indipendenti: le modifiche non passano da sole dall'uno all'altro.</p>
+      <h3>Sul dispositivo con l'account</h3>
+      <ol>
+        <li>Apri <strong>Impostazioni &gt; Copia l'account su un altro dispositivo</strong>.</li>
+        <li>Premi <strong>Invia via Wi-Fi</strong> oppure <strong>Salva su file</strong> e inserisci la password attuale.</li>
+        <li>L'app mostra un codice e, con il Wi-Fi, anche l'indirizzo. Tieni aperta la finestra: i dati sono disponibili per 10 minuti al massimo.</li>
+      </ol>
+      <h3>Sul dispositivo nuovo</h3>
+      <ol>
+        <li>Installa l'app e nella registrazione premi <strong>Ho già un account</strong>.</li>
+        <li>Premi <strong>Ricevi via Wi-Fi</strong> e inserisci indirizzo e codice, oppure premi <strong>Scegli file</strong> e inserisci il codice.</li>
+        <li>Inserisci la password dell'account, poi fai il login con la stessa email e la stessa password.</li>
+      </ol>
+      <p>Lingua, blocco automatico e altre impostazioni non vengono copiate. Se hai usato un file, non inviarlo insieme al codice ed eliminalo alla fine.</p>
+      <div class="note"><p><strong>I due dispositivi hanno la stessa chiave.</strong> Se uno viene rubato, cancellare l'app dall'altro non protegge le note.</p></div>
+
+      <h2 id="eliminare-account">Eliminare l'account</h2>
+      <p>L'eliminazione cancella da questo dispositivo il profilo, tutte le note e la chiave del database. Gli altri dispositivi con una copia dell'account non cambiano.</p>
+      <ol>
+        <li>Se le note potrebbero servirti ancora, fai prima un backup.</li>
+        <li>In fondo alle <strong>Impostazioni</strong> premi <strong>Elimina account</strong>.</li>
+        <li>Scegli se eliminare anche i backup e i vecchi database. Se non lo scegli, restano.</li>
+        <li>Scrivi il codice mostrato e la password attuale, poi conferma.</li>
+      </ol>
+      <p>Alla fine l'app torna alla registrazione. Lingua, tema e altre impostazioni restano.</p>
+      <div class="note"><p><strong>L'eliminazione non si può annullare.</strong> Senza un backup le note sono perse.</p></div>
+
       <h2 id="aspetto">Cambiare tema e lingua</h2>
       <p>L'icona a forma di tavolozza cambia il tema: chiaro, scuro o uguale a quello del sistema.</p>
       <p>La lingua si sceglie nelle impostazioni e cambia subito. Senza una scelta, l'app usa la lingua del dispositivo, oppure l'inglese se non è disponibile. I testi scritti da te non vengono tradotti.</p>
@@ -179,6 +209,6 @@
       <p>I backup creati dalle prime versioni funzionano solo sul dispositivo in cui sono stati creati.</p>
     </article>
   </main>
-  <footer>Le schermate contengono solo dati di esempio.</footer>
+  <footer>Le schermate contengono solo dati di esempio.<br>Uso non commerciale libero, uso commerciale solo con permesso: <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/LICENSE.md">licenza</a>.</footer>
 </body>
 </html>

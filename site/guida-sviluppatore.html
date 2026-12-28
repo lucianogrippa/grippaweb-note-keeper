@@ -126,15 +126,20 @@ flutter test</code></pre>
       <p><code>BackupService</code> copia la cartella Hive, il salt (in <code>manifest.json</code>) e la chiave del database, criptata con l'hash Argon2 della password dell'account. Per questo un backup si può ripristinare anche su un altro dispositivo.</p>
       <p>Backup e ripristino chiudono i box e li riaprono sempre con <code>openRepositories</code>. Non possono essere eseguiti insieme. Il ripristino lavora su una copia e conserva il database attuale fino alla fine, così un errore non fa perdere dati. Il backup automatico viene controllato all'avvio e ogni ora.</p>
 
+      <p><code>AccountDeletionService</code> elimina l'account dentro <code>runExclusive</code>, così nessun backup può partire. Sposta il database in <code>.deleting</code>, cancella la chiave e poi la cartella. Se si interrompe, <code>DatabaseService.prepare</code> finisce il lavoro all'avvio.</p>
+
       <h2 id="trasferimento">Trasferimento tra dispositivi</h2>
       <div class="table"><table>
         <tr><th>Classe</th><th>Compito</th></tr>
         <tr><td><code>TransferService</code></td><td>Prepara i dati da inviare e applica l'importazione</td></tr>
-        <tr><td><code>TransferCodec</code></td><td>Gestisce formato e criptazione, con una chiave Argon2id derivata dal codice</td></tr>
+        <tr><td><code>TransferCodec</code></td><td>Converte categorie, gruppi e note</td></tr>
+        <tr><td><code>TransferEnvelope</code></td><td>Cripta il contenuto, con una chiave Argon2id derivata dal codice</td></tr>
         <tr><td><code>ImportPlanner</code></td><td>Decide cosa aggiungere, sostituire, unire o rinominare, senza salvare</td></tr>
         <tr><td><code>NetworkTransferService</code></td><td>Invia e riceve il contenuto già criptato nella rete locale</td></tr>
+        <tr><td><code>AccountCopyService</code></td><td>Copia tutto l'account su un dispositivo dove non ce n'è uno</td></tr>
       </table></div>
-      <p>La connessione è HTTP semplice: può passare solo il contenuto prodotto da <code>TransferService.encryptItems</code>. Se il formato cambia in modo non compatibile, va aumentata la versione in <code>TransferCodec</code>.</p>
+      <p>La connessione è HTTP semplice: può passare solo il contenuto prodotto da <code>TransferService.encryptItems</code> o da <code>AccountCopyService.encryptAccount</code>. Se il formato cambia in modo non compatibile, va aumentata la versione in <code>TransferCodec</code> o in <code>AccountCodec</code>.</p>
+      <p>La copia dell'account usa <code>writeSnapshot</code> e <code>installSnapshot</code> di <code>BackupService</code>. L'installazione salva prima la chiave e poi il database: se si interrompe, l'app torna alla registrazione. Un account esistente non viene mai sostituito.</p>
 
       <h2 id="aggiornamenti">Aggiornamenti</h2>
       <p><code>UpdateService</code> legge l'ultima release da GitHub, al massimo una volta al giorno. Su Android scarica il pacchetto, controlla dimensione e SHA-256, fa un backup e avvia l'installazione. <code>UpdatePlatform</code> contiene ciò che cambia tra le piattaforme e <code>UpdateInstaller.kt</code> usa il <code>PackageInstaller</code> di Android.</p>
@@ -161,6 +166,12 @@ flutter test test/notes_page_test.dart
 flutter test test/notes_page_test.dart --plain-name 'group opens notes'</code></pre>
       <p>I test usano oggetti finti scritti a mano, senza librerie di mock. I test dei widget li registrano nel <code>locator</code> e alla fine devono chiamare <code>locator.reset()</code>. Ogni <code>MaterialApp</code> ha bisogno di <code>localizationsDelegates</code> e <code>supportedLocales</code>.</p>
 
+      <h3>Provare l'app senza toccare le proprie note</h3>
+      <p>L'app avviata dal codice usa gli stessi dati di quella installata. Su Linux questo script la avvia con dati, preferenze e portachiavi separati, in <code>~/note-keeper-test</code>. Con un altro nome si ottiene un secondo dispositivo, anche nello stesso momento:</p>
+<pre><code>flutter build linux --debug
+./tool/run_isolated.sh
+./tool/run_isolated.sh b</code></pre>
+
       <h2 id="contribuire">Contribuire e pubblicare</h2>
       <ul>
         <li>Mantenere l'architettura esistente.</li>
@@ -170,6 +181,8 @@ flutter test test/notes_page_test.dart --plain-name 'group opens notes'</code></
       </ul>
       <p>GitHub Actions esegue analisi e test a ogni push su <code>develop</code> e <code>main</code> e a ogni pull request. Su <code>main</code> prova anche le build delle quattro piattaforme, se l'app è cambiata.</p>
       <p>Firma e rilascio sono descritti in <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/docs/RELEASE.md">RELEASE.md</a>, le funzioni dell'app nella <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/docs/README.md">specifica</a>, i casi d'uso passo per passo nei <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/docs/SEQUENCE_DIAGRAMS.md">diagrammi di sequenza</a>.</p>
+      <h3>Licenza</h3>
+      <p>Il progetto usa la <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/LICENSE.md">PolyForm Noncommercial License 1.0.0</a>. Per un uso commerciale serve il permesso dell'autore: si chiede scrivendo a <a href="mailto:info@grippaweb.eu">info@grippaweb.eu</a> o con una <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/issues/new">issue su GitHub</a>, che è pubblica.</p>
       <h3>Aggiornare questo sito</h3>
       <p>Le pagine sono file HTML: in italiano in <code>site</code>, in inglese in <code>site/en</code>. Le due lingue vanno aggiornate insieme. Il primo comando ricrea le schermate con dati inventati, il secondo prepara il sito in <code>build/site</code>:</p>
 <pre><code>flutter test tool/screenshots_test.dart
@@ -177,6 +190,6 @@ flutter test test/notes_page_test.dart --plain-name 'group opens notes'</code></
       <p>La pubblicazione avviene a ogni push su <code>main</code> che modifica il sito.</p>
     </article>
   </main>
-  <footer>Le schermate contengono solo dati di esempio.</footer>
+  <footer>Le schermate contengono solo dati di esempio.<br>Uso non commerciale libero, uso commerciale solo con permesso: <a href="https://github.com/lucianogrippa/grippaweb-note-keeper/blob/main/LICENSE.md">licenza</a>.</footer>
 </body>
 </html>

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -10,11 +8,11 @@ import 'package:note_keeper/app/domain/transfer.dart';
 import 'package:note_keeper/app/providers/app_provider.dart';
 import 'package:note_keeper/app/services/account_service.dart';
 import 'package:note_keeper/app/services/network_transfer_service.dart';
-import 'package:note_keeper/app/services/transfer_codec.dart';
 import 'package:note_keeper/app/services/transfer_service.dart';
 import 'package:note_keeper/features/home/home_scaffold.dart';
 import 'package:note_keeper/features/settings/password_dialog.dart';
 import 'package:note_keeper/features/transfer/network_dialogs.dart';
+import 'package:note_keeper/features/transfer/transfer_actions.dart';
 import 'package:note_keeper/features/transfer/transfer_dialogs.dart';
 import 'package:note_keeper/features/transfer/transfer_selector.dart';
 import 'package:note_keeper/features/widgets/section_card.dart';
@@ -119,12 +117,7 @@ class _TransferPageState extends State<TransferPage> {
         UnreadableNoteException(:final title) => l10n.exportNoteUnreadable(
           title,
         ),
-        NoLocalNetworkException() => l10n.networkUnavailable,
-        SocketException() => l10n.networkUnavailable,
-        // Android cannot give a path for every folder, such as cloud ones
-        FileSystemException() ||
-        PlatformException() => l10n.exportLocationUnavailable,
-        _ => l10n.exportFailed,
+        _ => describeSendError(l10n, error) ?? l10n.exportFailed,
       },
     );
   }
@@ -139,12 +132,7 @@ class _TransferPageState extends State<TransferPage> {
     });
     final completed = result;
     if (completed == null || !mounted) return;
-    await showDialog<void>(
-      context: context,
-      // The code is shown only once
-      barrierDismissible: false,
-      builder: (context) => ExportCompletedDialog(result: completed),
-    );
+    await showExportCompleted(context, completed);
   }
 
   Future<void> _sendToNetwork() async {
@@ -157,49 +145,18 @@ class _TransferPageState extends State<TransferPage> {
     });
     final share = started;
     if (share == null) return;
-    try {
-      if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => NetworkShareDialog(share: share, code: code!),
-      );
-    } finally {
-      await share.close();
-    }
+    // Also closes the share if the page is no longer there
+    if (!mounted) return share.close();
+    await showNetworkShare(context, share, code: code!);
   }
 
-  Future<XFile?> _chooseFile() => openFile(
-    acceptedTypeGroups: [
-      // Mobile systems do not know this extension and would hide the file
-      if (defaultTargetPlatform != TargetPlatform.android &&
-          defaultTargetPlatform != TargetPlatform.iOS)
-        const XTypeGroup(
-          label: 'Note Keeper',
-          extensions: [TransferService.fileExtension],
-        ),
-    ],
-  );
-
   String _describeImportError(AppLocalizations l10n, Object error) =>
-      switch (error) {
-        InvalidTransferFileException() => l10n.importFileInvalid,
-        UnsupportedTransferVersionException() => l10n.importFileUnsupported,
-        InvalidTransferCodeException() => l10n.importCodeInvalid,
-        InvalidDeviceAddressException() => l10n.networkAddressInvalid,
-        DeviceUnreachableException() => l10n.networkUnreachable,
-        _ => l10n.importFailed,
-      };
+      describeReceiveError(l10n, error) ?? l10n.importFailed;
 
   Future<void> _importFromFile() async {
     Uint8List? content;
     await _run(() async {
-      final file = await _chooseFile();
-      if (file == null) return;
-      if (await file.length() > TransferCodec.maxFileSize) {
-        throw const InvalidTransferFileException();
-      }
-      content = await file.readAsBytes();
+      content = await chooseTransferFile(TransferService.fileExtension);
     }, _describeImportError);
     final bytes = content;
     if (bytes == null || !mounted) return;
